@@ -967,6 +967,14 @@ impl Tmux {
         self.call(&["send-keys", "-t", pane.as_str(), "Enter"])
     }
 
+    fn send_literal_call(&self, pane: &PaneId, text: &str) -> Call {
+        self.call(&["send-keys", "-l", "-t", pane.as_str(), "--", text])
+    }
+
+    fn send_escape_call(&self, pane: &PaneId) -> Call {
+        self.call(&["send-keys", "-t", pane.as_str(), "Escape"])
+    }
+
     /// A tmux process. `inherit_environment` gives it the runner's environment minus the agent
     /// variables (only `new-session`, which may start the server the CLI inherits from); otherwise
     /// it gets the allow-list.
@@ -1352,6 +1360,54 @@ impl Tmux {
             return Err(TmuxError::Refused(Refusal::PaneInMode));
         }
         self.run_ok(&self.send_enter_call(&pane.id)).map(|_| ())
+    }
+
+    /// Sends a short, single-line ASCII slash command (such as `/mcp`) literally followed by
+    /// Enter, under the session's lock and after passing the same pane/command gate as
+    /// [`Self::push_message`].
+    ///
+    /// # Errors
+    ///
+    /// - [`TmuxError::Invalid`]: `command` is empty or contains non-printable/non-ASCII bytes.
+    /// - [`TmuxError::Refused`]: the gate refused; nothing was typed.
+    /// - any other error: a tmux call failed.
+    pub fn send_command_line(
+        &self,
+        pane: &Pane,
+        command: &str,
+        guard: &PasteGuard<'_>,
+        settle: Duration,
+    ) -> Result<(), TmuxError> {
+        if command.is_empty() || !command.bytes().all(|b| b.is_ascii_graphic() || b == b' ') {
+            return Err(TmuxError::Invalid(
+                "command line must be non-empty printable ASCII".to_string(),
+            ));
+        }
+        let lock = self.lock_for(&pane.name);
+        let _guard = lock.lock();
+        self.check_gate(pane, guard)?;
+        self.run_ok(&self.send_literal_call(&pane.id, command))?;
+        thread::sleep(settle.min(Duration::from_millis(300)));
+        self.run_ok(&self.send_enter_call(&pane.id)).map(|_| ())
+    }
+
+    /// Sends `Escape` to the pane under the session's lock, after verifying the pane still belongs
+    /// to the session and is alive and out of any mode.
+    ///
+    /// # Errors
+    ///
+    /// A refusal or a failure status.
+    pub fn send_escape(&self, pane: &Pane) -> Result<(), TmuxError> {
+        let lock = self.lock_for(&pane.name);
+        let _guard = lock.lock();
+        let state = self.require_owned(pane)?;
+        if state.dead {
+            return Err(TmuxError::Refused(Refusal::PaneDead));
+        }
+        if state.in_mode != 0 {
+            return Err(TmuxError::Refused(Refusal::PaneInMode));
+        }
+        self.run_ok(&self.send_escape_call(&pane.id)).map(|_| ())
     }
 }
 
