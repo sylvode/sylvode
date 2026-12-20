@@ -29,7 +29,7 @@ use nix::sys::stat::{Mode, fstat, mkdirat};
 use serde_json::json;
 
 use super::guide::{Entry, Read_, classify, create_file, open_dir, open_root, read_regular, replace_file};
-use super::launch::{LaunchError, LaunchFiles, SERVER_NAME, claude_hook_command};
+use super::launch::{LaunchError, LaunchFiles, SEARCH_MODE_TOOLS, SERVER_NAME, WRITE_TOOL, claude_hook_command};
 use super::tmux::{NameSource, Slot, TmuxName};
 
 /// The most bytes of one of these files that are read back.
@@ -81,6 +81,37 @@ pub fn mcp_server_entry(server: &str, toml_path: &str) -> serde_json::Value {
         "type": "stdio",
         "command": server,
         "args": ["serve", "--transport", "stdio", "--config", toml_path],
+    })
+}
+
+/// The five task protocol tools that are always present regardless of tool mode.
+const TASK_TOOLS: [&str; 5] = [
+    "sylvode_task_get",
+    "sylvode_task_ack",
+    "sylvode_task_progress",
+    "sylvode_task_complete",
+    "sylvode_task_fail",
+];
+
+/// The `sylvode` entry of an Antigravity (`agy`) MCP configuration: marks Sylvode tools
+/// `eager: true` so Antigravity injects them directly into the native tool list instead of
+/// requiring an extra disk schema read through `call_mcp_tool`.
+pub fn agy_mcp_server_entry(server: &str, toml_path: &str, tool_mode: &str) -> serde_json::Value {
+    let mut tools = serde_json::Map::new();
+    if tool_mode == "search" {
+        for name in SEARCH_MODE_TOOLS.into_iter().chain([WRITE_TOOL]) {
+            tools.insert(name.to_string(), json!({ "eager": true }));
+        }
+    } else {
+        for name in TASK_TOOLS {
+            tools.insert(name.to_string(), json!({ "eager": true }));
+        }
+    }
+    json!({
+        "type": "stdio",
+        "command": server,
+        "args": ["serve", "--transport", "stdio", "--config", toml_path],
+        "tools": tools,
     })
 }
 
@@ -339,6 +370,10 @@ impl StateDir {
             "mcpServers": { SERVER_NAME: mcp_server_entry(server, toml_text) }
         }))
         .map_err(|e| e.to_string())?;
+        let agy_json = serde_json::to_string_pretty(&json!({
+            "mcpServers": { SERVER_NAME: agy_mcp_server_entry(server, toml_text, bot.tool_mode) }
+        }))
+        .map_err(|e| e.to_string())?;
         let opencode_json = serde_json::to_string_pretty(&json!({
             "mcp": {
                 SERVER_NAME: {
@@ -359,7 +394,7 @@ impl StateDir {
         let third = write_private(
             &mcp,
             &format!("{}.agy.json", bot.bot_id),
-            format!("{json}\n").as_bytes(),
+            format!("{agy_json}\n").as_bytes(),
         )?;
         let fourth = write_private(
             &mcp,
