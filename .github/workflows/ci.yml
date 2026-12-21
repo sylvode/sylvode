@@ -454,6 +454,7 @@ jobs:
             tests/e2e/web/universal-forms-field-design-save.spec.ts \
             tests/e2e/web/universal-forms-permissions.spec.ts \
             tests/e2e/web/universal-forms-interaction-ia.spec.ts \
+            tests/e2e/web/universal-forms-industry-v2.spec.ts \
             --reporter=list,json
       - name: Report counts and skipped tests
         if: always() && steps.stack.outcome == 'success'
