@@ -12,6 +12,7 @@ pub mod flow_scope;
 mod flow_scope_existing;
 pub mod flow_social;
 pub mod forms;
+pub mod industry;
 pub mod labels;
 pub mod layouts;
 pub mod members;
@@ -85,10 +86,20 @@ pub fn get_all_tool_definitions() -> Vec<ToolDefinition> {
         forms::archive_child_form_record_tool(),
         forms::restore_child_form_record_tool(),
         forms::aggregate_form_records_tool(),
+        forms::field_types_tool(),
+        forms::field_options_tool(),
+        forms::validate_form_record_tool(),
+        forms::query_form_records_tool(),
         forms::events_tail_tool(),
         forms::validate_form_schema_tool(),
         forms::validate_field_rules_tool(),
         forms::create_schema_draft_tool(),
+        industry::describe_industry_tool(),
+        industry::preview_industry_tool(),
+        industry::request_industry_tool(),
+        industry::preview_installation_tool(),
+        industry::request_installation_tool(),
+        industry::upgrade_installation_tool(),
         layouts::validate_layout_tool(),
         layouts::create_layout_draft_tool(),
         packages::upload_package_tool(),

@@ -657,6 +657,23 @@ const ACCOUNTED: &[(&str, &str, Account)] = &[
         Exempt("field_id is scoped to the route's own form_id"),
     ),
     (
+        "FieldOptionsRequest",
+        "field_id",
+        Exempt("field_id is looked up strictly on the route's own form_id"),
+    ),
+    (
+        "FieldOptionsRequest",
+        "parent_id",
+        Exempt("tree node identifier scoped to the field's declared tree version inside workspace_id + project_id"),
+    ),
+    (
+        "FieldOptionsRequest",
+        "context",
+        Exempt(
+            "optional option filter context scoped strictly to the field's declared catalog inside workspace_id + project_id",
+        ),
+    ),
+    (
         "IndustryDescribeQuery",
         "form_id",
         Exempt("optional filter scoped to the route's own project_id"),

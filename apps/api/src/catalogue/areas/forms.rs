@@ -21,6 +21,7 @@ pub static ENTRIES: &[Entry] = &[
     bot("forms.exports.export/jobs", Post, "/api/v1/forms/{form_id}/records/export-jobs", Project(Find::Table("project_forms","form_id")), Read),
     bot("forms.exports.read/job", Get, "/api/v1/form-export-jobs/{job_id}", Project(Find::Table("form_export_jobs","job_id")), Read),
     bot("forms.exports.read/jobs", Get, "/api/v1/forms/{form_id}/records/export-jobs", Project(Find::Table("project_forms","form_id")), Read),
+    bot("forms.field_options.read", Post, "/api/v1/forms/{form_id}/field-options", Project(Find::Table("project_forms","form_id")), Read).no_plugin(),
     bot("forms.field_types.read", Get, "/api/v1/field-types", Global, Read),
     bot("forms.forms.create", Post, "/api/v1/projects/{project_id}/forms", Project(Find::Project("project_id")), Write),
     bot("forms.forms.create/duplicate", Post, "/api/v1/forms/{form_id}/duplicate", Project(Find::Table("project_forms","form_id")), Write),
@@ -97,7 +98,7 @@ mod tests {
     fn the_classes_of_the_area() {
         assert_eq!(
             bot_class_counts(ENTRIES),
-            BTreeMap::from([("no project", 1), ("project-resolved", 72)]),
+            BTreeMap::from([("no project", 1), ("project-resolved", 73)]),
             "the classes of the forms routes changed"
         );
     }

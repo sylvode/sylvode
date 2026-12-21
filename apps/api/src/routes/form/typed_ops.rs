@@ -183,3 +183,192 @@ pub async fn approve_form_business_migration(
         "status": "approved",
     })))
 }
+
+#[derive(Debug, Deserialize)]
+pub struct FieldOptionsRequest {
+    pub field_id: String,
+    #[serde(default)]
+    pub q: Option<String>,
+    #[serde(default)]
+    pub parent_id: Option<String>,
+    #[serde(default)]
+    pub cursor: Option<usize>,
+    #[serde(default = "default_options_limit")]
+    pub limit: usize,
+    #[serde(default)]
+    pub context: Value,
+}
+
+const fn default_options_limit() -> usize {
+    20
+}
+
+/// `POST /api/v1/forms/{form_id}/field-options`: paginated tenant-scoped options for any field (`A01`).
+pub async fn field_options_form(
+    State(state): State<AppState>,
+    Extension(claims): Extension<JwtClaims>,
+    bot: Option<Extension<BotAuthContext>>,
+    Path(form_id): Path<Uuid>,
+    Json(req): Json<FieldOptionsRequest>,
+) -> Result<impl IntoResponse, ApiError> {
+    let form = find_form(&state, form_id).await?;
+    let (_actor_id, role, _) =
+        require_form_action(&state, &claims, bot.as_ref().map(|b| &b.0), &form, "form.view").await?;
+    let fields = crate::forms::schema::parse_fields(&form.schema).map_err(ApiError::BadRequest)?;
+    let field = fields
+        .iter()
+        .find(|f| f.field_id == req.field_id)
+        .ok_or_else(|| ApiError::NotFound(format!("field `{}` not found", req.field_id)))?;
+    crate::forms::permissions::ensure_field_read_policy_allows(&state, form.id, &role, &field.key).await?;
+
+    let resolver = load_scoped_catalog_resolver(&state.db, form.workspace_id, form.project_id).await?;
+    let q_lower = req.q.as_deref().map(str::to_ascii_lowercase);
+    let mut items: Vec<Value> = Vec::new();
+    let mut source_revision = format!("schema@{}", form.schema_version);
+
+    match field.field_type.as_str() {
+        "quantity" => {
+            if let Some(cfg) = field.quantity.as_ref() {
+                source_revision.clone_from(&cfg.unit_set);
+                for u in &cfg.units {
+                    items.push(serde_json::json!({ "unit": u, "label": u, "dimension": cfg.dimension }));
+                }
+            }
+        }
+        "numeric_range" => {
+            if let Some(cfg) = field.numeric_range.as_ref() {
+                source_revision.clone_from(&cfg.unit_set);
+                for u in &cfg.units {
+                    items.push(serde_json::json!({ "unit": u, "label": u, "dimension": cfg.dimension }));
+                }
+            }
+        }
+        "coded_value" => {
+            if let Some(cfg) = field.coded_value.as_ref() {
+                for sys in &cfg.systems {
+                    for ver in &cfg.versions {
+                        source_revision = format!("{sys}@{ver}");
+                        let Some(map) = resolver.codes.get(&(sys.clone(), ver.clone())) else {
+                            continue;
+                        };
+                        items.extend(
+                            map.iter()
+                                .filter(|(_, (_, active))| *active)
+                                .map(|(code, (display, _))| {
+                                    serde_json::json!({
+                                        "system": sys,
+                                        "version": ver,
+                                        "code": code,
+                                        "label": display,
+                                    })
+                                }),
+                        );
+                    }
+                }
+            }
+        }
+        "tree_select" => {
+            if let Some(cfg) = field.tree_select.as_ref() {
+                source_revision = format!("{}@{}", cfg.tree, cfg.version);
+                if let Some(tree) = resolver.trees.get(&(cfg.tree.clone(), cfg.version.clone())) {
+                    for node in tree.nodes.values() {
+                        if node.parent.as_deref() == req.parent_id.as_deref() {
+                            items.push(serde_json::json!({
+                                "id": node.id,
+                                "parent_id": node.parent,
+                                "label": node.label,
+                                "leaf": tree.is_leaf(&node.id),
+                            }));
+                        }
+                    }
+                }
+            }
+        }
+        "resource" => {
+            if let Some(cfg) = field.resource.as_ref() {
+                source_revision = format!("pool@{}", cfg.pool);
+                for ((pool, rid), (kind, label, rev, active)) in &resolver.resources {
+                    if pool == &cfg.pool && *active && cfg.kinds.iter().any(|k| k == kind) {
+                        items.push(serde_json::json!({
+                            "pool": pool,
+                            "resource_id": rid,
+                            "kind": kind,
+                            "label": label,
+                            "revision": rev,
+                        }));
+                    }
+                }
+            }
+        }
+        "multi_currency" => {
+            if let Some(cfg) = field.multi_currency.as_ref() {
+                let target_cur = req
+                    .context
+                    .get("currency")
+                    .and_then(Value::as_str)
+                    .map(str::to_ascii_uppercase);
+                for q in &resolver.quotes {
+                    if q.to_currency == cfg.base_currency
+                        && cfg.currencies.iter().any(|c| c == &q.from_currency)
+                        && target_cur.as_ref().is_none_or(|tc| tc == &q.from_currency)
+                    {
+                        items.push(serde_json::json!({
+                            "quote_id": q.id,
+                            "from_currency": q.from_currency,
+                            "to_currency": q.to_currency,
+                            "rate": q.rate,
+                            "effective_at": q.effective_at,
+                            "source": q.source,
+                        }));
+                    }
+                }
+            }
+        }
+        "external_reference" => {
+            if let Some(cfg) = field.external_reference.as_ref() {
+                source_revision = format!("connection@{}", cfg.connection);
+                for ((conn, kind, ext_id), (label, rev, verified, _exp)) in &resolver.externals {
+                    if conn == &cfg.connection && *verified && cfg.kinds.iter().any(|k| k == kind) {
+                        items.push(serde_json::json!({
+                            "connection": conn,
+                            "kind": kind,
+                            "external_id": ext_id,
+                            "label": label,
+                            "revision": rev,
+                        }));
+                    }
+                }
+            }
+        }
+        _ => {
+            for opt in &field.options {
+                if !field.option_disabled.contains(opt) && !field.option_archived.contains(opt) {
+                    items.push(serde_json::json!({ "value": opt, "label": opt }));
+                }
+            }
+        }
+    }
+
+    if let Some(q) = q_lower {
+        items.retain(|it| it.to_string().to_ascii_lowercase().contains(&q));
+    }
+    items.sort_by_key(Value::to_string);
+
+    let limit = req.limit.clamp(1, 100);
+    let start = req.cursor.unwrap_or(0).min(items.len());
+    let end = (start + limit).min(items.len());
+    let page_items: Vec<Value> = items.get(start..end).map_or_default(<[Value]>::to_vec);
+    let next_cursor = (end < items.len()).then_some(end);
+    let expires_at = (time::OffsetDateTime::now_utc() + time::Duration::minutes(5))
+        .format(&time::format_description::well_known::Rfc3339)
+        .unwrap_or_default();
+
+    Ok(ApiResponse::success(serde_json::json!({
+        "field_id": field.field_id,
+        "field_type": field.field_type,
+        "items": page_items,
+        "next_cursor": next_cursor,
+        "source_revision": source_revision,
+        "expires_at": expires_at,
+    })))
+}

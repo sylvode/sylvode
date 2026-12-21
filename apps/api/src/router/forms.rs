@@ -68,6 +68,13 @@ pub(super) fn routes(auth_state: &AppState) -> Router<AppState> {
             )),
         )
         .route(
+            "/api/v1/forms/{form_id}/field-options",
+            post(routes::form::field_options_form).route_layer(axum_middleware::from_fn_with_state(
+                auth_state.clone(),
+                middleware::bot_auth::bot_or_user_auth_middleware,
+            )),
+        )
+        .route(
             "/api/v1/forms/{form_id}/projections/backfill",
             post(routes::form::start_form_projection_backfill).route_layer(axum_middleware::from_fn_with_state(
                 auth_state.clone(),

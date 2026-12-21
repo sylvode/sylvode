@@ -2320,6 +2320,23 @@ mod protocol_eras {
     }
 
     #[test]
+    fn structured_api_error_populates_structured_content_while_keeping_text() {
+        let msg = r#"Error: API error 400 from /api/v1/forms/f1/records: validation failed | structured={"code":400,"error_code":"validation_failed","message":"validation failed","details":{"errors":[{"field_key":"mass","path":"/values/mass/unit","code":"unit_dimension_mismatch"}]}}"#;
+        let mut failed = json!({"isError": true, "content": [{"type": "text", "text": msg}]});
+        super::super::set_structured_content(&mut failed, Some("form_records.create"));
+        assert_eq!(failed["structuredContent"]["error_code"], json!("validation_failed"));
+        assert_eq!(
+            failed["structuredContent"]["details"]["errors"][0]["code"],
+            json!("unit_dimension_mismatch")
+        );
+        assert!(
+            failed["content"][0]["text"]
+                .as_str()
+                .is_some_and(|t| t.contains("validation failed"))
+        );
+    }
+
+    #[test]
     fn a_tool_with_an_output_schema_gets_its_typed_value_only_when_it_conforms() {
         let conforming = serde_json::to_string(&crate::tools::entry::overview(None, None)).expect("json");
         let mut ok = json!({"content": [{"type": "text", "text": conforming}]});

@@ -1085,10 +1085,20 @@ impl McpServer {
             "form_records.child_archive" => tools::forms::archive_child_form_record(&self.client, args).await,
             "form_records.child_restore" => tools::forms::restore_child_form_record(&self.client, args).await,
             "form_records.aggregate" => tools::forms::aggregate_form_records(&self.client, args).await,
+            "forms.field_types" => tools::forms::get_field_types(&self.client, args).await,
+            "forms.field_options" => tools::forms::get_field_options(&self.client, args).await,
+            "form_records.validate" => tools::forms::validate_form_record(&self.client, args).await,
+            "form_records.query" => tools::forms::query_form_records(&self.client, args).await,
             "events.tail" => tools::forms::events_tail(&self.client, args).await,
             "forms.validate_schema" => tools::forms::validate_form_schema(&self.client, args).await,
             "forms.validate_rules" => tools::forms::validate_field_rules(&self.client, args).await,
             "forms.create_schema_draft" => tools::forms::create_schema_draft(&self.client, args).await,
+            "industry.describe" => tools::industry::describe_industry(&self.client, args).await,
+            "industry.preview" => tools::industry::preview_industry(&self.client, args).await,
+            "industry.request" => tools::industry::request_industry(&self.client, args).await,
+            "installations.preview" => tools::industry::preview_installation(&self.client, args).await,
+            "installations.request" => tools::industry::request_installation(&self.client, args).await,
+            "installations.upgrade" => tools::industry::upgrade_installation(&self.client, args).await,
             "layouts.validate" => tools::layouts::validate_layout(&self.client, args).await,
             "layouts.create_draft" => tools::layouts::create_layout_draft(&self.client, args).await,
             "packages.upload" => tools::packages::upload_package(&self.client, args).await,
@@ -2557,17 +2567,23 @@ fn decorate_modern_response(
 /// schema; on a mismatch it is left out and a warning logged). For every other tool it is the first
 /// text block when that is a JSON object or array. A value already set (the held-write answer) stays.
 fn set_structured_content(result: &mut Value, tool: Option<&str>) {
-    if result.get("isError").and_then(Value::as_bool) == Some(true) {
-        return;
-    }
-    let parsed = result
+    let first_text = result
         .get("content")
         .and_then(Value::as_array)
         .and_then(|blocks| blocks.first())
         .filter(|block| block.get("type").and_then(Value::as_str) == Some("text"))
         .and_then(|block| block.get("text"))
-        .and_then(Value::as_str)
-        .and_then(|text| serde_json::from_str::<Value>(text).ok());
+        .and_then(Value::as_str);
+    if result.get("isError").and_then(Value::as_bool) == Some(true) {
+        if let Some(structured) = first_text.and_then(crate::client::extract_structured_api_error)
+            && let Some(fields) = result.as_object_mut()
+            && !fields.contains_key("structuredContent")
+        {
+            fields.insert("structuredContent".to_string(), structured);
+        }
+        return;
+    }
+    let parsed = first_text.and_then(|text| serde_json::from_str::<Value>(text).ok());
     let structured = match tool.and_then(tools::output_schemas::output_schema) {
         Some(schema) => parsed.filter(|value| {
             let conforms = tools::schema_check::validate(&schema, value).is_ok();
