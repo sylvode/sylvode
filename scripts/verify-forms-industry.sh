@@ -265,7 +265,7 @@ run_pg18_migrations_and_dr() {
     );
   ")"
   echo "sv_form_unique_key checks=$unique_checks"
-  [[ "$unique_checks" == "t|t" ]] || { echo "FAIL: sv_form_unique_key check failed ($unique_checks)"; return 1; }
+  [[ "$unique_checks" == "true|true" ]] || { echo "FAIL: sv_form_unique_key check failed ($unique_checks)"; return 1; }
   if [[ "$mode" == "dr" ]]; then
     # Backup and restore into an isolated second database and verify identical table parity
     podman exec "$cname" createdb -U postgres sylvode_restore
