@@ -166,13 +166,23 @@ pub async fn validate_form_record(
     let mut errors = read_only_errors(&schema, &submitted, existing.as_ref(), &denied_read_fields)?;
     let mut form_for_rules = form.clone();
     form_for_rules.schema.clone_from(&schema);
-    let ctx = write_context(
+    let mut ctx = write_context(
         &form_for_rules,
         req.record_id.filter(|_| updating),
         caller(actor_id, &role, is_bot),
         if updating { Writer::Update } else { Writer::Create },
         denied_read_fields.clone(),
     );
+    if crate::forms::schema::schema_min_contract(&schema) >= 2 {
+        ctx.catalog = Some(std::sync::Arc::new(
+            crate::forms::typed_projections::load_scoped_catalog_resolver(
+                &state.db,
+                form_for_rules.workspace_id,
+                form_for_rules.project_id,
+            )
+            .await?,
+        ));
+    }
     // The plugin rules are loaded first; the checks below need no connection of their own for them.
     let rules = crate::extensions::rules::PreparedRules::prepare(
         &state,
@@ -431,6 +441,10 @@ pub async fn validate_field_rules(
             caller: caller(claims.sub.parse().unwrap_or_default(), "", bot.is_some()),
             now: WriteContext::now_seconds(),
             denied_read_fields: BTreeSet::new(),
+            catalog: Some(std::sync::Arc::new(
+                crate::forms::typed_projections::load_scoped_catalog_resolver(&state.db, workspace_id, req.project_id)
+                    .await?,
+            )),
         };
         let none = BTreeSet::new();
         for (index, sample) in req.samples.iter().enumerate() {

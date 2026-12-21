@@ -92,6 +92,7 @@ pub enum CelType {
     Bool,
     Timestamp,
     ListString,
+    Object,
 }
 
 /// How a stored value is projected into the record field index (`form_record_field_index`).

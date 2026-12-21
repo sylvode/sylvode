@@ -150,19 +150,23 @@ pub async fn form_field_usage(
             vec![input.form_id.into(), field.key.clone().into()],
         )
         .await?;
-        let indexed_count = count_query(
-            state,
-            r"
-                SELECT COUNT(*)::bigint AS count
-                FROM form_record_field_index
-                JOIN form_records ON form_records.id = form_record_field_index.record_id
-                WHERE form_record_field_index.form_id = $1
-                  AND form_record_field_index.field_key = $2
-                  AND form_records.archived_at IS NULL
-            ",
-            vec![input.form_id.into(), field.key.clone().into()],
-        )
-        .await?;
+        let indexed_count = if super::types::is_v2_extended_type(&field.field_type) {
+            super::typed_projections::count_typed_projected_rows(&state.db, input.form_id, &field.field_id).await?
+        } else {
+            count_query(
+                state,
+                r"
+                    SELECT COUNT(*)::bigint AS count
+                    FROM form_record_field_index
+                    JOIN form_records ON form_records.id = form_record_field_index.record_id
+                    WHERE form_record_field_index.form_id = $1
+                      AND form_record_field_index.field_key = $2
+                      AND form_records.archived_at IS NULL
+                ",
+                vec![input.form_id.into(), field.key.clone().into()],
+            )
+            .await?
+        };
         usage.push(FormFieldUsage {
             dependency_count: dependency_counts.get(&field.key).copied().unwrap_or_default(),
             field_id: field.field_id,

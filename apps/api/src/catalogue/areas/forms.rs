@@ -38,6 +38,9 @@ pub static ENTRIES: &[Entry] = &[
     bot("forms.forms.read/schema_versions", Get, "/api/v1/forms/{form_id}/schema-versions", Project(Find::Table("project_forms","form_id")), Read),
     bot("forms.forms.restore", Post, "/api/v1/forms/{form_id}/restore", Project(Find::Table("project_forms","form_id")), Write),
     bot("forms.forms.update", Patch, "/api/v1/forms/{form_id}", Project(Find::Table("project_forms","form_id")), Write),
+    bot("forms.migrations.create/preview", Post, "/api/v1/forms/{form_id}/migrations/preview", Project(Find::Table("project_forms","form_id")), Write).no_plugin(),
+    console("forms.migrations.update/approve", Post, "/api/v1/forms/{form_id}/migrations/{migration_id}/approve", Project(Find::Table("project_forms","form_id")), Admin).no_plugin(),
+    bot("forms.projections.create/backfill", Post, "/api/v1/forms/{form_id}/projections/backfill", Project(Find::Table("project_forms","form_id")), Write).no_plugin(),
     bot("forms.imports.create/file", Post, "/api/v1/forms/{form_id}/records/import-file", Project(Find::Table("project_forms","form_id")), Write).unsupported("multipart or binary body"),
     bot("forms.imports.create/jobs", Post, "/api/v1/forms/{form_id}/records/import-jobs", Project(Find::Table("project_forms","form_id")), Write),
     bot("forms.imports.create/mapping_template", Post, "/api/v1/forms/{form_id}/import-mapping-templates", Project(Find::Table("project_forms","form_id")), Write),
@@ -61,6 +64,7 @@ pub static ENTRIES: &[Entry] = &[
     bot("forms.records.read/events", Get, "/api/v1/form-records/{record_id}/events", Project(Find::Table("form_records","record_id")), Read),
     bot("forms.records.read/links", Get, "/api/v1/form-records/{record_id}/links", Project(Find::Table("form_records","record_id")), Read),
     bot("forms.records.read/list", Get, "/api/v1/forms/{form_id}/records", Project(Find::Table("project_forms","form_id")), Read).oauth(),
+    bot("forms.records.read/query", Post, "/api/v1/forms/{form_id}/records/query", Project(Find::Table("project_forms","form_id")), Read),
     bot("forms.records.read/recalculate_preview", Post, "/api/v1/forms/{form_id}/records/recalculate-preview", Project(Find::Table("project_forms","form_id")), Read),
     bot("forms.records.read/signature_audit", Get, "/api/v1/form-records/{record_id}/signatures/audit-verification", Project(Find::Table("form_records","record_id")), Read),
     bot("forms.records.read/validate", Post, "/api/v1/forms/{form_id}/validate", Project(Find::Table("project_forms","form_id")), Read),
@@ -93,7 +97,7 @@ mod tests {
     fn the_classes_of_the_area() {
         assert_eq!(
             bot_class_counts(ENTRIES),
-            BTreeMap::from([("no project", 1), ("project-resolved", 69)]),
+            BTreeMap::from([("no project", 1), ("project-resolved", 72)]),
             "the classes of the forms routes changed"
         );
     }

@@ -35,6 +35,7 @@ fn ctx() -> WriteContext {
         },
         now: 1_767_225_600,
         denied_read_fields: BTreeSet::new(),
+        catalog: None,
     }
 }
 

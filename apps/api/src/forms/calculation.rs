@@ -144,10 +144,33 @@ fn evaluate_formula(formula: &Map<String, Value>, values: &Map<String, Value>) -
     if args.is_empty() {
         return Err("formula.args must not be empty".to_string());
     }
-    let operands = args
-        .iter()
-        .map(|arg| formula_arg_decimal(arg, values))
-        .collect::<Result<Vec<_>, _>>()?;
+    let mut operands = Vec::with_capacity(args.len());
+    let mut unit_dim: Option<String> = None;
+    let mut currency_tag: Option<String> = None;
+    for arg in args {
+        let (dec, dim, cur) = formula_arg_typed(arg, values)?;
+        if matches!(op, "add" | "sum" | "subtract" | "min" | "max") {
+            if let Some(d) = dim {
+                if let Some(prev) = &unit_dim {
+                    if prev != &d {
+                        return Err(format!("unit_dimension_mismatch: cannot combine {prev} and {d}"));
+                    }
+                } else {
+                    unit_dim = Some(d);
+                }
+            }
+            if let Some(c) = cur {
+                if let Some(prev) = &currency_tag {
+                    if prev != &c {
+                        return Err(format!("currency_mismatch: cannot combine {prev} and {c}"));
+                    }
+                } else {
+                    currency_tag = Some(c);
+                }
+            }
+        }
+        operands.push(dec);
+    }
 
     match op {
         "add" | "sum" => fold_binary(operands, |l, r| {
@@ -193,25 +216,105 @@ where
     Ok(result)
 }
 
-fn formula_arg_decimal(arg: &Value, values: &Map<String, Value>) -> Result<Decimal, String> {
-    if let Some(field_key) = arg.as_str() {
-        if let Some(value) = values.get(field_key) {
-            return value_to_decimal(value).map_err(|error| format!("formula field '{field_key}': {error}"));
+fn formula_arg_typed(
+    arg: &Value,
+    values: &Map<String, Value>,
+) -> Result<(Decimal, Option<String>, Option<String>), String> {
+    let field_val = if let Some(field_key) = arg.as_str() {
+        if let Some(v) = values.get(field_key) {
+            Some((field_key, v))
+        } else {
+            let d =
+                Decimal::from_str(field_key.trim()).map_err(|_| format!("formula field '{field_key}' is missing"))?;
+            return Ok((d, None, None));
         }
-        return Decimal::from_str(field_key.trim()).map_err(|_| format!("formula field '{field_key}' is missing"));
-    }
-    if let Some(object) = arg.as_object() {
+    } else if let Some(object) = arg.as_object() {
         if let Some(field_key) = object.get("field").and_then(Value::as_str) {
-            let value = values
+            let v = values
                 .get(field_key)
                 .ok_or_else(|| format!("formula field '{field_key}' is missing"))?;
-            return value_to_decimal(value).map_err(|error| format!("formula field '{field_key}': {error}"));
+            Some((field_key, v))
+        } else if let Some(val_str) = object.get("value").and_then(Value::as_str) {
+            let d = Decimal::from_str(val_str.trim()).map_err(|_| "formula constant is invalid".to_string())?;
+            return Ok((d, None, None));
+        } else {
+            return Err("formula args must be field names or decimal string constants".to_string());
         }
-        if let Some(value) = object.get("value").and_then(Value::as_str) {
-            return Decimal::from_str(value.trim()).map_err(|_| "formula constant is invalid".to_string());
+    } else {
+        return Err("formula args must be field names or decimal string constants".to_string());
+    };
+
+    let Some((field_key, val)) = field_val else {
+        return Err("formula arg missing".to_string());
+    };
+    if let Some(obj) = val.as_object()
+        && let Some(ty) = obj.get("type").and_then(Value::as_str)
+    {
+        match ty {
+            "quantity" => {
+                let bd = obj
+                    .get("base_decimal")
+                    .and_then(Value::as_str)
+                    .ok_or_else(|| format!("formula field '{field_key}': missing base_decimal"))?;
+                let bu = obj.get("base_unit").and_then(Value::as_str).map(str::to_string);
+                let d = Decimal::from_str(bd)
+                    .map_err(|_| format!("formula field '{field_key}': decimal string is invalid"))?;
+                return Ok((d, bu, None));
+            }
+            "multi_currency" => {
+                let bd = obj
+                    .get("base_decimal")
+                    .and_then(Value::as_str)
+                    .ok_or_else(|| format!("formula field '{field_key}': missing base_decimal"))?;
+                let bc = obj.get("base_currency").and_then(Value::as_str).map(str::to_string);
+                let d = Decimal::from_str(bd)
+                    .map_err(|_| format!("formula field '{field_key}': decimal string is invalid"))?;
+                return Ok((d, None, bc));
+            }
+            "percentage" => {
+                let r = obj
+                    .get("ratio")
+                    .and_then(Value::as_str)
+                    .ok_or_else(|| format!("formula field '{field_key}': missing ratio"))?;
+                let d = Decimal::from_str(r)
+                    .map_err(|_| format!("formula field '{field_key}': decimal string is invalid"))?;
+                return Ok((d, None, None));
+            }
+            "duration" => {
+                let ms = obj
+                    .get("ms")
+                    .and_then(Value::as_str)
+                    .and_then(|s| s.parse::<i64>().ok())
+                    .ok_or_else(|| format!("formula field '{field_key}': missing duration ms"))?;
+                return Ok((Decimal::from(ms), Some("ms".to_string()), None));
+            }
+            "date_range" => {
+                let days = obj
+                    .get("days")
+                    .and_then(Value::as_i64)
+                    .ok_or_else(|| format!("formula field '{field_key}': missing date_range days"))?;
+                return Ok((Decimal::from(days), Some("days".to_string()), None));
+            }
+            "datetime_range" => {
+                let ms = obj
+                    .get("elapsed_ms")
+                    .and_then(Value::as_str)
+                    .and_then(|s| s.parse::<i64>().ok())
+                    .ok_or_else(|| format!("formula field '{field_key}': missing elapsed_ms"))?;
+                return Ok((Decimal::from(ms), Some("ms".to_string()), None));
+            }
+            "coded_value" | "tree_select" | "resource" | "geometry" | "external_reference" | "numeric_range" => {
+                return Err(format!(
+                    "formula field '{field_key}': implicit numeric extraction forbidden for `{ty}`"
+                ));
+            }
+            _ => {}
         }
     }
-    Err("formula args must be field names or decimal string constants".to_string())
+
+    let d = value_to_decimal(val).map_err(|error| format!("formula field '{field_key}': {error}"))?;
+    let cur = val.get("currency").and_then(Value::as_str).map(str::to_string);
+    Ok((d, None, cur))
 }
 
 pub(crate) fn value_to_decimal(value: &Value) -> Result<Decimal, String> {

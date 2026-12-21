@@ -164,7 +164,7 @@ impl FieldType for CodedValue {
         StorageKind::Json
     }
     fn cel_type(&self) -> Option<CelType> {
-        Some(CelType::String)
+        Some(CelType::Object)
     }
     fn allowed_rules(&self) -> &'static [RuleKind] {
         V2_RULES
@@ -202,7 +202,7 @@ impl FieldType for CodedValue {
         }
     }
     fn cel_value(&self, _field: &FormField, value: &Value) -> Option<Value> {
-        value.get("code").cloned()
+        Some(value.clone())
     }
 }
 
@@ -308,7 +308,7 @@ impl FieldType for TreeSelect {
         StorageKind::Json
     }
     fn cel_type(&self) -> Option<CelType> {
-        Some(CelType::ListString)
+        Some(CelType::Object)
     }
     fn allowed_rules(&self) -> &'static [RuleKind] {
         V2_RULES
@@ -391,6 +391,6 @@ impl FieldType for TreeSelect {
         }
     }
     fn cel_value(&self, _field: &FormField, value: &Value) -> Option<Value> {
-        value.get("ids").cloned()
+        Some(value.clone())
     }
 }

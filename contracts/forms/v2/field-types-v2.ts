@@ -2,7 +2,7 @@
 // Do not edit by hand.
 
 export const FIELD_CONTRACT_VERSION = 2 as const;
-export const FIELD_DESCRIPTOR_DIGEST = '2ec2e90c1068f58de3883dd3d868975822ce3739af8ff9db073009df1a342117' as const;
+export const FIELD_DESCRIPTOR_DIGEST = '3345fef6cde46687a060fd30e60692875100f40346352ecf83ee1d9c04b58ab0' as const;
 
 export const LEGACY_FIELD_TYPE_NAMES = [
   'text',

@@ -10,6 +10,7 @@ use crate::error::ApiError;
 
 pub async fn refresh_record_projection<C>(
     db: &C,
+    workspace_id: Uuid,
     project_id: Uuid,
     form_id: Uuid,
     record_id: Uuid,
@@ -85,6 +86,17 @@ where
         ))
         .await?;
     }
+
+    super::typed_projections::refresh_typed_projections(
+        db,
+        workspace_id,
+        project_id,
+        form_id,
+        record_id,
+        schema,
+        values,
+    )
+    .await?;
 
     Ok(())
 }

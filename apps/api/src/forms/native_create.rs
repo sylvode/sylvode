@@ -537,6 +537,12 @@ async fn create_with_changes(
         None => BTreeSet::new(),
     };
     let mut ctx = write_context(form, Some(record_id), actor.caller, writer, denied_read_fields);
+    if crate::forms::schema::schema_min_contract(&form.schema) >= 2 {
+        ctx.catalog = Some(std::sync::Arc::new(
+            crate::forms::typed_projections::load_scoped_catalog_resolver(tx, form.workspace_id, form.project_id)
+                .await?,
+        ));
+    }
     let (normalized, changed) = super::relation_v2::write(
         tx,
         &reader,
