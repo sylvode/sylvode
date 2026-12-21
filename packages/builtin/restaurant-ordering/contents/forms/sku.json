@@ -62,6 +62,22 @@
           "sold_out",
           "inactive"
         ]
+      },
+      {
+        "field_id": "fld_sku_pricing_unit",
+        "key": "pricing_unit",
+        "label": "Pricing unit",
+        "type": "coded_value",
+        "coded_value": {
+          "v": 1,
+          "systems": [
+            "pricing_unit"
+          ],
+          "versions": [
+            "1"
+          ],
+          "binding": "required"
+        }
       }
     ]
   },
@@ -76,7 +92,8 @@
           "category_id",
           "price",
           "kitchen_station",
-          "status"
+          "status",
+          "pricing_unit"
         ]
       }
     ]

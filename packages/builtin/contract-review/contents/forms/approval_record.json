@@ -49,6 +49,12 @@
           "target_type": "form_record",
           "form_key": "contract"
         }
+      },
+      {
+        "field_id": "fld_approval_record_signed_revision",
+        "key": "signed_revision",
+        "label": "Bound document revision",
+        "type": "text"
       }
     ]
   },
@@ -62,7 +68,8 @@
           "opinion",
           "approved_at",
           "decision",
-          "contract_id"
+          "contract_id",
+          "signed_revision"
         ]
       }
     ]

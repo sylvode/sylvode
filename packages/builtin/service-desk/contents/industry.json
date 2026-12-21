@@ -1,0 +1,75 @@
+{
+  "schema": "sv.industry.v1",
+  "profile": "service-desk",
+  "profile_version": "2.0.0",
+  "fields": [
+    {
+      "bind": "requests",
+      "key": "service_category",
+      "type": "tree_select",
+      "requires": {
+        "tree": "service_catalog",
+        "leaf_only": true
+      }
+    },
+    {
+      "bind": "requests",
+      "key": "service_window",
+      "type": "datetime_range",
+      "requires": {
+        "bounds": "[)"
+      }
+    },
+    {
+      "bind": "requests",
+      "key": "sla_elapsed",
+      "type": "duration",
+      "requires": {
+        "display_unit": "min"
+      }
+    }
+  ],
+  "services": [
+    {
+      "id": "catalog_tree",
+      "version": "1.0.0",
+      "action": "resolve_tree"
+    },
+    {
+      "id": "calendar_sla",
+      "version": "1.0.0",
+      "action": "compute_business_elapsed"
+    },
+    {
+      "id": "ticket_sla",
+      "version": "1.0.0",
+      "action": "transition_ticket"
+    }
+  ],
+  "dependencies": [
+    {
+      "kind": "tree",
+      "id": "service_catalog",
+      "revision": "1"
+    },
+    {
+      "kind": "calendar",
+      "id": "support_business",
+      "revision": "1"
+    }
+  ],
+  "public_fields": [
+    "requests.title",
+    "requests.description",
+    "requests.priority",
+    "requests.service_category"
+  ],
+  "migrations": [
+    {
+      "bind": "requests",
+      "target_field": "close_evidence",
+      "mode": "incremental_only",
+      "note": "Close action requires evidence; reference_code WASM whitelist remains strictly text."
+    }
+  ]
+}

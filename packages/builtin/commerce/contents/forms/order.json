@@ -163,6 +163,39 @@
           "on_failure": "cancel",
           "expires": "15m"
         }
+      },
+      {
+        "field_id": "fld_order_settlement",
+        "key": "settlement",
+        "label": "Settlement amount",
+        "type": "multi_currency",
+        "multi_currency": {
+          "v": 1,
+          "currencies": [
+            "GEL",
+            "USD",
+            "EUR",
+            "CNY"
+          ],
+          "base_currency": "GEL",
+          "rate_policy": "posted_at",
+          "allow_negative": false
+        }
+      },
+      {
+        "field_id": "fld_order_delivery_zone",
+        "key": "delivery_zone",
+        "label": "Delivery zone",
+        "type": "geometry",
+        "geometry": {
+          "v": 1,
+          "srid": 4326,
+          "shapes": [
+            "Point",
+            "Polygon"
+          ],
+          "max_vertices": 5000
+        }
       }
     ]
   }

@@ -1,0 +1,1820 @@
+{
+  "schema": "sv.industry.scenarios.v1",
+  "field_contract": 2,
+  "scenarios": [
+    {
+      "id": "S01",
+      "name": "software_delivery",
+      "fields": [
+        "F03",
+        "F12"
+      ],
+      "services": [
+        "D09",
+        "D10"
+      ],
+      "package": "sv/code-delivery",
+      "roles": [
+        "release_engineer",
+        "customer_a",
+        "customer_b"
+      ],
+      "forms": [
+        {
+          "key": "release_acceptance",
+          "schema": {
+            "version": "sv.form.schema.v2",
+            "fields": [
+              {
+                "field_id": "fld_s01_release",
+                "key": "release_ref",
+                "label": "Release",
+                "type": "external_reference",
+                "required": true,
+                "external_reference": {
+                  "v": 1,
+                  "connection": "git_ci",
+                  "kinds": [
+                    "release"
+                  ],
+                  "resolution": "verified"
+                }
+              },
+              {
+                "field_id": "fld_s01_window",
+                "key": "verify_window",
+                "label": "Verify window",
+                "type": "datetime_range",
+                "datetime_range": {
+                  "v": 1,
+                  "bounds": "[)",
+                  "zones": [
+                    "UTC"
+                  ],
+                  "precision": "ms"
+                }
+              },
+              {
+                "field_id": "fld_s01_ci",
+                "key": "ci_status",
+                "label": "CI status",
+                "type": "single_select",
+                "options": [
+                  "passed",
+                  "failed"
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "seed": {
+        "release_id": "rel-2026.12",
+        "revision": "rev-1",
+        "customers": [
+          "cust_a",
+          "cust_b"
+        ],
+        "ci_status": "passed"
+      },
+      "actions": [
+        "cust_a_accept",
+        "cust_b_reject"
+      ],
+      "expected": {
+        "ci_status_unchanged": "passed",
+        "rework_customers": [
+          "cust_b"
+        ],
+        "cust_a_status": "accepted"
+      }
+    },
+    {
+      "id": "S02",
+      "name": "support_after_sales",
+      "fields": [
+        "F03",
+        "F04",
+        "F05",
+        "F09"
+      ],
+      "services": [
+        "D02",
+        "D03",
+        "D12"
+      ],
+      "package": "sv/service-request",
+      "roles": [
+        "agent",
+        "supervisor"
+      ],
+      "forms": [
+        {
+          "key": "support_ticket",
+          "schema": {
+            "version": "sv.form.schema.v2",
+            "fields": [
+              {
+                "field_id": "fld_s02_status",
+                "key": "status",
+                "label": "Status",
+                "type": "single_select",
+                "options": [
+                  "open",
+                  "in_progress",
+                  "resolved",
+                  "closed"
+                ]
+              },
+              {
+                "field_id": "fld_s02_res",
+                "key": "resolution",
+                "label": "Resolution",
+                "type": "textarea"
+              },
+              {
+                "field_id": "fld_s02_win",
+                "key": "work_window",
+                "label": "Work window",
+                "type": "datetime_range",
+                "datetime_range": {
+                  "v": 1,
+                  "bounds": "[)",
+                  "zones": [
+                    "UTC"
+                  ],
+                  "precision": "ms"
+                }
+              },
+              {
+                "field_id": "fld_s02_sla",
+                "key": "sla_elapsed",
+                "label": "SLA elapsed",
+                "type": "duration",
+                "duration": {
+                  "v": 1,
+                  "allow_negative": false,
+                  "max_ms": "31536000000",
+                  "display_unit": "min"
+                }
+              },
+              {
+                "field_id": "fld_s02_reason",
+                "key": "reason_code",
+                "label": "Reason",
+                "type": "coded_value",
+                "coded_value": {
+                  "v": 1,
+                  "systems": [
+                    "support_reason"
+                  ],
+                  "versions": [
+                    "1"
+                  ],
+                  "binding": "required"
+                }
+              },
+              {
+                "field_id": "fld_s02_cat",
+                "key": "category",
+                "label": "Category",
+                "type": "tree_select",
+                "tree_select": {
+                  "v": 1,
+                  "tree": "service_catalog",
+                  "version": "1",
+                  "multiple": false,
+                  "leaf_only": true,
+                  "max_items": 8
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "seed": {
+        "status": "in_progress",
+        "holiday_excluded_ms": 86400000
+      },
+      "actions": [
+        "patch_status_only_rejected",
+        "patch_with_resolution_accepted",
+        "compute_sla_excluding_holiday"
+      ],
+      "expected": {
+        "patch_without_resolution_rejected": true,
+        "sla_excludes_holiday": true
+      }
+    },
+    {
+      "id": "S03",
+      "name": "contract_management",
+      "fields": [
+        "F02",
+        "F08",
+        "F12"
+      ],
+      "services": [
+        "D05",
+        "D10"
+      ],
+      "package": "sv/contract-review",
+      "roles": [
+        "legal_approver",
+        "viewer"
+      ],
+      "forms": [
+        {
+          "key": "contract_signoff",
+          "schema": {
+            "version": "sv.form.schema.v2",
+            "fields": [
+              {
+                "field_id": "fld_s03_term",
+                "key": "term",
+                "label": "Term",
+                "type": "date_range",
+                "date_range": {
+                  "v": 1,
+                  "bounds": "[)",
+                  "max_days": 3660,
+                  "zone": "UTC"
+                }
+              },
+              {
+                "field_id": "fld_s03_exp",
+                "key": "expense",
+                "label": "Expense",
+                "type": "multi_currency",
+                "multi_currency": {
+                  "v": 1,
+                  "currencies": [
+                    "USD",
+                    "GEL"
+                  ],
+                  "base_currency": "GEL",
+                  "rate_policy": "posted_at",
+                  "allow_negative": false
+                }
+              },
+              {
+                "field_id": "fld_s03_doc",
+                "key": "document_ref",
+                "label": "Document",
+                "type": "external_reference",
+                "external_reference": {
+                  "v": 1,
+                  "connection": "dms",
+                  "kinds": [
+                    "contract_doc"
+                  ],
+                  "resolution": "verified"
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "seed": {
+        "rev_a": "doc-rev-A",
+        "rev_b": "doc-rev-B"
+      },
+      "actions": [
+        "sign_rev_a",
+        "replace_with_rev_b",
+        "unauthorized_sign_rejected"
+      ],
+      "expected": {
+        "rev_a_preserved": true,
+        "rev_b_pending": true,
+        "unauthorized_rejected": true
+      }
+    },
+    {
+      "id": "S04",
+      "name": "retail_ecommerce",
+      "fields": [
+        "F01",
+        "F08",
+        "F12"
+      ],
+      "services": [
+        "D05",
+        "D06",
+        "D07"
+      ],
+      "package": "sv/commerce",
+      "roles": [
+        "buyer",
+        "store_operator"
+      ],
+      "forms": [
+        {
+          "key": "commerce_order",
+          "schema": {
+            "version": "sv.form.schema.v2",
+            "fields": [
+              {
+                "field_id": "fld_s04_qty",
+                "key": "measured_qty",
+                "label": "Quantity",
+                "type": "quantity",
+                "quantity": {
+                  "v": 1,
+                  "dimension": "mass",
+                  "units": [
+                    "g",
+                    "kg"
+                  ],
+                  "base_unit": "kg",
+                  "unit_set": "mass@1",
+                  "scale": 6,
+                  "allow_negative": false
+                }
+              },
+              {
+                "field_id": "fld_s04_settle",
+                "key": "settlement",
+                "label": "Settlement",
+                "type": "multi_currency",
+                "multi_currency": {
+                  "v": 1,
+                  "currencies": [
+                    "USD",
+                    "GEL"
+                  ],
+                  "base_currency": "GEL",
+                  "rate_policy": "posted_at",
+                  "allow_negative": false
+                }
+              },
+              {
+                "field_id": "fld_s04_ship",
+                "key": "shipment_ref",
+                "label": "Shipment",
+                "type": "external_reference",
+                "external_reference": {
+                  "v": 1,
+                  "connection": "carrier_gateway",
+                  "kinds": [
+                    "shipment"
+                  ],
+                  "resolution": "verified"
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "seed": {
+        "stock_on_hand": 1,
+        "concurrent_reservations": 50,
+        "payment_amount": "100.00",
+        "currency": "USD"
+      },
+      "actions": [
+        "concurrent_reserve_50_for_stock_1",
+        "duplicate_payment_callback",
+        "over_refund_rejected"
+      ],
+      "expected": {
+        "reservation_winners": 1,
+        "payment_postings": 1,
+        "over_refund_rejected": true
+      }
+    },
+    {
+      "id": "S05",
+      "name": "restaurant_ordering",
+      "fields": [
+        "F01",
+        "F07",
+        "F10"
+      ],
+      "services": [
+        "D01",
+        "D04",
+        "D07"
+      ],
+      "package": "sv/restaurant-ordering",
+      "roles": [
+        "waiter",
+        "kitchen_station"
+      ],
+      "forms": [
+        {
+          "key": "dish_line",
+          "schema": {
+            "version": "sv.form.schema.v2",
+            "fields": [
+              {
+                "field_id": "fld_s05_qty",
+                "key": "weighed_qty",
+                "label": "Weight",
+                "type": "quantity",
+                "quantity": {
+                  "v": 1,
+                  "dimension": "mass",
+                  "units": [
+                    "g",
+                    "kg"
+                  ],
+                  "base_unit": "kg",
+                  "unit_set": "mass@1",
+                  "scale": 6,
+                  "allow_negative": false
+                }
+              },
+              {
+                "field_id": "fld_s05_disc",
+                "key": "discount_rate",
+                "label": "Discount",
+                "type": "percentage",
+                "percentage": {
+                  "v": 1,
+                  "min_ratio": "0",
+                  "max_ratio": "1",
+                  "scale": 4,
+                  "display_decimals": 2
+                }
+              },
+              {
+                "field_id": "fld_s05_seat",
+                "key": "seat_resource",
+                "label": "Table",
+                "type": "resource",
+                "resource": {
+                  "v": 1,
+                  "pool": "dining_tables",
+                  "kinds": [
+                    "table"
+                  ],
+                  "booking": "optional"
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "seed": {
+        "weight_kg": "0.75",
+        "unit_price": "18.90",
+        "currency": "USD"
+      },
+      "actions": [
+        "compute_weighed_total_half_up",
+        "duplicate_kitchen_dispatch_idempotent"
+      ],
+      "expected": {
+        "line_total": "14.18",
+        "dispatch_deduplicated": true
+      }
+    },
+    {
+      "id": "S06",
+      "name": "manufacturing_quality",
+      "fields": [
+        "F01",
+        "F05",
+        "F06",
+        "F07"
+      ],
+      "services": [
+        "D01",
+        "D02",
+        "D06"
+      ],
+      "package": "sv/quality-corrective-action",
+      "roles": [
+        "qa_inspector",
+        "plant_manager"
+      ],
+      "forms": [
+        {
+          "key": "qa_check",
+          "schema": {
+            "version": "sv.form.schema.v2",
+            "fields": [
+              {
+                "field_id": "fld_s06_qty",
+                "key": "measured_qty",
+                "label": "Measured",
+                "type": "quantity",
+                "quantity": {
+                  "v": 1,
+                  "dimension": "mass",
+                  "units": [
+                    "g",
+                    "kg"
+                  ],
+                  "base_unit": "kg",
+                  "unit_set": "mass@1",
+                  "scale": 6,
+                  "allow_negative": false
+                }
+              },
+              {
+                "field_id": "fld_s06_code",
+                "key": "defect_code",
+                "label": "Defect",
+                "type": "coded_value",
+                "coded_value": {
+                  "v": 1,
+                  "systems": [
+                    "qa_defect"
+                  ],
+                  "versions": [
+                    "1"
+                  ],
+                  "binding": "required"
+                }
+              },
+              {
+                "field_id": "fld_s06_tol",
+                "key": "tolerance",
+                "label": "Tolerance",
+                "type": "numeric_range",
+                "numeric_range": {
+                  "v": 1,
+                  "dimension": "mass",
+                  "base_unit": "kg",
+                  "unit_set": "mass@1",
+                  "units": [
+                    "g",
+                    "kg"
+                  ],
+                  "scale": 6,
+                  "allow_unbounded": true
+                }
+              },
+              {
+                "field_id": "fld_s06_yield",
+                "key": "yield_ratio",
+                "label": "Yield",
+                "type": "percentage",
+                "percentage": {
+                  "v": 1,
+                  "min_ratio": "0",
+                  "max_ratio": "1",
+                  "scale": 4,
+                  "display_decimals": 2
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "seed": {
+        "q1": {
+          "decimal": "500",
+          "unit": "g"
+        },
+        "q2": {
+          "decimal": "0.5",
+          "unit": "kg"
+        },
+        "interval": "[5,6)"
+      },
+      "actions": [
+        "sum_mass_quantities",
+        "reject_count_dimension_mix",
+        "check_half_open_bounds"
+      ],
+      "expected": {
+        "sum_kg": "1.000000",
+        "contains_5": true,
+        "contains_6": false
+      }
+    },
+    {
+      "id": "S07",
+      "name": "equipment_maintenance",
+      "fields": [
+        "F03",
+        "F04",
+        "F10",
+        "F12"
+      ],
+      "services": [
+        "D03",
+        "D04",
+        "D11"
+      ],
+      "package": "sv/equipment-maintenance",
+      "roles": [
+        "technician",
+        "maintenance_lead"
+      ],
+      "forms": [
+        {
+          "key": "repair_ticket",
+          "schema": {
+            "version": "sv.form.schema.v2",
+            "fields": [
+              {
+                "field_id": "fld_s07_win",
+                "key": "repair_window",
+                "label": "Repair window",
+                "type": "datetime_range",
+                "datetime_range": {
+                  "v": 1,
+                  "bounds": "[)",
+                  "zones": [
+                    "UTC"
+                  ],
+                  "precision": "ms"
+                }
+              },
+              {
+                "field_id": "fld_s07_down",
+                "key": "downtime",
+                "label": "Downtime",
+                "type": "duration",
+                "duration": {
+                  "v": 1,
+                  "allow_negative": false,
+                  "max_ms": "31536000000",
+                  "display_unit": "min"
+                }
+              },
+              {
+                "field_id": "fld_s07_mach",
+                "key": "machine",
+                "label": "Machine",
+                "type": "resource",
+                "resource": {
+                  "v": 1,
+                  "pool": "machines",
+                  "kinds": [
+                    "machine"
+                  ],
+                  "booking": "optional"
+                }
+              },
+              {
+                "field_id": "fld_s07_meter",
+                "key": "meter_ref",
+                "label": "Meter",
+                "type": "external_reference",
+                "external_reference": {
+                  "v": 1,
+                  "connection": "iot_telemetry",
+                  "kinds": [
+                    "meter"
+                  ],
+                  "resolution": "verified"
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "seed": {
+        "start": "2026-12-20T23:30:00Z",
+        "end": "2026-12-21T01:00:00Z"
+      },
+      "actions": [
+        "compute_overnight_downtime",
+        "meter_swap_preserves_old_series"
+      ],
+      "expected": {
+        "downtime_ms": 5400000,
+        "old_meter_preserved": true
+      }
+    },
+    {
+      "id": "S08",
+      "name": "warehousing",
+      "fields": [
+        "F01",
+        "F05",
+        "F09",
+        "F12"
+      ],
+      "services": [
+        "D01",
+        "D06"
+      ],
+      "package": "sv/commerce",
+      "roles": [
+        "warehouse_clerk",
+        "inventory_controller"
+      ],
+      "forms": [
+        {
+          "key": "warehouse_move",
+          "schema": {
+            "version": "sv.form.schema.v2",
+            "fields": [
+              {
+                "field_id": "fld_s08_qty",
+                "key": "measured_qty",
+                "label": "Quantity",
+                "type": "quantity",
+                "quantity": {
+                  "v": 1,
+                  "dimension": "count",
+                  "units": [
+                    "ea",
+                    "box"
+                  ],
+                  "base_unit": "ea",
+                  "unit_set": "pack@1",
+                  "scale": 0,
+                  "allow_negative": false
+                }
+              },
+              {
+                "field_id": "fld_s08_code",
+                "key": "sku_code",
+                "label": "SKU",
+                "type": "coded_value",
+                "coded_value": {
+                  "v": 1,
+                  "systems": [
+                    "sku"
+                  ],
+                  "versions": [
+                    "1"
+                  ],
+                  "binding": "required"
+                }
+              },
+              {
+                "field_id": "fld_s08_bin",
+                "key": "bin_location",
+                "label": "Bin",
+                "type": "tree_select",
+                "tree_select": {
+                  "v": 1,
+                  "tree": "warehouse_bins",
+                  "version": "1",
+                  "multiple": false,
+                  "leaf_only": true,
+                  "max_items": 8
+                }
+              },
+              {
+                "field_id": "fld_s08_lot",
+                "key": "lot_ref",
+                "label": "Lot",
+                "type": "external_reference",
+                "external_reference": {
+                  "v": 1,
+                  "connection": "wms",
+                  "kinds": [
+                    "lot"
+                  ],
+                  "resolution": "verified"
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "seed": {
+        "box_ratio_v1": 12,
+        "box_ratio_v2": 24,
+        "issue_qty": 3,
+        "serial": "SN-00042"
+      },
+      "actions": [
+        "unpack_box_issue_3",
+        "reject_duplicate_serial",
+        "pack_spec_change_keeps_history",
+        "double_cancel_releases_once"
+      ],
+      "expected": {
+        "remaining_ea": 9,
+        "duplicate_serial_rejected": true,
+        "historical_v1_ratio": 12
+      }
+    },
+    {
+      "id": "S09",
+      "name": "logistics_delivery",
+      "fields": [
+        "F03",
+        "F10",
+        "F11",
+        "F12"
+      ],
+      "services": [
+        "D04",
+        "D08",
+        "D09"
+      ],
+      "package": "sv/commerce",
+      "roles": [
+        "dispatcher",
+        "driver"
+      ],
+      "forms": [
+        {
+          "key": "dispatch_zone",
+          "schema": {
+            "version": "sv.form.schema.v2",
+            "fields": [
+              {
+                "field_id": "fld_s09_win",
+                "key": "delivery_window",
+                "label": "Window",
+                "type": "datetime_range",
+                "datetime_range": {
+                  "v": 1,
+                  "bounds": "[)",
+                  "zones": [
+                    "UTC"
+                  ],
+                  "precision": "ms"
+                }
+              },
+              {
+                "field_id": "fld_s09_van",
+                "key": "vehicle",
+                "label": "Vehicle",
+                "type": "resource",
+                "resource": {
+                  "v": 1,
+                  "pool": "fleet",
+                  "kinds": [
+                    "van"
+                  ],
+                  "booking": "optional"
+                }
+              },
+              {
+                "field_id": "fld_s09_zone",
+                "key": "zone",
+                "label": "Zone",
+                "type": "geometry",
+                "geometry": {
+                  "v": 1,
+                  "srid": 4326,
+                  "shapes": [
+                    "Polygon",
+                    "Point"
+                  ],
+                  "max_vertices": 5000
+                }
+              },
+              {
+                "field_id": "fld_s09_waybill",
+                "key": "waybill_ref",
+                "label": "Waybill",
+                "type": "external_reference",
+                "external_reference": {
+                  "v": 1,
+                  "connection": "carrier_gateway",
+                  "kinds": [
+                    "shipment"
+                  ],
+                  "resolution": "verified"
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "seed": {
+        "polygon_with_hole": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                4.0,
+                0.0
+              ],
+              [
+                4.0,
+                4.0
+              ],
+              [
+                0.0,
+                4.0
+              ],
+              [
+                0.0,
+                0.0
+              ]
+            ],
+            [
+              [
+                1.0,
+                1.0
+              ],
+              [
+                2.0,
+                1.0
+              ],
+              [
+                2.0,
+                2.0
+              ],
+              [
+                1.0,
+                2.0
+              ],
+              [
+                1.0,
+                1.0
+              ]
+            ]
+          ]
+        },
+        "points": {
+          "inside": [
+            3.0,
+            3.0
+          ],
+          "in_hole": [
+            1.5,
+            1.5
+          ],
+          "on_outer_boundary": [
+            0.0,
+            2.0
+          ]
+        }
+      },
+      "actions": [
+        "test_point_inside",
+        "test_point_in_hole",
+        "test_point_on_outer_boundary"
+      ],
+      "expected": {
+        "inside": true,
+        "in_hole": false,
+        "on_outer_boundary": true
+      }
+    },
+    {
+      "id": "S10",
+      "name": "construction_engineering",
+      "fields": [
+        "F01",
+        "F02",
+        "F07",
+        "F12"
+      ],
+      "services": [
+        "D01",
+        "D10"
+      ],
+      "package": "sv/customer-delivery",
+      "roles": [
+        "site_engineer",
+        "quantity_surveyor"
+      ],
+      "forms": [
+        {
+          "key": "boq_measurement",
+          "schema": {
+            "version": "sv.form.schema.v2",
+            "fields": [
+              {
+                "field_id": "fld_s10_qty",
+                "key": "measured_qty",
+                "label": "Measured volume",
+                "type": "quantity",
+                "quantity": {
+                  "v": 1,
+                  "dimension": "volume",
+                  "units": [
+                    "m3",
+                    "L"
+                  ],
+                  "base_unit": "m3",
+                  "unit_set": "vol@1",
+                  "scale": 6,
+                  "allow_negative": false
+                }
+              },
+              {
+                "field_id": "fld_s10_term",
+                "key": "work_period",
+                "label": "Period",
+                "type": "date_range",
+                "date_range": {
+                  "v": 1,
+                  "bounds": "[)",
+                  "max_days": 3660,
+                  "zone": "UTC"
+                }
+              },
+              {
+                "field_id": "fld_s10_prog",
+                "key": "completion",
+                "label": "Completion",
+                "type": "percentage",
+                "percentage": {
+                  "v": 1,
+                  "min_ratio": "0",
+                  "max_ratio": "1",
+                  "scale": 4,
+                  "display_decimals": 2
+                }
+              },
+              {
+                "field_id": "fld_s10_draw",
+                "key": "drawing_ref",
+                "label": "Drawing",
+                "type": "external_reference",
+                "external_reference": {
+                  "v": 1,
+                  "connection": "dms",
+                  "kinds": [
+                    "drawing"
+                  ],
+                  "resolution": "verified"
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "seed": {
+        "drawing_v1": "DWG-101@v1",
+        "drawing_v2": "DWG-101@v2"
+      },
+      "actions": [
+        "confirm_on_v1",
+        "publish_v2_preserves_v1_acceptance",
+        "reject_mismatched_unit_merge"
+      ],
+      "expected": {
+        "v1_preserved": true,
+        "mismatched_unit_rejected": true
+      }
+    },
+    {
+      "id": "S11",
+      "name": "real_estate_property",
+      "fields": [
+        "F02",
+        "F07",
+        "F10"
+      ],
+      "services": [
+        "D04",
+        "D05"
+      ],
+      "package": "sv/contract-review",
+      "roles": [
+        "property_manager",
+        "accountant"
+      ],
+      "forms": [
+        {
+          "key": "unit_lease",
+          "schema": {
+            "version": "sv.form.schema.v2",
+            "fields": [
+              {
+                "field_id": "fld_s11_lease",
+                "key": "lease_term",
+                "label": "Lease term",
+                "type": "date_range",
+                "date_range": {
+                  "v": 1,
+                  "bounds": "[)",
+                  "max_days": 3660,
+                  "zone": "UTC"
+                }
+              },
+              {
+                "field_id": "fld_s11_share",
+                "key": "cost_share",
+                "label": "Share",
+                "type": "percentage",
+                "percentage": {
+                  "v": 1,
+                  "min_ratio": "0",
+                  "max_ratio": "1",
+                  "scale": 4,
+                  "display_decimals": 2
+                }
+              },
+              {
+                "field_id": "fld_s11_room",
+                "key": "unit_resource",
+                "label": "Room",
+                "type": "resource",
+                "resource": {
+                  "v": 1,
+                  "pool": "rooms",
+                  "kinds": [
+                    "room"
+                  ],
+                  "booking": "optional"
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "seed": {
+        "total_fee": "100.00",
+        "currency": "USD",
+        "ratios": [
+          "0.3333",
+          "0.3333",
+          "0.3334"
+        ]
+      },
+      "actions": [
+        "reject_overlapping_lease",
+        "failed_reschedule_keeps_original",
+        "allocate_remainder_to_last_line"
+      ],
+      "expected": {
+        "overlap_rejected": true,
+        "allocated_sum": "100.00",
+        "last_line_absorbs_remainder": true
+      }
+    },
+    {
+      "id": "S12",
+      "name": "hotel_booking",
+      "fields": [
+        "F02",
+        "F03",
+        "F10"
+      ],
+      "services": [
+        "D03",
+        "D04"
+      ],
+      "package": "sv/equipment-maintenance",
+      "roles": [
+        "front_desk",
+        "housekeeping"
+      ],
+      "forms": [
+        {
+          "key": "room_stay",
+          "schema": {
+            "version": "sv.form.schema.v2",
+            "fields": [
+              {
+                "field_id": "fld_s12_dates",
+                "key": "stay_dates",
+                "label": "Stay dates",
+                "type": "date_range",
+                "date_range": {
+                  "v": 1,
+                  "bounds": "[)",
+                  "max_days": 3660,
+                  "zone": "UTC"
+                }
+              },
+              {
+                "field_id": "fld_s12_checkin",
+                "key": "stay_window",
+                "label": "Stay window",
+                "type": "datetime_range",
+                "datetime_range": {
+                  "v": 1,
+                  "bounds": "[)",
+                  "zones": [
+                    "Asia/Tbilisi"
+                  ],
+                  "precision": "ms"
+                }
+              },
+              {
+                "field_id": "fld_s12_room",
+                "key": "room",
+                "label": "Room",
+                "type": "resource",
+                "resource": {
+                  "v": 1,
+                  "pool": "hotel_rooms",
+                  "kinds": [
+                    "room"
+                  ],
+                  "booking": "optional"
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "seed": {
+        "stay_1": [
+          "2026-12-20",
+          "2026-12-22"
+        ],
+        "stay_2": [
+          "2026-12-22",
+          "2026-12-24"
+        ],
+        "cleaning_buffer_ms": 7200000
+      },
+      "actions": [
+        "allow_adjacent_20_22_and_22_24",
+        "reject_checkin_inside_cleaning_buffer"
+      ],
+      "expected": {
+        "adjacent_allowed": true,
+        "buffer_overlap_rejected": true
+      }
+    },
+    {
+      "id": "S13",
+      "name": "hr_attendance",
+      "fields": [
+        "F03",
+        "F04",
+        "F09",
+        "F10"
+      ],
+      "services": [
+        "D02",
+        "D03",
+        "D04"
+      ],
+      "package": "sv/service-request",
+      "roles": [
+        "employee",
+        "hr_approver"
+      ],
+      "forms": [
+        {
+          "key": "shift_timesheet",
+          "schema": {
+            "version": "sv.form.schema.v2",
+            "fields": [
+              {
+                "field_id": "fld_s13_shift",
+                "key": "shift_window",
+                "label": "Shift",
+                "type": "datetime_range",
+                "datetime_range": {
+                  "v": 1,
+                  "bounds": "[)",
+                  "zones": [
+                    "Asia/Tbilisi"
+                  ],
+                  "precision": "ms"
+                }
+              },
+              {
+                "field_id": "fld_s13_worked",
+                "key": "worked_duration",
+                "label": "Worked",
+                "type": "duration",
+                "duration": {
+                  "v": 1,
+                  "allow_negative": false,
+                  "max_ms": "31536000000",
+                  "display_unit": "min"
+                }
+              },
+              {
+                "field_id": "fld_s13_dept",
+                "key": "department",
+                "label": "Department",
+                "type": "tree_select",
+                "tree_select": {
+                  "v": 1,
+                  "tree": "org_units",
+                  "version": "1",
+                  "multiple": false,
+                  "leaf_only": false,
+                  "max_items": 8
+                }
+              },
+              {
+                "field_id": "fld_s13_staff",
+                "key": "staff",
+                "label": "Staff",
+                "type": "resource",
+                "resource": {
+                  "v": 1,
+                  "pool": "staff",
+                  "kinds": [
+                    "employee"
+                  ],
+                  "booking": "optional"
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "seed": {
+        "shift_start": "2026-12-20T22:00:00+04:00",
+        "shift_end": "2026-12-21T06:00:00+04:00",
+        "break_ms": 1800000
+      },
+      "actions": [
+        "compute_net_shift_hours",
+        "display_timezone_change_preserves_approved_ms"
+      ],
+      "expected": {
+        "net_ms": 27000000,
+        "net_hours": "7.5"
+      }
+    },
+    {
+      "id": "S14",
+      "name": "education_training",
+      "fields": [
+        "F03",
+        "F07",
+        "F10"
+      ],
+      "services": [
+        "D03",
+        "D04"
+      ],
+      "package": "sv/equipment-maintenance",
+      "roles": [
+        "registrar",
+        "instructor"
+      ],
+      "forms": [
+        {
+          "key": "course_session",
+          "schema": {
+            "version": "sv.form.schema.v2",
+            "fields": [
+              {
+                "field_id": "fld_s14_slot",
+                "key": "class_window",
+                "label": "Class window",
+                "type": "datetime_range",
+                "datetime_range": {
+                  "v": 1,
+                  "bounds": "[)",
+                  "zones": [
+                    "UTC"
+                  ],
+                  "precision": "ms"
+                }
+              },
+              {
+                "field_id": "fld_s14_weight",
+                "key": "grade_weight",
+                "label": "Grade weight",
+                "type": "percentage",
+                "percentage": {
+                  "v": 1,
+                  "min_ratio": "0",
+                  "max_ratio": "1",
+                  "scale": 4,
+                  "display_decimals": 2
+                }
+              },
+              {
+                "field_id": "fld_s14_teacher",
+                "key": "teacher",
+                "label": "Teacher",
+                "type": "resource",
+                "resource": {
+                  "v": 1,
+                  "pool": "faculty",
+                  "kinds": [
+                    "teacher"
+                  ],
+                  "booking": "optional"
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "seed": {
+        "teacher_capacity": 1,
+        "zero_weight_ratios": [
+          "0",
+          "0"
+        ]
+      },
+      "actions": [
+        "reject_double_booked_teacher",
+        "reject_zero_weight_grade_calculation"
+      ],
+      "expected": {
+        "single_assignment_winner": true,
+        "zero_weight_rejected": true
+      }
+    },
+    {
+      "id": "S15",
+      "name": "finance_expense",
+      "fields": [
+        "F07",
+        "F08",
+        "F12"
+      ],
+      "services": [
+        "D05",
+        "D07"
+      ],
+      "package": "sv/contract-review",
+      "roles": [
+        "submitter",
+        "finance_controller"
+      ],
+      "forms": [
+        {
+          "key": "expense_voucher",
+          "schema": {
+            "version": "sv.form.schema.v2",
+            "fields": [
+              {
+                "field_id": "fld_s15_tax",
+                "key": "tax_rate",
+                "label": "Tax rate",
+                "type": "percentage",
+                "percentage": {
+                  "v": 1,
+                  "min_ratio": "0",
+                  "max_ratio": "1",
+                  "scale": 4,
+                  "display_decimals": 2
+                }
+              },
+              {
+                "field_id": "fld_s15_amt",
+                "key": "expense",
+                "label": "Expense",
+                "type": "multi_currency",
+                "multi_currency": {
+                  "v": 1,
+                  "currencies": [
+                    "USD",
+                    "GEL"
+                  ],
+                  "base_currency": "GEL",
+                  "rate_policy": "posted_at",
+                  "allow_negative": false
+                }
+              },
+              {
+                "field_id": "fld_s15_inv",
+                "key": "invoice_ref",
+                "label": "Invoice",
+                "type": "external_reference",
+                "external_reference": {
+                  "v": 1,
+                  "connection": "erp",
+                  "kinds": [
+                    "invoice"
+                  ],
+                  "resolution": "verified"
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "seed": {
+        "amount": "10.01",
+        "currency": "USD",
+        "fx_rate_posted": "2.70",
+        "fx_rate_later": "3.00",
+        "base_currency": "GEL"
+      },
+      "actions": [
+        "freeze_fx_at_27_03_gel",
+        "spot_rate_change_does_not_alter_posted",
+        "duplicate_reversal_rejected"
+      ],
+      "expected": {
+        "frozen_base_amount": "27.03",
+        "duplicate_reversal_rejected": true
+      }
+    },
+    {
+      "id": "S16",
+      "name": "clinical_lab_exchange",
+      "fields": [
+        "F01",
+        "F05",
+        "F06",
+        "F12"
+      ],
+      "services": [
+        "D01",
+        "D02",
+        "D09"
+      ],
+      "package": "sv/quality-corrective-action",
+      "roles": [
+        "lab_analyst",
+        "qa_reviewer"
+      ],
+      "forms": [
+        {
+          "key": "synthetic_lab_result",
+          "schema": {
+            "version": "sv.form.schema.v2",
+            "fields": [
+              {
+                "field_id": "fld_s16_conc",
+                "key": "concentration",
+                "label": "Concentration",
+                "type": "quantity",
+                "quantity": {
+                  "v": 1,
+                  "dimension": "concentration",
+                  "units": [
+                    "mg/L"
+                  ],
+                  "base_unit": "mg/L",
+                  "unit_set": "conc@1",
+                  "scale": 4,
+                  "allow_negative": false
+                }
+              },
+              {
+                "field_id": "fld_s16_code",
+                "key": "analyte_code",
+                "label": "Analyte code",
+                "type": "coded_value",
+                "coded_value": {
+                  "v": 1,
+                  "systems": [
+                    "synthetic_lab"
+                  ],
+                  "versions": [
+                    "1"
+                  ],
+                  "binding": "required"
+                }
+              },
+              {
+                "field_id": "fld_s16_range",
+                "key": "threshold_result",
+                "label": "Threshold",
+                "type": "numeric_range",
+                "numeric_range": {
+                  "v": 1,
+                  "dimension": "concentration",
+                  "base_unit": "mg/L",
+                  "unit_set": "conc@1",
+                  "units": [
+                    "mg/L"
+                  ],
+                  "scale": 6,
+                  "allow_unbounded": true
+                }
+              },
+              {
+                "field_id": "fld_s16_sample",
+                "key": "sample_ref",
+                "label": "Synthetic sample",
+                "type": "external_reference",
+                "external_reference": {
+                  "v": 1,
+                  "connection": "lims_sandbox",
+                  "kinds": [
+                    "synthetic_sample"
+                  ],
+                  "resolution": "verified"
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "seed": {
+        "synthetic_only": true,
+        "lt_5": {
+          "op": "<",
+          "value": "5",
+          "unit": "mg/L"
+        },
+        "eq_5": {
+          "op": "=",
+          "value": "5",
+          "unit": "mg/L"
+        },
+        "deprecated_code": "SYN-OLD-01"
+      },
+      "actions": [
+        "distinguish_lt5_and_eq5_across_roundtrip",
+        "reject_deprecated_code_on_new_write"
+      ],
+      "expected": {
+        "lt5_and_eq5_distinct": true,
+        "deprecated_code_rejected": true
+      }
+    },
+    {
+      "id": "S17",
+      "name": "agriculture_land",
+      "fields": [
+        "F01",
+        "F05",
+        "F11",
+        "F12"
+      ],
+      "services": [
+        "D06",
+        "D08"
+      ],
+      "package": "sv/quality-corrective-action",
+      "roles": [
+        "agronomist",
+        "land_admin"
+      ],
+      "forms": [
+        {
+          "key": "harvest_lot",
+          "schema": {
+            "version": "sv.form.schema.v2",
+            "fields": [
+              {
+                "field_id": "fld_s17_yield",
+                "key": "harvest_qty",
+                "label": "Harvest",
+                "type": "quantity",
+                "quantity": {
+                  "v": 1,
+                  "dimension": "mass",
+                  "units": [
+                    "kg",
+                    "t"
+                  ],
+                  "base_unit": "kg",
+                  "unit_set": "mass@1",
+                  "scale": 4,
+                  "allow_negative": false
+                }
+              },
+              {
+                "field_id": "fld_s17_crop",
+                "key": "crop_code",
+                "label": "Crop",
+                "type": "coded_value",
+                "coded_value": {
+                  "v": 1,
+                  "systems": [
+                    "crop_taxonomy"
+                  ],
+                  "versions": [
+                    "1"
+                  ],
+                  "binding": "required"
+                }
+              },
+              {
+                "field_id": "fld_s17_parcel",
+                "key": "parcel_boundary",
+                "label": "Parcel",
+                "type": "geometry",
+                "geometry": {
+                  "v": 1,
+                  "srid": 4326,
+                  "shapes": [
+                    "Polygon"
+                  ],
+                  "max_vertices": 5000
+                }
+              },
+              {
+                "field_id": "fld_s17_lot",
+                "key": "lot_ref",
+                "label": "Harvest lot",
+                "type": "external_reference",
+                "external_reference": {
+                  "v": 1,
+                  "connection": "agro_trace",
+                  "kinds": [
+                    "lot"
+                  ],
+                  "resolution": "verified"
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "seed": {
+        "parent_parcel_rev": 1,
+        "split_child_revs": [
+          2,
+          3
+        ]
+      },
+      "actions": [
+        "split_parcel_keeps_old_harvest_boundary",
+        "reject_overlapping_child_parcels"
+      ],
+      "expected": {
+        "historical_batch_keeps_v1": true,
+        "overlap_rejected": true
+      }
+    },
+    {
+      "id": "S18",
+      "name": "iot_energy",
+      "fields": [
+        "F01",
+        "F03",
+        "F04",
+        "F12"
+      ],
+      "services": [
+        "D09",
+        "D11"
+      ],
+      "package": "sv/equipment-maintenance",
+      "roles": [
+        "grid_operator",
+        "telemetry_ingest"
+      ],
+      "forms": [
+        {
+          "key": "energy_daily_rollup",
+          "schema": {
+            "version": "sv.form.schema.v2",
+            "fields": [
+              {
+                "field_id": "fld_s18_kwh",
+                "key": "energy_qty",
+                "label": "Energy",
+                "type": "quantity",
+                "quantity": {
+                  "v": 1,
+                  "dimension": "energy",
+                  "units": [
+                    "Wh",
+                    "kWh"
+                  ],
+                  "base_unit": "kWh",
+                  "unit_set": "energy@1",
+                  "scale": 6,
+                  "allow_negative": false
+                }
+              },
+              {
+                "field_id": "fld_s18_win",
+                "key": "reading_window",
+                "label": "Reading window",
+                "type": "datetime_range",
+                "datetime_range": {
+                  "v": 1,
+                  "bounds": "[)",
+                  "zones": [
+                    "UTC"
+                  ],
+                  "precision": "ms"
+                }
+              },
+              {
+                "field_id": "fld_s18_dur",
+                "key": "sample_interval",
+                "label": "Interval",
+                "type": "duration",
+                "duration": {
+                  "v": 1,
+                  "allow_negative": false,
+                  "max_ms": "31536000000",
+                  "display_unit": "min"
+                }
+              },
+              {
+                "field_id": "fld_s18_meter",
+                "key": "meter_ref",
+                "label": "Meter",
+                "type": "external_reference",
+                "external_reference": {
+                  "v": 1,
+                  "connection": "iot_telemetry",
+                  "kinds": [
+                    "meter"
+                  ],
+                  "resolution": "verified"
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "seed": {
+        "meter_id": "MTR-9001",
+        "day_a": "2026-12-20",
+        "day_b": "2026-12-21"
+      },
+      "actions": [
+        "ingest_out_of_order_and_duplicate",
+        "late_sample_updates_only_target_day",
+        "alert_ticket_deduplicated"
+      ],
+      "expected": {
+        "only_target_day_recalculated": true,
+        "revision_incremented": true,
+        "alert_count": 1
+      }
+    }
+  ]
+}

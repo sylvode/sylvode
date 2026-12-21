@@ -1,0 +1,99 @@
+{
+  "schema": "sv.industry.v1",
+  "profile": "restaurant-ordering",
+  "profile_version": "2.0.0",
+  "fields": [
+    {
+      "bind": "sku",
+      "key": "pricing_unit",
+      "type": "coded_value",
+      "requires": {
+        "systems": [
+          "pricing_unit"
+        ]
+      }
+    },
+    {
+      "bind": "order_line",
+      "key": "weighed_qty",
+      "type": "quantity",
+      "requires": {
+        "dimension": "mass",
+        "unit_set": "mass@1"
+      }
+    },
+    {
+      "bind": "order_line",
+      "key": "discount_rate",
+      "type": "percentage",
+      "requires": {
+        "display_decimals": 2
+      }
+    },
+    {
+      "bind": "order",
+      "key": "seat_resource",
+      "type": "resource",
+      "requires": {
+        "pool": "dining_tables"
+      }
+    },
+    {
+      "bind": "print_job",
+      "key": "dispatch_ref",
+      "type": "external_reference",
+      "requires": {
+        "connection": "kitchen_printer",
+        "kinds": [
+          "print_job"
+        ]
+      }
+    }
+  ],
+  "services": [
+    {
+      "id": "units_packaging",
+      "version": "1.0.0",
+      "action": "convert_packaging"
+    },
+    {
+      "id": "scheduling",
+      "version": "1.0.0",
+      "action": "reserve",
+      "resource": "order.seat_resource",
+      "units": 1
+    },
+    {
+      "id": "payment_print",
+      "version": "1.0.0",
+      "action": "dispatch_print"
+    }
+  ],
+  "dependencies": [
+    {
+      "kind": "unit_set",
+      "id": "mass",
+      "revision": "1"
+    },
+    {
+      "kind": "resource_pool",
+      "id": "dining_tables",
+      "revision": "1"
+    },
+    {
+      "kind": "connector",
+      "id": "kitchen_printer",
+      "revision": "1"
+    }
+  ],
+  "public_fields": [],
+  "migrations": [
+    {
+      "bind": "order_line",
+      "target_field": "weighed_qty",
+      "source_field": "quantity",
+      "mode": "incremental_only",
+      "note": "Either integer quantity or weighed_qty is supplied per line item."
+    }
+  ]
+}

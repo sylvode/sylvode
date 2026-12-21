@@ -59,6 +59,34 @@
         "label": "Image",
         "type": "image",
         "required": false
+      },
+      {
+        "field_id": "fld_equipment_pool",
+        "key": "equipment_pool",
+        "label": "Equipment resource",
+        "type": "resource",
+        "resource": {
+          "v": 1,
+          "pool": "machines",
+          "kinds": [
+            "machine"
+          ],
+          "booking": "optional"
+        }
+      },
+      {
+        "field_id": "fld_equipment_meter_ref",
+        "key": "meter_ref",
+        "label": "Telemetry meter reference",
+        "type": "external_reference",
+        "external_reference": {
+          "v": 1,
+          "connection": "iot_telemetry",
+          "kinds": [
+            "meter"
+          ],
+          "resolution": "verified"
+        }
       }
     ]
   },
@@ -74,7 +102,9 @@
           "location",
           "owner",
           "status",
-          "image"
+          "image",
+          "equipment_pool",
+          "meter_ref"
         ]
       }
     ]

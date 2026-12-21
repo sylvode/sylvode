@@ -105,6 +105,22 @@ pub struct AssemblyLinkSpec {
     pub relation_type: String,
 }
 
+/// Declarative industry package binding attached to a space inside `sv.assembly.v1`.
+///
+/// Committing an assembly records pending bindings and explicit dependencies without silently
+/// granting cross-project permissions or bypassing package approval.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct AssemblyIndustryBinding {
+    pub space_slug: String,
+    pub package_key: String,
+    #[serde(default)]
+    pub profile: Option<String>,
+    #[serde(default)]
+    pub dependencies: Vec<String>,
+    #[serde(default)]
+    pub explicit_cross_project_grants: Vec<String>,
+}
+
 /// Top-level `sv.assembly.v1` blueprint.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct AppAssemblyBlueprint {
@@ -123,6 +139,8 @@ pub struct AppAssemblyBlueprint {
     pub links: Vec<AssemblyLinkSpec>,
     #[serde(default)]
     pub payment_provider: Option<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub industry_bindings: Vec<AssemblyIndustryBinding>,
 }
 
 /// Summary of public storefront / payment exposure detected in a blueprint.
@@ -643,6 +661,36 @@ fn validate_and_normalize(blueprint: &AppAssemblyBlueprint) -> Result<Normalized
             "Blueprint requests payment provider '{provider}'; configure encrypted gateway credentials and webhook signing secret before accepting live payments."
         ));
     }
+    if blueprint.industry_bindings.len() > 32 {
+        return Err(ApiError::bad_request_coded(
+            "assembly_industry_bindings_limit_exceeded",
+            "blueprint cannot declare more than 32 industry_bindings",
+        ));
+    }
+    for binding in &blueprint.industry_bindings {
+        let bslug = validate_slug(&binding.space_slug)?;
+        if !slug_to_idx.contains_key(&bslug) {
+            return Err(ApiError::bad_request_coded(
+                "assembly_industry_space_not_found",
+                format!(
+                    "industry_binding for '{}' references unknown space_slug '{bslug}'",
+                    binding.package_key
+                ),
+            ));
+        }
+        if binding.package_key.trim().is_empty() || binding.package_key.len() > 104 {
+            return Err(ApiError::bad_request_coded(
+                "assembly_industry_package_invalid",
+                "industry_binding package_key must be 1..=104 characters",
+            ));
+        }
+    }
+    if !blueprint.industry_bindings.is_empty() {
+        warnings.push(
+            "Blueprint declares pending industry_bindings; committing creates structures only and does not implicitly grant cross-project dataset or package permissions."
+                .to_owned(),
+        );
+    }
 
     let public_exposure = PublicExposureReport {
         has_public_sites,
@@ -650,7 +698,7 @@ fn validate_and_normalize(blueprint: &AppAssemblyBlueprint) -> Result<Normalized
         requested_payment_provider: payment_provider.clone(),
     };
 
-    let digest_input = canonicalize_json(&json!({
+    let mut digest_obj = json!({
         "schema": ASSEMBLY_SCHEMA_V1,
         "title": title,
         "summary": summary,
@@ -671,7 +719,13 @@ fn validate_and_normalize(blueprint: &AppAssemblyBlueprint) -> Result<Normalized
             "relation_type": l.relation_type,
         })).collect::<Vec<_>>(),
         "public_exposure": public_exposure,
-    }));
+    });
+    if !blueprint.industry_bindings.is_empty()
+        && let Some(obj) = digest_obj.as_object_mut()
+    {
+        obj.insert("industry_bindings".to_owned(), json!(blueprint.industry_bindings));
+    }
+    let digest_input = canonicalize_json(&digest_obj);
     let canonical_bytes = serde_json::to_vec(&digest_input).map_err(|_| ApiError::Internal)?;
     let digest = hex::encode(Sha256::digest(&canonical_bytes));
 
@@ -1415,6 +1469,7 @@ mod tests {
                 relation_type: "fulfills_in".to_owned(),
             }],
             payment_provider: Some("stripe".to_owned()),
+            industry_bindings: Vec::new(),
         }
     }
 
