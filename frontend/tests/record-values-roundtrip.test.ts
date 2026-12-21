@@ -153,7 +153,75 @@ const CASES: Record<FormFieldType, RoundTripCase> = {
 	},
 	ai_summary: { field: field('summary', 'ai_summary'), stored: 'A summary', draft: 'A summary' },
 	// Write-only: nothing is stored in `values`, the draft is never filled and an untouched field is omitted.
-	secret: { field: field('api_key', 'secret'), stored: undefined, draft: '' }
+	secret: { field: field('api_key', 'secret'), stored: undefined, draft: '' },
+	quantity: {
+		field: field('mass', 'quantity'),
+		stored: { decimal: '500', unit: 'g' },
+		draft: { decimal: '500', unit: 'g' }
+	},
+	date_range: {
+		field: field('stay', 'date_range'),
+		stored: { start: '2026-12-20', end: '2026-12-22' },
+		draft: { start: '2026-12-20', end: '2026-12-22' }
+	},
+	datetime_range: {
+		field: field('slot', 'datetime_range'),
+		stored: {
+			start: '2026-03-08T01:30:00-05:00',
+			end: '2026-03-08T03:30:00-04:00',
+			zone: 'America/New_York'
+		},
+		draft: {
+			start: '2026-03-08T01:30:00-05:00',
+			end: '2026-03-08T03:30:00-04:00',
+			zone: 'America/New_York'
+		}
+	},
+	duration: {
+		field: field('downtime', 'duration'),
+		stored: { ms: '5400000' },
+		draft: { ms: '5400000' }
+	},
+	coded_value: {
+		field: field('fault', 'coded_value'),
+		stored: { system: 'urn:sv:fixture:fault', version: '2026.1', code: 'B01' },
+		draft: { system: 'urn:sv:fixture:fault', version: '2026.1', code: 'B01' }
+	},
+	numeric_range: {
+		field: field('limit_mass', 'numeric_range'),
+		stored: { lower: null, upper: '5', lower_inc: false, upper_inc: false, unit: 'kg' },
+		draft: { lower: null, upper: '5', lower_inc: false, upper_inc: false, unit: 'kg' }
+	},
+	percentage: {
+		field: field('yield_ratio', 'percentage'),
+		stored: { ratio: '0.125' },
+		draft: { ratio: '0.125' }
+	},
+	multi_currency: {
+		field: field('expense', 'multi_currency'),
+		stored: { decimal: '10.01', currency: 'USD', quote_id: 'q17' },
+		draft: { decimal: '10.01', currency: 'USD', quote_id: 'q17' }
+	},
+	tree_select: {
+		field: field('dept', 'tree_select'),
+		stored: { tree: 'org', version: 'r7', ids: ['d2'] },
+		draft: { tree: 'org', version: 'r7', ids: ['d2'] }
+	},
+	resource: {
+		field: field('room', 'resource'),
+		stored: { pool: 'rooms', resource_id: 'r101' },
+		draft: { pool: 'rooms', resource_id: 'r101' }
+	},
+	geometry: {
+		field: field('zone_area', 'geometry'),
+		stored: { geojson: { type: 'Point', coordinates: [44.8, 41.7] } },
+		draft: { geojson: { type: 'Point', coordinates: [44.8, 41.7] } }
+	},
+	external_reference: {
+		field: field('ticket', 'external_reference'),
+		stored: { connection: 'erp', kind: 'ticket', external_id: '00017' },
+		draft: { connection: 'erp', kind: 'ticket', external_id: '00017' }
+	}
 };
 
 let failures = 0;
@@ -201,7 +269,7 @@ for (const type of FORM_FIELD_TYPES) {
 
 check('every field type has a round-trip case', () => {
 	assert.deepEqual(Object.keys(CASES).sort(), [...FORM_FIELD_TYPES].sort());
-	assert.equal(FORM_FIELD_TYPES.length, 32);
+	assert.equal(FORM_FIELD_TYPES.length, 44);
 });
 
 check('a required field without a value is reported instead of dropped', () => {

@@ -266,7 +266,6 @@ fn parse_scale(obj: &Map<String, Value>, prefix: &str, key: &str, default_val: u
 const fn v2_numeric_outlet(outlet: Outlet) -> OutletRule {
     match outlet {
         Outlet::Log | Outlet::EventPayload => OutletRule::Omit,
-        Outlet::SiteRead | Outlet::SiteSubmit => OutletRule::Reject,
         _ => OutletRule::Value,
     }
 }

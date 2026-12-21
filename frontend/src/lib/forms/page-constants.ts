@@ -32,7 +32,87 @@ export const fieldTypeOptions: FormFieldType[] = [
 	'lookup',
 	'formula',
 	'ai_summary',
-	'secret'
+	'secret',
+	'quantity',
+	'date_range',
+	'datetime_range',
+	'duration',
+	'coded_value',
+	'numeric_range',
+	'percentage',
+	'multi_currency',
+	'tree_select',
+	'resource',
+	'geometry',
+	'external_reference'
+];
+
+export type FieldTypeGroupKey =
+	| 'basic'
+	| 'measurement'
+	| 'temporal'
+	| 'catalog'
+	| 'finance'
+	| 'resource_spatial'
+	| 'system';
+
+export const fieldTypeGroups: ReadonlyArray<{
+	key: FieldTypeGroupKey;
+	labelKey: string;
+	types: readonly FormFieldType[];
+}> = [
+	{
+		key: 'basic',
+		labelKey: 'forms.fieldGroupBasic',
+		types: [
+			'text',
+			'textarea',
+			'rich_text',
+			'number',
+			'integer',
+			'boolean',
+			'single_select',
+			'multi_select',
+			'email',
+			'phone',
+			'address',
+			'location',
+			'scan',
+			'signature',
+			'rating',
+			'progress'
+		]
+	},
+	{
+		key: 'measurement',
+		labelKey: 'forms.fieldGroupMeasurement',
+		types: ['quantity', 'numeric_range', 'percentage']
+	},
+	{
+		key: 'temporal',
+		labelKey: 'forms.fieldGroupTemporal',
+		types: ['date', 'datetime', 'date_range', 'datetime_range', 'duration']
+	},
+	{
+		key: 'catalog',
+		labelKey: 'forms.fieldGroupCatalog',
+		types: ['coded_value', 'tree_select', 'external_reference']
+	},
+	{
+		key: 'finance',
+		labelKey: 'forms.fieldGroupFinance',
+		types: ['amount', 'multi_currency']
+	},
+	{
+		key: 'resource_spatial',
+		labelKey: 'forms.fieldGroupResourceSpatial',
+		types: ['resource', 'geometry', 'member', 'relation', 'child_table', 'attachment', 'image']
+	},
+	{
+		key: 'system',
+		labelKey: 'forms.fieldGroupSystem',
+		types: ['autonumber', 'owner', 'computed', 'lookup', 'formula', 'ai_summary', 'secret']
+	}
 ];
 
 export const formPermissionActions: FormPermissionAction[] = [
@@ -103,5 +183,11 @@ export const SORTABLE_TYPES = new Set([
 	'textarea',
 	'rich_text',
 	'single_select',
-	'ai_summary'
+	'ai_summary',
+	'quantity',
+	'date_range',
+	'datetime_range',
+	'duration',
+	'percentage',
+	'multi_currency'
 ]);

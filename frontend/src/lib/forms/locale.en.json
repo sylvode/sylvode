@@ -518,7 +518,33 @@
 					"unknown": "{field} changed"
 				},
 				"importNotMappable": "Secret fields cannot be imported."
-			}
+			},
+			"fieldGroupBasic": "Basic",
+			"fieldGroupMeasurement": "Measurement & Ranges",
+			"fieldGroupTemporal": "Dates & Duration",
+			"fieldGroupCatalog": "Catalogs & References",
+			"fieldGroupFinance": "Currency & Finance",
+			"fieldGroupResourceSpatial": "Resources, Spatial & Relations",
+			"fieldGroupSystem": "System & Computed",
+			"fieldTypeQuantity": "Quantity",
+			"fieldTypeDateRange": "Date Range",
+			"fieldTypeDatetimeRange": "Date-Time Range",
+			"fieldTypeDuration": "Duration",
+			"fieldTypeCodedValue": "Coded Value",
+			"fieldTypeNumericRange": "Numeric Range",
+			"fieldTypePercentage": "Percentage",
+			"fieldTypeMultiCurrency": "Multi-Currency",
+			"fieldTypeTreeSelect": "Tree Select",
+			"fieldTypeResource": "Resource",
+			"fieldTypeGeometry": "Geometry",
+			"fieldTypeExternalReference": "External Reference",
+			"dateRangeCheckoutExcluded": "Half-open [): end / checkout date is excluded",
+			"codedValueDeprecated": "Deprecated",
+			"geometryLocalOnly": "Local GeoJSON only — coordinates are not sent to external map tiles",
+			"unknownFieldReadOnly": "Unknown field type (read-only)",
+			"industryWorkbenchTitle": "Industry Workbench",
+			"industryPreviewAction": "Preview Action",
+			"industrySubmitAction": "Submit Bound Request"
 		}
 	}
 }

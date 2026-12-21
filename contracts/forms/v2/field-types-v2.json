@@ -1,5 +1,5 @@
 {
-  "descriptor_digest": "3345fef6cde46687a060fd30e60692875100f40346352ecf83ee1d9c04b58ab0",
+  "descriptor_digest": "3d90d0871fdd4c7a5c4670a2c0041b07d02df532020ee1216b1487ecb5eaac01",
   "outlet_count": 18,
   "type_count": 44,
   "types": [
@@ -2062,8 +2062,8 @@
         "log": "omit",
         "plugin_input": "value",
         "record_read": "value",
-        "site_read": "reject",
-        "site_submit": "reject",
+        "site_read": "value",
+        "site_submit": "value",
         "sort": "value",
         "title_template": "value"
       },
@@ -2224,8 +2224,8 @@
         "log": "omit",
         "plugin_input": "value",
         "record_read": "value",
-        "site_read": "reject",
-        "site_submit": "reject",
+        "site_read": "value",
+        "site_submit": "value",
         "sort": "value",
         "title_template": "value"
       },
@@ -2361,8 +2361,8 @@
         "log": "omit",
         "plugin_input": "value",
         "record_read": "value",
-        "site_read": "reject",
-        "site_submit": "reject",
+        "site_read": "value",
+        "site_submit": "value",
         "sort": "value",
         "title_template": "value"
       },
@@ -2505,8 +2505,8 @@
         "log": "omit",
         "plugin_input": "value",
         "record_read": "value",
-        "site_read": "reject",
-        "site_submit": "reject",
+        "site_read": "value",
+        "site_submit": "value",
         "sort": "value",
         "title_template": "value"
       },
@@ -2633,8 +2633,8 @@
         "log": "omit",
         "plugin_input": "value",
         "record_read": "value",
-        "site_read": "reject",
-        "site_submit": "reject",
+        "site_read": "value",
+        "site_submit": "value",
         "sort": "value",
         "title_template": "reject"
       },
@@ -2796,8 +2796,8 @@
         "log": "omit",
         "plugin_input": "value",
         "record_read": "value",
-        "site_read": "reject",
-        "site_submit": "reject",
+        "site_read": "value",
+        "site_submit": "value",
         "sort": "value",
         "title_template": "value"
       },
@@ -2978,8 +2978,8 @@
         "log": "omit",
         "plugin_input": "value",
         "record_read": "value",
-        "site_read": "reject",
-        "site_submit": "reject",
+        "site_read": "value",
+        "site_submit": "value",
         "sort": "value",
         "title_template": "value"
       },
@@ -3114,8 +3114,8 @@
         "log": "omit",
         "plugin_input": "value",
         "record_read": "value",
-        "site_read": "reject",
-        "site_submit": "reject",
+        "site_read": "value",
+        "site_submit": "value",
         "sort": "value",
         "title_template": "value"
       },
@@ -3295,8 +3295,8 @@
         "log": "omit",
         "plugin_input": "value",
         "record_read": "value",
-        "site_read": "reject",
-        "site_submit": "reject",
+        "site_read": "value",
+        "site_submit": "value",
         "sort": "value",
         "title_template": "value"
       },
@@ -3451,8 +3451,8 @@
         "log": "omit",
         "plugin_input": "value",
         "record_read": "value",
-        "site_read": "reject",
-        "site_submit": "reject",
+        "site_read": "value",
+        "site_submit": "value",
         "sort": "value",
         "title_template": "value"
       },
