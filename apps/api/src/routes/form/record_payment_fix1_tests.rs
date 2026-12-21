@@ -190,15 +190,14 @@ async fn b4_fix1_gallery_refuses_separate_attachments() {
         let req =
             serde_json::from_value(json!({"field_key":"images","file_name":"photo.png","storage_key":"photo.png"}))
                 .unwrap();
-        let result = session(u)
-            .scope(crate::routes::form::create_form_attachment(
-                State(s.clone()),
-                Extension(claims_for(u)),
-                None,
-                Path(f.id),
-                Json(req),
-            ))
-            .await;
+        let result = Box::pin(session(u).scope(crate::routes::form::create_form_attachment(
+            State(s.clone()),
+            Extension(claims_for(u)),
+            None,
+            Path(f.id),
+            Json(req),
+        )))
+        .await;
         assert!(matches!(
             result,
             Err(ApiError::Coded {

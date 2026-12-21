@@ -8,7 +8,8 @@ use std::collections::BTreeSet;
 
 use axum::{
     Extension, Json,
-    extract::{Path, State},
+    extract::{Path, Query, State},
+    http::HeaderMap,
     response::IntoResponse,
 };
 use platform::{app::AppState, auth::JwtClaims};
@@ -24,7 +25,7 @@ use super::{
         external::Writer, read_only_errors, run,
     },
     schema::{ensure_schema_field_ids, ensure_valid_schema, validate_schema_report},
-    types::descriptor_document,
+    types::{descriptor_document, descriptor_document_v2},
     validation::{caller, run_record, write_context},
 };
 use crate::{
@@ -34,10 +35,59 @@ use crate::{
     routes::form::{calculate_values_with_existing, ensure_project_actor, find_form, find_record, require_form_action},
 };
 
-/// `GET /api/v1/field-types`: every field type's descriptor.
+#[derive(Debug, Default, Deserialize)]
+pub struct FieldTypesQuery {
+    #[serde(default)]
+    pub contract: Option<String>,
+}
+
+/// Negotiates the field contract version from `?contract=` and `X-SV-Field-Contract`.
+///
+/// Returns `1` (legacy 32 types) by default, `2` (44 types) when negotiated, or `BadRequest` on
+/// unknown version or conflicting query/header values.
+pub fn resolve_field_contract(query_val: Option<&str>, headers: &HeaderMap) -> Result<u32, ApiError> {
+    let parse_ver = |raw: &str, source: &str| -> Result<u32, ApiError> {
+        match raw.trim() {
+            "1" => Ok(1),
+            "2" => Ok(2),
+            other => Err(ApiError::BadRequest(format!(
+                "unsupported field contract version `{other}` in {source}; expected 1 or 2"
+            ))),
+        }
+    };
+    let q = query_val.map(|v| parse_ver(v, "contract query")).transpose()?;
+    let h = headers
+        .get("x-sv-field-contract")
+        .map(|val| {
+            val.to_str()
+                .map_err(|_| ApiError::BadRequest("invalid X-SV-Field-Contract header".to_string()))
+                .and_then(|s| parse_ver(s, "X-SV-Field-Contract header"))
+        })
+        .transpose()?;
+    match (q, h) {
+        (Some(qv), Some(hv)) if qv != hv => Err(ApiError::BadRequest(
+            "contract query parameter and X-SV-Field-Contract header must match".to_string(),
+        )),
+        (Some(v), _) | (None, Some(v)) => Ok(v),
+        (None, None) => Ok(1),
+    }
+}
+
+/// `GET /api/v1/field-types`: legacy 32-type descriptor by default, or full 44-type contract v2
+/// when `?contract=2` or `X-SV-Field-Contract: 2` is negotiated.
 #[allow(clippy::unused_async)]
-pub async fn list_field_types(Extension(_claims): Extension<JwtClaims>) -> Result<impl IntoResponse, ApiError> {
-    Ok(ApiResponse::success(descriptor_document()))
+pub async fn list_field_types(
+    Extension(_claims): Extension<JwtClaims>,
+    headers: HeaderMap,
+    Query(query): Query<FieldTypesQuery>,
+) -> Result<impl IntoResponse, ApiError> {
+    let version = resolve_field_contract(query.contract.as_deref(), &headers)?;
+    let doc = if version == 2 {
+        descriptor_document_v2()
+    } else {
+        descriptor_document()
+    };
+    Ok(ApiResponse::success(doc))
 }
 
 #[derive(Debug, Deserialize)]

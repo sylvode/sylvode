@@ -11,20 +11,63 @@
 //! shape, file attachments, Flow conversion and the portable package are descriptor methods too:
 //! no code outside this module branches on a type name to decide how a type behaves.
 
+pub mod allocation;
+pub mod catalog_ctx;
+pub mod catalogue;
 mod choice;
 pub(crate) mod commerce;
+pub mod external;
+pub mod geo;
+pub mod interval;
+pub mod measurement;
 mod numeric;
 mod reference;
 mod secret;
 mod temporal;
 mod text;
+pub mod v2_metadata;
 
 use rust_decimal::Decimal;
 use serde::Serialize;
 use serde_json::{Map, Value, json};
 use sv_rules::{Bound, Operand, RuleKind};
 
-use super::schema::{AmountFieldConfig, FormField, SignatureFieldConfig};
+use super::schema::{
+    AmountFieldConfig, CodedValueFieldConfig, DateRangeFieldConfig, DateTimeRangeFieldConfig, DurationFieldConfig,
+    ExternalReferenceFieldConfig, FormField, GeometryFieldConfig, MultiCurrencyFieldConfig, NumericRangeFieldConfig,
+    PercentageFieldConfig, QuantityFieldConfig, ResourceFieldConfig, SignatureFieldConfig, TreeSelectFieldConfig,
+};
+
+pub use catalog_ctx::{BuiltinOnlyResolver, FieldDependencyResolver, ScopedCatalogResolver};
+pub use v2_metadata::{
+    descriptor_digest_v2, descriptor_document_v2, generate_typescript_contract, static_v1_snapshot, static_v2_document,
+    v2_json_schema_bundle,
+};
+
+/// Count of legacy v1 field types preserved in `REGISTRY[..LEGACY_TYPE_COUNT]`.
+pub const LEGACY_TYPE_COUNT: usize = 32;
+
+/// The 12 v2 extended field type names in stable order (`F01..F12`).
+pub const V2_EXTENDED_TYPE_NAMES: &[&str] = &[
+    "quantity",
+    "date_range",
+    "datetime_range",
+    "duration",
+    "coded_value",
+    "numeric_range",
+    "percentage",
+    "multi_currency",
+    "tree_select",
+    "resource",
+    "geometry",
+    "external_reference",
+];
+
+/// Whether `name` is one of the 12 v2 extended field types (`F01..F12`).
+#[must_use]
+pub fn is_v2_extended_type(name: &str) -> bool {
+    V2_EXTENDED_TYPE_NAMES.contains(&name)
+}
 
 /// How a type's value is stored and indexed.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
@@ -171,6 +214,18 @@ pub enum TypeSettings {
     },
     Amount(AmountFieldConfig),
     Signature(SignatureFieldConfig),
+    Quantity(QuantityFieldConfig),
+    DateRange(DateRangeFieldConfig),
+    DateTimeRange(DateTimeRangeFieldConfig),
+    Duration(DurationFieldConfig),
+    CodedValue(CodedValueFieldConfig),
+    NumericRange(NumericRangeFieldConfig),
+    Percentage(PercentageFieldConfig),
+    MultiCurrency(MultiCurrencyFieldConfig),
+    TreeSelect(TreeSelectFieldConfig),
+    Resource(ResourceFieldConfig),
+    Geometry(GeometryFieldConfig),
+    ExternalReference(ExternalReferenceFieldConfig),
 }
 
 /// A field definition refused at schema save. `path` is relative to the field object (`/amount`);
@@ -211,6 +266,31 @@ pub enum TypeError {
     OptionUnsupported,
     OptionDisabled,
     OptionArchived,
+    FieldConfigInvalid,
+    ServerFieldForbidden,
+    UnknownMember,
+    DecimalStringRequired,
+    DecimalInvalid,
+    PrecisionLoss,
+    UnitDimensionMismatch,
+    RangeOrder,
+    DateInvalid,
+    LocalTimeInvalid,
+    OffsetRequired,
+    DurationBounds,
+    DurationIntegerRequired,
+    CodeInactive,
+    DictionaryVersionInvalid,
+    RangeEmpty,
+    RangeUnbounded,
+    RatioBounds,
+    QuoteUnavailable,
+    NodeNotLeaf,
+    NodeDuplicate,
+    ResourceInactive,
+    ReferenceUnavailable,
+    RingNotClosed,
+    GeometryInvalid,
 }
 
 impl TypeError {
@@ -221,6 +301,49 @@ impl TypeError {
             Self::OptionUnsupported => "option_unsupported",
             Self::OptionDisabled => "option_disabled",
             Self::OptionArchived => "option_archived",
+            Self::FieldConfigInvalid => "field_config_invalid",
+            Self::ServerFieldForbidden => "server_field_forbidden",
+            Self::UnknownMember => "unknown_member",
+            Self::DecimalStringRequired => "decimal_string_required",
+            Self::DecimalInvalid => "decimal_invalid",
+            Self::PrecisionLoss => "precision_loss",
+            Self::UnitDimensionMismatch => "unit_dimension_mismatch",
+            Self::RangeOrder => "range_order",
+            Self::DateInvalid => "date_invalid",
+            Self::LocalTimeInvalid => "local_time_invalid",
+            Self::OffsetRequired => "offset_required",
+            Self::DurationBounds => "duration_bounds",
+            Self::DurationIntegerRequired => "duration_integer_required",
+            Self::CodeInactive => "code_inactive",
+            Self::DictionaryVersionInvalid => "dictionary_version_invalid",
+            Self::RangeEmpty => "range_empty",
+            Self::RangeUnbounded => "range_unbounded",
+            Self::RatioBounds => "ratio_bounds",
+            Self::QuoteUnavailable => "quote_unavailable",
+            Self::NodeNotLeaf => "node_not_leaf",
+            Self::NodeDuplicate => "node_duplicate",
+            Self::ResourceInactive => "resource_inactive",
+            Self::ReferenceUnavailable => "reference_unavailable",
+            Self::RingNotClosed => "ring_not_closed",
+            Self::GeometryInvalid => "geometry_invalid",
+        }
+    }
+
+    /// Optional JSON-pointer sub-path inside `/values/<field_key>` pinpointing the failing member.
+    #[must_use]
+    pub const fn sub_path(self) -> Option<&'static str> {
+        match self {
+            Self::UnitDimensionMismatch => Some("/unit"),
+            Self::DecimalStringRequired | Self::DecimalInvalid | Self::PrecisionLoss => Some("/decimal"),
+            Self::DurationBounds | Self::DurationIntegerRequired => Some("/ms"),
+            Self::RatioBounds => Some("/ratio"),
+            Self::QuoteUnavailable => Some("/quote_id"),
+            Self::CodeInactive => Some("/code"),
+            Self::DictionaryVersionInvalid => Some("/version"),
+            Self::NodeNotLeaf | Self::NodeDuplicate => Some("/ids"),
+            Self::ResourceInactive => Some("/resource_id"),
+            Self::RingNotClosed | Self::GeometryInvalid => Some("/geojson"),
+            _ => None,
         }
     }
 }
@@ -438,7 +561,44 @@ static REGISTRY: &[&dyn FieldType] = &[
     &reference::Computed,
     &reference::Owner,
     &secret::Secret,
+    // Contract v2 extended field types (`F01..F12`), appended in stable order.
+    &measurement::Quantity,
+    &interval::DateRange,
+    &interval::DateTimeRange,
+    &interval::Duration,
+    &catalogue::CodedValue,
+    &measurement::NumericRange,
+    &measurement::Percentage,
+    &allocation::MultiCurrency,
+    &catalogue::TreeSelect,
+    &allocation::Resource,
+    &geo::Geometry,
+    &external::ExternalReference,
 ];
+
+/// Normalizes one submitted field value using a tenant-scoped dependency resolver.
+///
+/// Legacy 32 types delegate directly to [`FieldType::normalize`]; the 12 v2 extended types use
+/// `resolver` for unit sets, coded dictionaries, trees, quotes, resources, and external references.
+pub fn normalize_with_resolver(
+    field: &FormField,
+    raw: &Value,
+    prior: Option<&Value>,
+    resolver: &dyn FieldDependencyResolver,
+) -> Result<Value, TypeError> {
+    match field.field_type.as_str() {
+        "quantity" => measurement::Quantity::normalize_with_resolver(field, raw, resolver),
+        "numeric_range" => measurement::NumericRange::normalize_with_resolver(field, raw, resolver),
+        "coded_value" => catalogue::CodedValue::normalize_with_resolver(field, raw, prior, resolver),
+        "tree_select" => catalogue::TreeSelect::normalize_with_resolver(field, raw, resolver),
+        "multi_currency" => allocation::MultiCurrency::normalize_with_resolver(field, raw, resolver),
+        "resource" => allocation::Resource::normalize_with_resolver(field, raw, prior, resolver),
+        "external_reference" => external::ExternalReference::normalize_with_resolver(field, raw, resolver),
+        other => field_type(other)
+            .ok_or(TypeError::Mismatch)?
+            .normalize(field, raw, prior),
+    }
+}
 
 /// The descriptor of a type name.
 #[must_use]
@@ -464,12 +624,15 @@ pub fn field_outlet(field: &FormField, outlet: Outlet) -> OutletRule {
     field_type(&field.field_type).map_or(OutletRule::Reject, |ty| ty.outlet(outlet))
 }
 
-/// The `GET /api/v1/field-types` document (contract C2 §4.2), with the `secret` block: switches only
-/// (whether a key ring is configured and whether plain HTTP is allowed), never key material.
+/// The legacy `GET /api/v1/field-types` document (`version = 1`, 32 legacy types only).
+///
+/// Includes the `secret` switch block. Clients requesting `?contract=2` or `X-SV-Field-Contract: 2`
+/// receive [`descriptor_document_v2`] (all 44 types).
 #[must_use]
 pub fn descriptor_document() -> Value {
     let types = REGISTRY
         .iter()
+        .take(LEGACY_TYPE_COUNT)
         .map(|ty| {
             let outlets = Outlet::ALL
                 .iter()
@@ -514,6 +677,9 @@ fn string_list(raw: &Map<String, Value>, key: &str) -> Vec<String> {
 }
 
 #[cfg(test)]
+mod v2_vectors_tests;
+
+#[cfg(test)]
 #[allow(clippy::indexing_slicing)]
 mod tests {
     use super::*;
@@ -551,15 +717,40 @@ mod tests {
         "owner",
         "ai_summary",
         "secret",
+        "quantity",
+        "date_range",
+        "datetime_range",
+        "duration",
+        "coded_value",
+        "numeric_range",
+        "percentage",
+        "multi_currency",
+        "tree_select",
+        "resource",
+        "geometry",
+        "external_reference",
     ];
 
     #[test]
     fn the_registry_holds_every_type_once() {
+        assert_eq!(all_field_types().len(), 44);
         assert_eq!(all_field_types().len(), ALL_TYPE_NAMES.len());
         for name in ALL_TYPE_NAMES {
             assert!(field_type(name).is_some(), "{name} missing");
         }
         assert!(field_type("select").is_none());
+        // Legacy v1 document keeps exact 32 types; v2 exposes all 44 + descriptor_digest.
+        let v1 = descriptor_document();
+        assert_eq!(v1["version"], 1);
+        assert_eq!(v1["types"].as_array().map(Vec::len), Some(32));
+        let v2 = descriptor_document_v2();
+        assert_eq!(v2["version"], 2);
+        assert_eq!(v2["types"].as_array().map(Vec::len), Some(44));
+        assert_eq!(v2["descriptor_digest"].as_str().map(str::len), Some(64));
+        for entry in v2["types"].as_array().expect("v2 types") {
+            let outlets = entry["outlets"].as_object().expect("outlets");
+            assert_eq!(outlets.len(), 18, "every type must declare all 18 outlets");
+        }
     }
 
     #[test]

@@ -1,0 +1,3834 @@
+{
+  "descriptor_digest": "2ec2e90c1068f58de3883dd3d868975822ce3739af8ff9db073009df1a342117",
+  "outlet_count": 18,
+  "type_count": 44,
+  "types": [
+    {
+      "aggregate_ops": [
+        "count"
+      ],
+      "allowed_rules": [
+        "min_length",
+        "max_length",
+        "pattern",
+        "enum",
+        "email",
+        "url",
+        "cel",
+        "plugin"
+      ],
+      "cel_type": "string",
+      "group_keys": [
+        "value"
+      ],
+      "input_schema": {},
+      "maskable": true,
+      "name": "text",
+      "normalize_ops": [
+        "trim",
+        "collapse_spaces",
+        "lower",
+        "upper",
+        "nfc"
+      ],
+      "outlets": {
+        "condition_source": "value",
+        "default_value": "value",
+        "event_payload": "value",
+        "export": "value",
+        "filter": "value",
+        "flow_conversion": "value",
+        "flow_summary": "value",
+        "formula": "value",
+        "group": "value",
+        "import": "value",
+        "list": "value",
+        "log": "value",
+        "plugin_input": "value",
+        "record_read": "value",
+        "site_read": "value",
+        "site_submit": "value",
+        "sort": "value",
+        "title_template": "value"
+      },
+      "portability": true,
+      "query_ops": [
+        "eq",
+        "neq",
+        "contains",
+        "is_empty",
+        "not_empty"
+      ],
+      "read_schema": {},
+      "requires": [],
+      "rule_ops": [
+        "min_length",
+        "max_length",
+        "pattern",
+        "enum",
+        "email",
+        "url",
+        "cel",
+        "plugin"
+      ],
+      "settings_schema": {
+        "type": "object"
+      },
+      "sort_keys": [
+        "value"
+      ],
+      "storage": "text",
+      "transform_ops": [
+        "slug",
+        "truncate"
+      ],
+      "unique_mode": "scalar",
+      "value_version": 1,
+      "widget": "text"
+    },
+    {
+      "aggregate_ops": [
+        "count"
+      ],
+      "allowed_rules": [
+        "min_length",
+        "max_length",
+        "pattern",
+        "enum",
+        "email",
+        "url",
+        "cel",
+        "plugin"
+      ],
+      "cel_type": "string",
+      "group_keys": [
+        "value"
+      ],
+      "input_schema": {},
+      "maskable": true,
+      "name": "textarea",
+      "normalize_ops": [
+        "trim",
+        "collapse_spaces",
+        "lower",
+        "upper",
+        "nfc"
+      ],
+      "outlets": {
+        "condition_source": "value",
+        "default_value": "value",
+        "event_payload": "value",
+        "export": "value",
+        "filter": "value",
+        "flow_conversion": "value",
+        "flow_summary": "value",
+        "formula": "value",
+        "group": "value",
+        "import": "value",
+        "list": "value",
+        "log": "value",
+        "plugin_input": "value",
+        "record_read": "value",
+        "site_read": "value",
+        "site_submit": "value",
+        "sort": "value",
+        "title_template": "value"
+      },
+      "portability": true,
+      "query_ops": [
+        "eq",
+        "neq",
+        "contains",
+        "is_empty",
+        "not_empty"
+      ],
+      "read_schema": {},
+      "requires": [],
+      "rule_ops": [
+        "min_length",
+        "max_length",
+        "pattern",
+        "enum",
+        "email",
+        "url",
+        "cel",
+        "plugin"
+      ],
+      "settings_schema": {
+        "type": "object"
+      },
+      "sort_keys": [
+        "value"
+      ],
+      "storage": "text",
+      "transform_ops": [
+        "truncate"
+      ],
+      "unique_mode": "scalar",
+      "value_version": 1,
+      "widget": "textarea"
+    },
+    {
+      "aggregate_ops": [
+        "count"
+      ],
+      "allowed_rules": [
+        "min_length",
+        "max_length",
+        "cel",
+        "plugin"
+      ],
+      "cel_type": "string",
+      "group_keys": [
+        "value"
+      ],
+      "input_schema": {},
+      "maskable": false,
+      "name": "rich_text",
+      "normalize_ops": [
+        "nfc"
+      ],
+      "outlets": {
+        "condition_source": "value",
+        "default_value": "value",
+        "event_payload": "value",
+        "export": "value",
+        "filter": "value",
+        "flow_conversion": "value",
+        "flow_summary": "value",
+        "formula": "value",
+        "group": "value",
+        "import": "value",
+        "list": "value",
+        "log": "value",
+        "plugin_input": "value",
+        "record_read": "value",
+        "site_read": "value",
+        "site_submit": "value",
+        "sort": "value",
+        "title_template": "value"
+      },
+      "portability": true,
+      "query_ops": [
+        "eq",
+        "neq",
+        "contains",
+        "is_empty",
+        "not_empty"
+      ],
+      "read_schema": {},
+      "requires": [],
+      "rule_ops": [
+        "min_length",
+        "max_length",
+        "cel",
+        "plugin"
+      ],
+      "settings_schema": {
+        "type": "object"
+      },
+      "sort_keys": [
+        "value"
+      ],
+      "storage": "text",
+      "transform_ops": [],
+      "unique_mode": "scalar",
+      "value_version": 1,
+      "widget": "rich_text"
+    },
+    {
+      "aggregate_ops": [
+        "count"
+      ],
+      "allowed_rules": [
+        "min_length",
+        "max_length",
+        "pattern",
+        "enum",
+        "email",
+        "url",
+        "cel",
+        "plugin"
+      ],
+      "cel_type": "string",
+      "group_keys": [
+        "value"
+      ],
+      "input_schema": {},
+      "maskable": true,
+      "name": "phone",
+      "normalize_ops": [
+        "trim",
+        "collapse_spaces",
+        "lower",
+        "upper",
+        "nfc"
+      ],
+      "outlets": {
+        "condition_source": "value",
+        "default_value": "value",
+        "event_payload": "value",
+        "export": "value",
+        "filter": "value",
+        "flow_conversion": "value",
+        "flow_summary": "value",
+        "formula": "value",
+        "group": "value",
+        "import": "value",
+        "list": "value",
+        "log": "value",
+        "plugin_input": "value",
+        "record_read": "value",
+        "site_read": "value",
+        "site_submit": "value",
+        "sort": "value",
+        "title_template": "value"
+      },
+      "portability": true,
+      "query_ops": [
+        "eq",
+        "neq",
+        "contains",
+        "is_empty",
+        "not_empty"
+      ],
+      "read_schema": {},
+      "requires": [],
+      "rule_ops": [
+        "min_length",
+        "max_length",
+        "pattern",
+        "enum",
+        "email",
+        "url",
+        "cel",
+        "plugin"
+      ],
+      "settings_schema": {
+        "type": "object"
+      },
+      "sort_keys": [
+        "value"
+      ],
+      "storage": "text",
+      "transform_ops": [
+        "truncate"
+      ],
+      "unique_mode": "scalar",
+      "value_version": 1,
+      "widget": "phone"
+    },
+    {
+      "aggregate_ops": [
+        "count"
+      ],
+      "allowed_rules": [
+        "min_length",
+        "max_length",
+        "pattern",
+        "enum",
+        "email",
+        "url",
+        "cel",
+        "plugin"
+      ],
+      "cel_type": "string",
+      "group_keys": [
+        "value"
+      ],
+      "input_schema": {},
+      "maskable": true,
+      "name": "email",
+      "normalize_ops": [
+        "trim",
+        "collapse_spaces",
+        "lower",
+        "upper",
+        "nfc"
+      ],
+      "outlets": {
+        "condition_source": "value",
+        "default_value": "value",
+        "event_payload": "value",
+        "export": "value",
+        "filter": "value",
+        "flow_conversion": "value",
+        "flow_summary": "value",
+        "formula": "value",
+        "group": "value",
+        "import": "value",
+        "list": "value",
+        "log": "value",
+        "plugin_input": "value",
+        "record_read": "value",
+        "site_read": "value",
+        "site_submit": "value",
+        "sort": "value",
+        "title_template": "value"
+      },
+      "portability": true,
+      "query_ops": [
+        "eq",
+        "neq",
+        "contains",
+        "is_empty",
+        "not_empty"
+      ],
+      "read_schema": {},
+      "requires": [],
+      "rule_ops": [
+        "min_length",
+        "max_length",
+        "pattern",
+        "enum",
+        "email",
+        "url",
+        "cel",
+        "plugin"
+      ],
+      "settings_schema": {
+        "type": "object"
+      },
+      "sort_keys": [
+        "value"
+      ],
+      "storage": "text",
+      "transform_ops": [
+        "truncate"
+      ],
+      "unique_mode": "scalar",
+      "value_version": 1,
+      "widget": "email"
+    },
+    {
+      "aggregate_ops": [
+        "count"
+      ],
+      "allowed_rules": [],
+      "cel_type": null,
+      "group_keys": [
+        "value"
+      ],
+      "input_schema": {},
+      "maskable": true,
+      "name": "address",
+      "normalize_ops": [],
+      "outlets": {
+        "condition_source": "value",
+        "default_value": "value",
+        "event_payload": "value",
+        "export": "value",
+        "filter": "value",
+        "flow_conversion": "value",
+        "flow_summary": "value",
+        "formula": "value",
+        "group": "value",
+        "import": "value",
+        "list": "value",
+        "log": "value",
+        "plugin_input": "value",
+        "record_read": "value",
+        "site_read": "value",
+        "site_submit": "value",
+        "sort": "value",
+        "title_template": "value"
+      },
+      "portability": true,
+      "query_ops": [
+        "eq",
+        "neq",
+        "contains",
+        "is_empty",
+        "not_empty"
+      ],
+      "read_schema": {},
+      "requires": [],
+      "rule_ops": [],
+      "settings_schema": {
+        "type": "object"
+      },
+      "sort_keys": [
+        "value"
+      ],
+      "storage": "json",
+      "transform_ops": [],
+      "unique_mode": "scalar",
+      "value_version": 1,
+      "widget": "address"
+    },
+    {
+      "aggregate_ops": [],
+      "allowed_rules": [],
+      "cel_type": null,
+      "group_keys": [],
+      "input_schema": {},
+      "maskable": false,
+      "name": "payment",
+      "normalize_ops": [],
+      "outlets": {
+        "condition_source": "value",
+        "default_value": "reject",
+        "event_payload": "value",
+        "export": "value",
+        "filter": "reject",
+        "flow_conversion": "value",
+        "flow_summary": "value",
+        "formula": "value",
+        "group": "reject",
+        "import": "reject",
+        "list": "value",
+        "log": "value",
+        "plugin_input": "value",
+        "record_read": "value",
+        "site_read": "value",
+        "site_submit": "reject",
+        "sort": "reject",
+        "title_template": "value"
+      },
+      "portability": true,
+      "query_ops": [],
+      "read_schema": {},
+      "requires": [],
+      "rule_ops": [],
+      "settings_schema": {
+        "type": "object"
+      },
+      "sort_keys": [],
+      "storage": "json",
+      "transform_ops": [],
+      "unique_mode": "unsupported",
+      "value_version": 1,
+      "widget": "payment"
+    },
+    {
+      "aggregate_ops": [
+        "count"
+      ],
+      "allowed_rules": [
+        "min_length",
+        "max_length",
+        "pattern",
+        "enum",
+        "email",
+        "url",
+        "cel",
+        "plugin"
+      ],
+      "cel_type": "string",
+      "group_keys": [
+        "value"
+      ],
+      "input_schema": {},
+      "maskable": true,
+      "name": "scan",
+      "normalize_ops": [
+        "trim",
+        "collapse_spaces",
+        "lower",
+        "upper",
+        "nfc"
+      ],
+      "outlets": {
+        "condition_source": "value",
+        "default_value": "value",
+        "event_payload": "value",
+        "export": "value",
+        "filter": "value",
+        "flow_conversion": "value",
+        "flow_summary": "value",
+        "formula": "value",
+        "group": "value",
+        "import": "value",
+        "list": "value",
+        "log": "value",
+        "plugin_input": "value",
+        "record_read": "value",
+        "site_read": "value",
+        "site_submit": "value",
+        "sort": "value",
+        "title_template": "value"
+      },
+      "portability": true,
+      "query_ops": [
+        "eq",
+        "neq",
+        "contains",
+        "is_empty",
+        "not_empty"
+      ],
+      "read_schema": {},
+      "requires": [],
+      "rule_ops": [
+        "min_length",
+        "max_length",
+        "pattern",
+        "enum",
+        "email",
+        "url",
+        "cel",
+        "plugin"
+      ],
+      "settings_schema": {
+        "type": "object"
+      },
+      "sort_keys": [
+        "value"
+      ],
+      "storage": "text",
+      "transform_ops": [
+        "truncate"
+      ],
+      "unique_mode": "scalar",
+      "value_version": 1,
+      "widget": "scan"
+    },
+    {
+      "aggregate_ops": [],
+      "allowed_rules": [],
+      "cel_type": null,
+      "group_keys": [],
+      "input_schema": {},
+      "maskable": false,
+      "name": "signature",
+      "normalize_ops": [],
+      "outlets": {
+        "condition_source": "reject",
+        "default_value": "value",
+        "event_payload": "value",
+        "export": "value",
+        "filter": "reject",
+        "flow_conversion": "value",
+        "flow_summary": "value",
+        "formula": "value",
+        "group": "reject",
+        "import": "value",
+        "list": "value",
+        "log": "value",
+        "plugin_input": "value",
+        "record_read": "value",
+        "site_read": "reject",
+        "site_submit": "reject",
+        "sort": "reject",
+        "title_template": "reject"
+      },
+      "portability": true,
+      "query_ops": [],
+      "read_schema": {},
+      "requires": [],
+      "rule_ops": [],
+      "settings_schema": {
+        "type": "object"
+      },
+      "sort_keys": [],
+      "storage": "blob",
+      "transform_ops": [],
+      "unique_mode": "unsupported",
+      "value_version": 1,
+      "widget": "signature"
+    },
+    {
+      "aggregate_ops": [
+        "count"
+      ],
+      "allowed_rules": [],
+      "cel_type": null,
+      "group_keys": [
+        "value"
+      ],
+      "input_schema": {},
+      "maskable": false,
+      "name": "autonumber",
+      "normalize_ops": [],
+      "outlets": {
+        "condition_source": "value",
+        "default_value": "value",
+        "event_payload": "value",
+        "export": "value",
+        "filter": "value",
+        "flow_conversion": "value",
+        "flow_summary": "value",
+        "formula": "value",
+        "group": "value",
+        "import": "value",
+        "list": "value",
+        "log": "value",
+        "plugin_input": "value",
+        "record_read": "value",
+        "site_read": "value",
+        "site_submit": "value",
+        "sort": "value",
+        "title_template": "value"
+      },
+      "portability": true,
+      "query_ops": [
+        "eq",
+        "neq",
+        "contains",
+        "is_empty",
+        "not_empty"
+      ],
+      "read_schema": {},
+      "requires": [],
+      "rule_ops": [],
+      "settings_schema": {
+        "type": "object"
+      },
+      "sort_keys": [
+        "value"
+      ],
+      "storage": "text",
+      "transform_ops": [],
+      "unique_mode": "scalar",
+      "value_version": 1,
+      "widget": "autonumber"
+    },
+    {
+      "aggregate_ops": [
+        "count"
+      ],
+      "allowed_rules": [],
+      "cel_type": null,
+      "group_keys": [
+        "value"
+      ],
+      "input_schema": {},
+      "maskable": false,
+      "name": "ai_summary",
+      "normalize_ops": [],
+      "outlets": {
+        "condition_source": "value",
+        "default_value": "value",
+        "event_payload": "value",
+        "export": "value",
+        "filter": "value",
+        "flow_conversion": "value",
+        "flow_summary": "value",
+        "formula": "value",
+        "group": "value",
+        "import": "value",
+        "list": "value",
+        "log": "value",
+        "plugin_input": "value",
+        "record_read": "value",
+        "site_read": "value",
+        "site_submit": "value",
+        "sort": "value",
+        "title_template": "value"
+      },
+      "portability": false,
+      "query_ops": [
+        "eq",
+        "neq",
+        "contains",
+        "is_empty",
+        "not_empty"
+      ],
+      "read_schema": {},
+      "requires": [],
+      "rule_ops": [],
+      "settings_schema": {
+        "type": "object"
+      },
+      "sort_keys": [
+        "value"
+      ],
+      "storage": "text",
+      "transform_ops": [],
+      "unique_mode": "scalar",
+      "value_version": 1,
+      "widget": "ai_summary"
+    },
+    {
+      "aggregate_ops": [
+        "sum",
+        "avg",
+        "min",
+        "max",
+        "count"
+      ],
+      "allowed_rules": [
+        "min",
+        "max",
+        "cel",
+        "plugin"
+      ],
+      "cel_type": "string",
+      "group_keys": [
+        "value"
+      ],
+      "input_schema": {},
+      "maskable": false,
+      "name": "number",
+      "normalize_ops": [],
+      "outlets": {
+        "condition_source": "value",
+        "default_value": "value",
+        "event_payload": "value",
+        "export": "value",
+        "filter": "value",
+        "flow_conversion": "value",
+        "flow_summary": "value",
+        "formula": "value",
+        "group": "value",
+        "import": "value",
+        "list": "value",
+        "log": "value",
+        "plugin_input": "value",
+        "record_read": "value",
+        "site_read": "value",
+        "site_submit": "value",
+        "sort": "value",
+        "title_template": "value"
+      },
+      "portability": true,
+      "query_ops": [
+        "eq",
+        "neq",
+        "lt",
+        "lte",
+        "gt",
+        "gte",
+        "is_empty",
+        "not_empty"
+      ],
+      "read_schema": {},
+      "requires": [],
+      "rule_ops": [
+        "min",
+        "max",
+        "cel",
+        "plugin"
+      ],
+      "settings_schema": {
+        "type": "object"
+      },
+      "sort_keys": [
+        "value"
+      ],
+      "storage": "number",
+      "transform_ops": [
+        "round"
+      ],
+      "unique_mode": "scalar",
+      "value_version": 1,
+      "widget": "number"
+    },
+    {
+      "aggregate_ops": [
+        "sum",
+        "avg",
+        "min",
+        "max",
+        "count"
+      ],
+      "allowed_rules": [
+        "min",
+        "max",
+        "cel",
+        "plugin"
+      ],
+      "cel_type": "int",
+      "group_keys": [
+        "value"
+      ],
+      "input_schema": {},
+      "maskable": false,
+      "name": "integer",
+      "normalize_ops": [],
+      "outlets": {
+        "condition_source": "value",
+        "default_value": "value",
+        "event_payload": "value",
+        "export": "value",
+        "filter": "value",
+        "flow_conversion": "value",
+        "flow_summary": "value",
+        "formula": "value",
+        "group": "value",
+        "import": "value",
+        "list": "value",
+        "log": "value",
+        "plugin_input": "value",
+        "record_read": "value",
+        "site_read": "value",
+        "site_submit": "value",
+        "sort": "value",
+        "title_template": "value"
+      },
+      "portability": true,
+      "query_ops": [
+        "eq",
+        "neq",
+        "lt",
+        "lte",
+        "gt",
+        "gte",
+        "is_empty",
+        "not_empty"
+      ],
+      "read_schema": {},
+      "requires": [],
+      "rule_ops": [
+        "min",
+        "max",
+        "cel",
+        "plugin"
+      ],
+      "settings_schema": {
+        "type": "object"
+      },
+      "sort_keys": [
+        "value"
+      ],
+      "storage": "number",
+      "transform_ops": [],
+      "unique_mode": "scalar",
+      "value_version": 1,
+      "widget": "integer"
+    },
+    {
+      "aggregate_ops": [
+        "sum",
+        "avg",
+        "min",
+        "max",
+        "count"
+      ],
+      "allowed_rules": [
+        "min",
+        "max",
+        "cel",
+        "plugin"
+      ],
+      "cel_type": "string",
+      "group_keys": [
+        "value"
+      ],
+      "input_schema": {},
+      "maskable": false,
+      "name": "amount",
+      "normalize_ops": [],
+      "outlets": {
+        "condition_source": "value",
+        "default_value": "value",
+        "event_payload": "value",
+        "export": "value",
+        "filter": "value",
+        "flow_conversion": "value",
+        "flow_summary": "value",
+        "formula": "value",
+        "group": "value",
+        "import": "value",
+        "list": "value",
+        "log": "value",
+        "plugin_input": "value",
+        "record_read": "value",
+        "site_read": "value",
+        "site_submit": "value",
+        "sort": "value",
+        "title_template": "value"
+      },
+      "portability": true,
+      "query_ops": [
+        "eq",
+        "neq",
+        "lt",
+        "lte",
+        "gt",
+        "gte",
+        "is_empty",
+        "not_empty"
+      ],
+      "read_schema": {},
+      "requires": [],
+      "rule_ops": [
+        "min",
+        "max",
+        "cel",
+        "plugin"
+      ],
+      "settings_schema": {
+        "type": "object"
+      },
+      "sort_keys": [
+        "value"
+      ],
+      "storage": "number",
+      "transform_ops": [
+        "round"
+      ],
+      "unique_mode": "scalar",
+      "value_version": 1,
+      "widget": "amount"
+    },
+    {
+      "aggregate_ops": [
+        "sum",
+        "avg",
+        "min",
+        "max",
+        "count"
+      ],
+      "allowed_rules": [
+        "min",
+        "max",
+        "cel",
+        "plugin"
+      ],
+      "cel_type": "int",
+      "group_keys": [
+        "value"
+      ],
+      "input_schema": {},
+      "maskable": false,
+      "name": "rating",
+      "normalize_ops": [],
+      "outlets": {
+        "condition_source": "value",
+        "default_value": "value",
+        "event_payload": "value",
+        "export": "value",
+        "filter": "value",
+        "flow_conversion": "value",
+        "flow_summary": "value",
+        "formula": "value",
+        "group": "value",
+        "import": "value",
+        "list": "value",
+        "log": "value",
+        "plugin_input": "value",
+        "record_read": "value",
+        "site_read": "value",
+        "site_submit": "value",
+        "sort": "value",
+        "title_template": "value"
+      },
+      "portability": true,
+      "query_ops": [
+        "eq",
+        "neq",
+        "lt",
+        "lte",
+        "gt",
+        "gte",
+        "is_empty",
+        "not_empty"
+      ],
+      "read_schema": {},
+      "requires": [],
+      "rule_ops": [
+        "min",
+        "max",
+        "cel",
+        "plugin"
+      ],
+      "settings_schema": {
+        "type": "object"
+      },
+      "sort_keys": [
+        "value"
+      ],
+      "storage": "number",
+      "transform_ops": [],
+      "unique_mode": "scalar",
+      "value_version": 1,
+      "widget": "rating"
+    },
+    {
+      "aggregate_ops": [
+        "sum",
+        "avg",
+        "min",
+        "max",
+        "count"
+      ],
+      "allowed_rules": [
+        "min",
+        "max",
+        "cel",
+        "plugin"
+      ],
+      "cel_type": "int",
+      "group_keys": [
+        "value"
+      ],
+      "input_schema": {},
+      "maskable": false,
+      "name": "progress",
+      "normalize_ops": [],
+      "outlets": {
+        "condition_source": "value",
+        "default_value": "value",
+        "event_payload": "value",
+        "export": "value",
+        "filter": "value",
+        "flow_conversion": "value",
+        "flow_summary": "value",
+        "formula": "value",
+        "group": "value",
+        "import": "value",
+        "list": "value",
+        "log": "value",
+        "plugin_input": "value",
+        "record_read": "value",
+        "site_read": "value",
+        "site_submit": "value",
+        "sort": "value",
+        "title_template": "value"
+      },
+      "portability": true,
+      "query_ops": [
+        "eq",
+        "neq",
+        "lt",
+        "lte",
+        "gt",
+        "gte",
+        "is_empty",
+        "not_empty"
+      ],
+      "read_schema": {},
+      "requires": [],
+      "rule_ops": [
+        "min",
+        "max",
+        "cel",
+        "plugin"
+      ],
+      "settings_schema": {
+        "type": "object"
+      },
+      "sort_keys": [
+        "value"
+      ],
+      "storage": "number",
+      "transform_ops": [],
+      "unique_mode": "scalar",
+      "value_version": 1,
+      "widget": "progress"
+    },
+    {
+      "aggregate_ops": [
+        "min",
+        "max",
+        "count"
+      ],
+      "allowed_rules": [
+        "min",
+        "max",
+        "cel",
+        "plugin"
+      ],
+      "cel_type": "string",
+      "group_keys": [
+        "value"
+      ],
+      "input_schema": {},
+      "maskable": false,
+      "name": "date",
+      "normalize_ops": [],
+      "outlets": {
+        "condition_source": "value",
+        "default_value": "value",
+        "event_payload": "value",
+        "export": "value",
+        "filter": "value",
+        "flow_conversion": "value",
+        "flow_summary": "value",
+        "formula": "value",
+        "group": "value",
+        "import": "value",
+        "list": "value",
+        "log": "value",
+        "plugin_input": "value",
+        "record_read": "value",
+        "site_read": "value",
+        "site_submit": "value",
+        "sort": "value",
+        "title_template": "value"
+      },
+      "portability": true,
+      "query_ops": [
+        "eq",
+        "neq",
+        "lt",
+        "lte",
+        "gt",
+        "gte",
+        "is_empty",
+        "not_empty"
+      ],
+      "read_schema": {},
+      "requires": [],
+      "rule_ops": [
+        "min",
+        "max",
+        "cel",
+        "plugin"
+      ],
+      "settings_schema": {
+        "type": "object"
+      },
+      "sort_keys": [
+        "value"
+      ],
+      "storage": "date",
+      "transform_ops": [],
+      "unique_mode": "scalar",
+      "value_version": 1,
+      "widget": "date"
+    },
+    {
+      "aggregate_ops": [
+        "min",
+        "max",
+        "count"
+      ],
+      "allowed_rules": [
+        "min",
+        "max",
+        "cel",
+        "plugin"
+      ],
+      "cel_type": "timestamp",
+      "group_keys": [
+        "value"
+      ],
+      "input_schema": {},
+      "maskable": false,
+      "name": "datetime",
+      "normalize_ops": [],
+      "outlets": {
+        "condition_source": "value",
+        "default_value": "value",
+        "event_payload": "value",
+        "export": "value",
+        "filter": "value",
+        "flow_conversion": "value",
+        "flow_summary": "value",
+        "formula": "value",
+        "group": "value",
+        "import": "value",
+        "list": "value",
+        "log": "value",
+        "plugin_input": "value",
+        "record_read": "value",
+        "site_read": "value",
+        "site_submit": "value",
+        "sort": "value",
+        "title_template": "value"
+      },
+      "portability": true,
+      "query_ops": [
+        "eq",
+        "neq",
+        "lt",
+        "lte",
+        "gt",
+        "gte",
+        "is_empty",
+        "not_empty"
+      ],
+      "read_schema": {},
+      "requires": [],
+      "rule_ops": [
+        "min",
+        "max",
+        "cel",
+        "plugin"
+      ],
+      "settings_schema": {
+        "type": "object"
+      },
+      "sort_keys": [
+        "value"
+      ],
+      "storage": "date_time",
+      "transform_ops": [],
+      "unique_mode": "scalar",
+      "value_version": 1,
+      "widget": "datetime"
+    },
+    {
+      "aggregate_ops": [
+        "count"
+      ],
+      "allowed_rules": [
+        "enum",
+        "cel",
+        "plugin"
+      ],
+      "cel_type": "string",
+      "group_keys": [
+        "value"
+      ],
+      "input_schema": {},
+      "maskable": false,
+      "name": "single_select",
+      "normalize_ops": [],
+      "outlets": {
+        "condition_source": "value",
+        "default_value": "value",
+        "event_payload": "value",
+        "export": "value",
+        "filter": "value",
+        "flow_conversion": "value",
+        "flow_summary": "value",
+        "formula": "value",
+        "group": "value",
+        "import": "value",
+        "list": "value",
+        "log": "value",
+        "plugin_input": "value",
+        "record_read": "value",
+        "site_read": "value",
+        "site_submit": "value",
+        "sort": "value",
+        "title_template": "value"
+      },
+      "portability": true,
+      "query_ops": [
+        "eq",
+        "neq",
+        "contains",
+        "is_empty",
+        "not_empty"
+      ],
+      "read_schema": {},
+      "requires": [],
+      "rule_ops": [
+        "enum",
+        "cel",
+        "plugin"
+      ],
+      "settings_schema": {
+        "type": "object"
+      },
+      "sort_keys": [
+        "value"
+      ],
+      "storage": "text",
+      "transform_ops": [],
+      "unique_mode": "scalar",
+      "value_version": 1,
+      "widget": "single_select"
+    },
+    {
+      "aggregate_ops": [
+        "count"
+      ],
+      "allowed_rules": [
+        "min_length",
+        "max_length",
+        "enum",
+        "cel",
+        "plugin"
+      ],
+      "cel_type": "list_string",
+      "group_keys": [
+        "value"
+      ],
+      "input_schema": {},
+      "maskable": false,
+      "name": "multi_select",
+      "normalize_ops": [],
+      "outlets": {
+        "condition_source": "value",
+        "default_value": "value",
+        "event_payload": "value",
+        "export": "value",
+        "filter": "value",
+        "flow_conversion": "value",
+        "flow_summary": "value",
+        "formula": "value",
+        "group": "value",
+        "import": "value",
+        "list": "value",
+        "log": "value",
+        "plugin_input": "value",
+        "record_read": "value",
+        "site_read": "value",
+        "site_submit": "value",
+        "sort": "value",
+        "title_template": "value"
+      },
+      "portability": true,
+      "query_ops": [
+        "eq",
+        "neq",
+        "contains",
+        "is_empty",
+        "not_empty"
+      ],
+      "read_schema": {},
+      "requires": [],
+      "rule_ops": [
+        "min_length",
+        "max_length",
+        "enum",
+        "cel",
+        "plugin"
+      ],
+      "settings_schema": {
+        "type": "object"
+      },
+      "sort_keys": [
+        "value"
+      ],
+      "storage": "json",
+      "transform_ops": [],
+      "unique_mode": "scalar",
+      "value_version": 1,
+      "widget": "multi_select"
+    },
+    {
+      "aggregate_ops": [
+        "count"
+      ],
+      "allowed_rules": [
+        "cel",
+        "plugin"
+      ],
+      "cel_type": "bool",
+      "group_keys": [
+        "value"
+      ],
+      "input_schema": {},
+      "maskable": false,
+      "name": "boolean",
+      "normalize_ops": [],
+      "outlets": {
+        "condition_source": "value",
+        "default_value": "value",
+        "event_payload": "value",
+        "export": "value",
+        "filter": "value",
+        "flow_conversion": "value",
+        "flow_summary": "value",
+        "formula": "value",
+        "group": "value",
+        "import": "value",
+        "list": "value",
+        "log": "value",
+        "plugin_input": "value",
+        "record_read": "value",
+        "site_read": "value",
+        "site_submit": "value",
+        "sort": "value",
+        "title_template": "value"
+      },
+      "portability": true,
+      "query_ops": [
+        "eq",
+        "is_empty",
+        "not_empty"
+      ],
+      "read_schema": {},
+      "requires": [],
+      "rule_ops": [
+        "cel",
+        "plugin"
+      ],
+      "settings_schema": {
+        "type": "object"
+      },
+      "sort_keys": [
+        "value"
+      ],
+      "storage": "bool",
+      "transform_ops": [],
+      "unique_mode": "unsupported",
+      "value_version": 1,
+      "widget": "boolean"
+    },
+    {
+      "aggregate_ops": [
+        "count"
+      ],
+      "allowed_rules": [
+        "cel",
+        "plugin"
+      ],
+      "cel_type": "string",
+      "group_keys": [
+        "value"
+      ],
+      "input_schema": {},
+      "maskable": false,
+      "name": "member",
+      "normalize_ops": [],
+      "outlets": {
+        "condition_source": "value",
+        "default_value": "value",
+        "event_payload": "value",
+        "export": "value",
+        "filter": "value",
+        "flow_conversion": "value",
+        "flow_summary": "value",
+        "formula": "value",
+        "group": "value",
+        "import": "value",
+        "list": "value",
+        "log": "value",
+        "plugin_input": "value",
+        "record_read": "value",
+        "site_read": "reject",
+        "site_submit": "reject",
+        "sort": "value",
+        "title_template": "value"
+      },
+      "portability": true,
+      "query_ops": [
+        "eq",
+        "neq",
+        "contains",
+        "is_empty",
+        "not_empty"
+      ],
+      "read_schema": {},
+      "requires": [],
+      "rule_ops": [
+        "cel",
+        "plugin"
+      ],
+      "settings_schema": {
+        "type": "object"
+      },
+      "sort_keys": [
+        "value"
+      ],
+      "storage": "ref",
+      "transform_ops": [],
+      "unique_mode": "scalar",
+      "value_version": 1,
+      "widget": "member"
+    },
+    {
+      "aggregate_ops": [],
+      "allowed_rules": [],
+      "cel_type": null,
+      "group_keys": [],
+      "input_schema": {},
+      "maskable": false,
+      "name": "location",
+      "normalize_ops": [],
+      "outlets": {
+        "condition_source": "reject",
+        "default_value": "value",
+        "event_payload": "value",
+        "export": "value",
+        "filter": "reject",
+        "flow_conversion": "value",
+        "flow_summary": "value",
+        "formula": "value",
+        "group": "reject",
+        "import": "value",
+        "list": "value",
+        "log": "value",
+        "plugin_input": "value",
+        "record_read": "value",
+        "site_read": "reject",
+        "site_submit": "reject",
+        "sort": "reject",
+        "title_template": "reject"
+      },
+      "portability": true,
+      "query_ops": [],
+      "read_schema": {},
+      "requires": [],
+      "rule_ops": [],
+      "settings_schema": {
+        "type": "object"
+      },
+      "sort_keys": [],
+      "storage": "json",
+      "transform_ops": [],
+      "unique_mode": "unsupported",
+      "value_version": 1,
+      "widget": "location"
+    },
+    {
+      "aggregate_ops": [],
+      "allowed_rules": [],
+      "cel_type": null,
+      "group_keys": [],
+      "input_schema": {},
+      "maskable": false,
+      "name": "attachment",
+      "normalize_ops": [],
+      "outlets": {
+        "condition_source": "reject",
+        "default_value": "value",
+        "event_payload": "value",
+        "export": "value",
+        "filter": "reject",
+        "flow_conversion": "value",
+        "flow_summary": "value",
+        "formula": "value",
+        "group": "reject",
+        "import": "value",
+        "list": "value",
+        "log": "value",
+        "plugin_input": "value",
+        "record_read": "value",
+        "site_read": "reject",
+        "site_submit": "reject",
+        "sort": "reject",
+        "title_template": "reject"
+      },
+      "portability": true,
+      "query_ops": [],
+      "read_schema": {},
+      "requires": [],
+      "rule_ops": [],
+      "settings_schema": {
+        "type": "object"
+      },
+      "sort_keys": [],
+      "storage": "blob",
+      "transform_ops": [],
+      "unique_mode": "unsupported",
+      "value_version": 1,
+      "widget": "attachment"
+    },
+    {
+      "aggregate_ops": [],
+      "allowed_rules": [],
+      "cel_type": null,
+      "group_keys": [],
+      "input_schema": {},
+      "maskable": false,
+      "name": "image",
+      "normalize_ops": [],
+      "outlets": {
+        "condition_source": "reject",
+        "default_value": "value",
+        "event_payload": "value",
+        "export": "value",
+        "filter": "reject",
+        "flow_conversion": "value",
+        "flow_summary": "value",
+        "formula": "value",
+        "group": "reject",
+        "import": "value",
+        "list": "value",
+        "log": "value",
+        "plugin_input": "value",
+        "record_read": "value",
+        "site_read": "value",
+        "site_submit": "reject",
+        "sort": "reject",
+        "title_template": "reject"
+      },
+      "portability": true,
+      "query_ops": [],
+      "read_schema": {},
+      "requires": [],
+      "rule_ops": [],
+      "settings_schema": {
+        "type": "object"
+      },
+      "sort_keys": [],
+      "storage": "blob",
+      "transform_ops": [],
+      "unique_mode": "unsupported",
+      "value_version": 1,
+      "widget": "image"
+    },
+    {
+      "aggregate_ops": [
+        "count"
+      ],
+      "allowed_rules": [],
+      "cel_type": null,
+      "group_keys": [
+        "value"
+      ],
+      "input_schema": {},
+      "maskable": false,
+      "name": "relation",
+      "normalize_ops": [],
+      "outlets": {
+        "condition_source": "reject",
+        "default_value": "value",
+        "event_payload": "value",
+        "export": "value",
+        "filter": "value",
+        "flow_conversion": "value",
+        "flow_summary": "value",
+        "formula": "value",
+        "group": "reject",
+        "import": "value",
+        "list": "value",
+        "log": "value",
+        "plugin_input": "value",
+        "record_read": "value",
+        "site_read": "value",
+        "site_submit": "value",
+        "sort": "reject",
+        "title_template": "reject"
+      },
+      "portability": true,
+      "query_ops": [
+        "eq",
+        "neq",
+        "contains",
+        "is_empty",
+        "not_empty"
+      ],
+      "read_schema": {},
+      "requires": [],
+      "rule_ops": [],
+      "settings_schema": {
+        "type": "object"
+      },
+      "sort_keys": [
+        "value"
+      ],
+      "storage": "ref",
+      "transform_ops": [],
+      "unique_mode": "scalar",
+      "value_version": 1,
+      "widget": "relation"
+    },
+    {
+      "aggregate_ops": [],
+      "allowed_rules": [],
+      "cel_type": null,
+      "group_keys": [],
+      "input_schema": {},
+      "maskable": false,
+      "name": "child_table",
+      "normalize_ops": [],
+      "outlets": {
+        "condition_source": "reject",
+        "default_value": "value",
+        "event_payload": "value",
+        "export": "value",
+        "filter": "reject",
+        "flow_conversion": "value",
+        "flow_summary": "value",
+        "formula": "value",
+        "group": "reject",
+        "import": "value",
+        "list": "value",
+        "log": "value",
+        "plugin_input": "value",
+        "record_read": "value",
+        "site_read": "reject",
+        "site_submit": "reject",
+        "sort": "reject",
+        "title_template": "reject"
+      },
+      "portability": false,
+      "query_ops": [],
+      "read_schema": {},
+      "requires": [],
+      "rule_ops": [],
+      "settings_schema": {
+        "type": "object"
+      },
+      "sort_keys": [],
+      "storage": "ref",
+      "transform_ops": [],
+      "unique_mode": "unsupported",
+      "value_version": 1,
+      "widget": "child_table"
+    },
+    {
+      "aggregate_ops": [
+        "count"
+      ],
+      "allowed_rules": [],
+      "cel_type": null,
+      "group_keys": [
+        "value"
+      ],
+      "input_schema": {},
+      "maskable": false,
+      "name": "formula",
+      "normalize_ops": [],
+      "outlets": {
+        "condition_source": "value",
+        "default_value": "value",
+        "event_payload": "value",
+        "export": "value",
+        "filter": "value",
+        "flow_conversion": "value",
+        "flow_summary": "value",
+        "formula": "value",
+        "group": "value",
+        "import": "value",
+        "list": "value",
+        "log": "value",
+        "plugin_input": "value",
+        "record_read": "value",
+        "site_read": "value",
+        "site_submit": "value",
+        "sort": "value",
+        "title_template": "value"
+      },
+      "portability": false,
+      "query_ops": [
+        "eq",
+        "neq",
+        "contains",
+        "is_empty",
+        "not_empty"
+      ],
+      "read_schema": {},
+      "requires": [],
+      "rule_ops": [],
+      "settings_schema": {
+        "type": "object"
+      },
+      "sort_keys": [
+        "value"
+      ],
+      "storage": "json",
+      "transform_ops": [],
+      "unique_mode": "scalar",
+      "value_version": 1,
+      "widget": "formula"
+    },
+    {
+      "aggregate_ops": [
+        "count"
+      ],
+      "allowed_rules": [],
+      "cel_type": null,
+      "group_keys": [
+        "value"
+      ],
+      "input_schema": {},
+      "maskable": false,
+      "name": "lookup",
+      "normalize_ops": [],
+      "outlets": {
+        "condition_source": "value",
+        "default_value": "reject",
+        "event_payload": "value",
+        "export": "value",
+        "filter": "reject",
+        "flow_conversion": "value",
+        "flow_summary": "value",
+        "formula": "value",
+        "group": "reject",
+        "import": "reject",
+        "list": "value",
+        "log": "value",
+        "plugin_input": "value",
+        "record_read": "value",
+        "site_read": "value",
+        "site_submit": "reject",
+        "sort": "reject",
+        "title_template": "value"
+      },
+      "portability": false,
+      "query_ops": [
+        "eq",
+        "neq",
+        "contains",
+        "is_empty",
+        "not_empty"
+      ],
+      "read_schema": {},
+      "requires": [],
+      "rule_ops": [],
+      "settings_schema": {
+        "type": "object"
+      },
+      "sort_keys": [
+        "value"
+      ],
+      "storage": "json",
+      "transform_ops": [],
+      "unique_mode": "scalar",
+      "value_version": 1,
+      "widget": "lookup"
+    },
+    {
+      "aggregate_ops": [
+        "count"
+      ],
+      "allowed_rules": [],
+      "cel_type": null,
+      "group_keys": [
+        "value"
+      ],
+      "input_schema": {},
+      "maskable": false,
+      "name": "computed",
+      "normalize_ops": [],
+      "outlets": {
+        "condition_source": "value",
+        "default_value": "reject",
+        "event_payload": "value",
+        "export": "value",
+        "filter": "reject",
+        "flow_conversion": "value",
+        "flow_summary": "value",
+        "formula": "value",
+        "group": "reject",
+        "import": "reject",
+        "list": "value",
+        "log": "value",
+        "plugin_input": "value",
+        "record_read": "value",
+        "site_read": "value",
+        "site_submit": "reject",
+        "sort": "reject",
+        "title_template": "value"
+      },
+      "portability": false,
+      "query_ops": [
+        "eq",
+        "neq",
+        "contains",
+        "is_empty",
+        "not_empty"
+      ],
+      "read_schema": {},
+      "requires": [],
+      "rule_ops": [],
+      "settings_schema": {
+        "type": "object"
+      },
+      "sort_keys": [
+        "value"
+      ],
+      "storage": "json",
+      "transform_ops": [],
+      "unique_mode": "scalar",
+      "value_version": 1,
+      "widget": "computed"
+    },
+    {
+      "aggregate_ops": [
+        "count"
+      ],
+      "allowed_rules": [],
+      "cel_type": null,
+      "group_keys": [
+        "value"
+      ],
+      "input_schema": {},
+      "maskable": false,
+      "name": "owner",
+      "normalize_ops": [],
+      "outlets": {
+        "condition_source": "value",
+        "default_value": "reject",
+        "event_payload": "value",
+        "export": "value",
+        "filter": "reject",
+        "flow_conversion": "value",
+        "flow_summary": "value",
+        "formula": "value",
+        "group": "reject",
+        "import": "reject",
+        "list": "value",
+        "log": "value",
+        "plugin_input": "value",
+        "record_read": "value",
+        "site_read": "value",
+        "site_submit": "reject",
+        "sort": "reject",
+        "title_template": "value"
+      },
+      "portability": false,
+      "query_ops": [
+        "eq",
+        "neq",
+        "contains",
+        "is_empty",
+        "not_empty"
+      ],
+      "read_schema": {},
+      "requires": [],
+      "rule_ops": [],
+      "settings_schema": {
+        "type": "object"
+      },
+      "sort_keys": [
+        "value"
+      ],
+      "storage": "json",
+      "transform_ops": [],
+      "unique_mode": "scalar",
+      "value_version": 1,
+      "widget": "owner"
+    },
+    {
+      "aggregate_ops": [],
+      "allowed_rules": [
+        "min_length",
+        "max_length",
+        "pattern"
+      ],
+      "cel_type": null,
+      "group_keys": [],
+      "input_schema": {},
+      "maskable": false,
+      "name": "secret",
+      "normalize_ops": [],
+      "outlets": {
+        "condition_source": "reject",
+        "default_value": "reject",
+        "event_payload": "marker",
+        "export": "omit",
+        "filter": "reject",
+        "flow_conversion": "reject",
+        "flow_summary": "omit",
+        "formula": "reject",
+        "group": "reject",
+        "import": "reject",
+        "list": "marker",
+        "log": "omit",
+        "plugin_input": "reject",
+        "record_read": "marker",
+        "site_read": "reject",
+        "site_submit": "reject",
+        "sort": "reject",
+        "title_template": "reject"
+      },
+      "portability": true,
+      "query_ops": [],
+      "read_schema": {},
+      "requires": [],
+      "rule_ops": [
+        "min_length",
+        "max_length",
+        "pattern"
+      ],
+      "settings_schema": {
+        "type": "object"
+      },
+      "sort_keys": [],
+      "storage": "blob",
+      "transform_ops": [],
+      "unique_mode": "unsupported",
+      "value_version": 1,
+      "widget": "secret"
+    },
+    {
+      "aggregate_ops": [
+        "sum",
+        "avg",
+        "min",
+        "max",
+        "count"
+      ],
+      "allowed_rules": [
+        "cel",
+        "plugin"
+      ],
+      "cel_type": "string",
+      "group_keys": [
+        "unit",
+        "base_unit"
+      ],
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "decimal": {
+            "type": "string"
+          },
+          "unit": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "decimal",
+          "unit"
+        ],
+        "type": "object"
+      },
+      "maskable": false,
+      "name": "quantity",
+      "normalize_ops": [],
+      "outlets": {
+        "condition_source": "value",
+        "default_value": "value",
+        "event_payload": "omit",
+        "export": "value",
+        "filter": "value",
+        "flow_conversion": "value",
+        "flow_summary": "value",
+        "formula": "value",
+        "group": "value",
+        "import": "value",
+        "list": "value",
+        "log": "omit",
+        "plugin_input": "value",
+        "record_read": "value",
+        "site_read": "reject",
+        "site_submit": "reject",
+        "sort": "value",
+        "title_template": "value"
+      },
+      "portability": true,
+      "query_ops": [
+        "eq",
+        "lt",
+        "lte",
+        "gt",
+        "gte",
+        "between",
+        "is_empty",
+        "not_empty"
+      ],
+      "read_schema": {
+        "properties": {
+          "base_decimal": {
+            "type": "string"
+          },
+          "base_unit": {
+            "type": "string"
+          },
+          "decimal": {
+            "type": "string"
+          },
+          "type": {
+            "const": "quantity"
+          },
+          "unit": {
+            "type": "string"
+          },
+          "unit_set": {
+            "type": "string"
+          },
+          "v": {
+            "const": 1
+          }
+        },
+        "required": [
+          "type",
+          "v",
+          "decimal",
+          "unit",
+          "base_decimal",
+          "base_unit",
+          "unit_set"
+        ],
+        "type": "object"
+      },
+      "requires": [
+        "unit_set"
+      ],
+      "rule_ops": [
+        "cel",
+        "plugin"
+      ],
+      "settings_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "allow_negative": {
+            "type": "boolean"
+          },
+          "base_unit": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "dimension": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "scale": {
+            "maximum": 12,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "unit_set": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "units": {
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "v": {
+            "const": 1
+          }
+        },
+        "required": [
+          "v",
+          "dimension",
+          "units",
+          "base_unit",
+          "unit_set"
+        ],
+        "type": "object"
+      },
+      "sort_keys": [
+        "base_decimal"
+      ],
+      "storage": "json",
+      "transform_ops": [],
+      "unique_mode": "unsupported",
+      "value_version": 1,
+      "widget": "quantity_input"
+    },
+    {
+      "aggregate_ops": [
+        "min_start",
+        "max_end",
+        "sum_days",
+        "count"
+      ],
+      "allowed_rules": [
+        "cel",
+        "plugin"
+      ],
+      "cel_type": "int",
+      "group_keys": [
+        "start"
+      ],
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "end": {
+            "format": "date",
+            "type": "string"
+          },
+          "start": {
+            "format": "date",
+            "type": "string"
+          }
+        },
+        "required": [
+          "start",
+          "end"
+        ],
+        "type": "object"
+      },
+      "maskable": false,
+      "name": "date_range",
+      "normalize_ops": [],
+      "outlets": {
+        "condition_source": "value",
+        "default_value": "value",
+        "event_payload": "omit",
+        "export": "value",
+        "filter": "value",
+        "flow_conversion": "value",
+        "flow_summary": "value",
+        "formula": "value",
+        "group": "value",
+        "import": "value",
+        "list": "value",
+        "log": "omit",
+        "plugin_input": "value",
+        "record_read": "value",
+        "site_read": "reject",
+        "site_submit": "reject",
+        "sort": "value",
+        "title_template": "value"
+      },
+      "portability": true,
+      "query_ops": [
+        "eq",
+        "overlaps",
+        "contains",
+        "within",
+        "adjacent",
+        "is_empty",
+        "not_empty"
+      ],
+      "read_schema": {
+        "properties": {
+          "days": {
+            "type": "integer"
+          },
+          "end": {
+            "type": "string"
+          },
+          "start": {
+            "type": "string"
+          },
+          "type": {
+            "const": "date_range"
+          },
+          "v": {
+            "const": 1
+          }
+        },
+        "required": [
+          "type",
+          "v",
+          "start",
+          "end",
+          "days"
+        ],
+        "type": "object"
+      },
+      "requires": [],
+      "rule_ops": [
+        "cel",
+        "plugin"
+      ],
+      "settings_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "bounds": {
+            "const": "[)"
+          },
+          "max_days": {
+            "minimum": 1,
+            "type": "integer"
+          },
+          "v": {
+            "const": 1
+          },
+          "zone": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "v",
+          "bounds"
+        ],
+        "type": "object"
+      },
+      "sort_keys": [
+        "start",
+        "end",
+        "days"
+      ],
+      "storage": "json",
+      "transform_ops": [],
+      "unique_mode": "unsupported",
+      "value_version": 1,
+      "widget": "date_range_picker"
+    },
+    {
+      "aggregate_ops": [
+        "min_start_utc",
+        "max_end_utc",
+        "sum_elapsed_ms",
+        "count"
+      ],
+      "allowed_rules": [
+        "cel",
+        "plugin"
+      ],
+      "cel_type": "int",
+      "group_keys": [
+        "zone"
+      ],
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "end": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "start": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "zone": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "start",
+          "end",
+          "zone"
+        ],
+        "type": "object"
+      },
+      "maskable": false,
+      "name": "datetime_range",
+      "normalize_ops": [],
+      "outlets": {
+        "condition_source": "value",
+        "default_value": "value",
+        "event_payload": "omit",
+        "export": "value",
+        "filter": "value",
+        "flow_conversion": "value",
+        "flow_summary": "value",
+        "formula": "value",
+        "group": "value",
+        "import": "value",
+        "list": "value",
+        "log": "omit",
+        "plugin_input": "value",
+        "record_read": "value",
+        "site_read": "reject",
+        "site_submit": "reject",
+        "sort": "value",
+        "title_template": "value"
+      },
+      "portability": true,
+      "query_ops": [
+        "eq",
+        "overlaps",
+        "contains",
+        "within",
+        "adjacent",
+        "is_empty",
+        "not_empty"
+      ],
+      "read_schema": {
+        "properties": {
+          "elapsed_ms": {
+            "type": "string"
+          },
+          "end": {
+            "type": "string"
+          },
+          "end_utc": {
+            "type": "string"
+          },
+          "start": {
+            "type": "string"
+          },
+          "start_utc": {
+            "type": "string"
+          },
+          "type": {
+            "const": "datetime_range"
+          },
+          "v": {
+            "const": 1
+          },
+          "zone": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "v",
+          "start",
+          "end",
+          "zone",
+          "start_utc",
+          "end_utc",
+          "elapsed_ms"
+        ],
+        "type": "object"
+      },
+      "requires": [
+        "tzdb"
+      ],
+      "rule_ops": [
+        "cel",
+        "plugin"
+      ],
+      "settings_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "bounds": {
+            "const": "[)"
+          },
+          "precision": {
+            "const": "ms"
+          },
+          "v": {
+            "const": 1
+          },
+          "zones": {
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "v",
+          "bounds",
+          "precision"
+        ],
+        "type": "object"
+      },
+      "sort_keys": [
+        "start_utc",
+        "end_utc",
+        "elapsed_ms"
+      ],
+      "storage": "json",
+      "transform_ops": [],
+      "unique_mode": "unsupported",
+      "value_version": 1,
+      "widget": "datetime_range_picker"
+    },
+    {
+      "aggregate_ops": [
+        "sum",
+        "avg",
+        "min",
+        "max",
+        "count"
+      ],
+      "allowed_rules": [
+        "cel",
+        "plugin"
+      ],
+      "cel_type": "int",
+      "group_keys": [],
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "ms": {
+            "pattern": "^-?[0-9]+$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ms"
+        ],
+        "type": "object"
+      },
+      "maskable": false,
+      "name": "duration",
+      "normalize_ops": [],
+      "outlets": {
+        "condition_source": "value",
+        "default_value": "value",
+        "event_payload": "omit",
+        "export": "value",
+        "filter": "value",
+        "flow_conversion": "value",
+        "flow_summary": "value",
+        "formula": "value",
+        "group": "value",
+        "import": "value",
+        "list": "value",
+        "log": "omit",
+        "plugin_input": "value",
+        "record_read": "value",
+        "site_read": "reject",
+        "site_submit": "reject",
+        "sort": "value",
+        "title_template": "value"
+      },
+      "portability": true,
+      "query_ops": [
+        "eq",
+        "lt",
+        "lte",
+        "gt",
+        "gte",
+        "between",
+        "is_empty",
+        "not_empty"
+      ],
+      "read_schema": {
+        "properties": {
+          "ms": {
+            "type": "string"
+          },
+          "type": {
+            "const": "duration"
+          },
+          "v": {
+            "const": 1
+          }
+        },
+        "required": [
+          "type",
+          "v",
+          "ms"
+        ],
+        "type": "object"
+      },
+      "requires": [],
+      "rule_ops": [
+        "cel",
+        "plugin"
+      ],
+      "settings_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "allow_negative": {
+            "type": "boolean"
+          },
+          "display_unit": {
+            "enum": [
+              "ms",
+              "s",
+              "min",
+              "h"
+            ]
+          },
+          "max_ms": {
+            "pattern": "^[0-9]+$",
+            "type": "string"
+          },
+          "v": {
+            "const": 1
+          }
+        },
+        "required": [
+          "v"
+        ],
+        "type": "object"
+      },
+      "sort_keys": [
+        "ms"
+      ],
+      "storage": "json",
+      "transform_ops": [],
+      "unique_mode": "unsupported",
+      "value_version": 1,
+      "widget": "duration_input"
+    },
+    {
+      "aggregate_ops": [
+        "count"
+      ],
+      "allowed_rules": [
+        "cel",
+        "plugin"
+      ],
+      "cel_type": "string",
+      "group_keys": [
+        "system",
+        "version",
+        "code"
+      ],
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "system": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "system",
+          "version",
+          "code"
+        ],
+        "type": "object"
+      },
+      "maskable": false,
+      "name": "coded_value",
+      "normalize_ops": [],
+      "outlets": {
+        "condition_source": "value",
+        "default_value": "value",
+        "event_payload": "omit",
+        "export": "value",
+        "filter": "value",
+        "flow_conversion": "value",
+        "flow_summary": "value",
+        "formula": "value",
+        "group": "value",
+        "import": "value",
+        "list": "value",
+        "log": "omit",
+        "plugin_input": "value",
+        "record_read": "value",
+        "site_read": "reject",
+        "site_submit": "reject",
+        "sort": "value",
+        "title_template": "reject"
+      },
+      "portability": true,
+      "query_ops": [
+        "eq",
+        "in",
+        "system_is",
+        "is_empty",
+        "not_empty"
+      ],
+      "read_schema": {
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "display": {
+            "type": "string"
+          },
+          "system": {
+            "type": "string"
+          },
+          "type": {
+            "const": "coded_value"
+          },
+          "v": {
+            "const": 1
+          },
+          "version": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "v",
+          "system",
+          "version",
+          "code",
+          "display"
+        ],
+        "type": "object"
+      },
+      "requires": [
+        "dictionary"
+      ],
+      "rule_ops": [
+        "cel",
+        "plugin"
+      ],
+      "settings_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "binding": {
+            "enum": [
+              "required",
+              "preferred"
+            ]
+          },
+          "systems": {
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "v": {
+            "const": 1
+          },
+          "versions": {
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          }
+        },
+        "required": [
+          "v",
+          "systems",
+          "versions"
+        ],
+        "type": "object"
+      },
+      "sort_keys": [
+        "identity"
+      ],
+      "storage": "json",
+      "transform_ops": [],
+      "unique_mode": "identity_triple",
+      "value_version": 1,
+      "widget": "coded_select"
+    },
+    {
+      "aggregate_ops": [
+        "min_lower",
+        "max_upper",
+        "unbounded_count",
+        "count"
+      ],
+      "allowed_rules": [
+        "cel",
+        "plugin"
+      ],
+      "cel_type": "string",
+      "group_keys": [
+        "unit"
+      ],
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "lower": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "lower_inc": {
+            "type": "boolean"
+          },
+          "unit": {
+            "type": "string"
+          },
+          "upper": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "upper_inc": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "lower",
+          "upper",
+          "lower_inc",
+          "upper_inc",
+          "unit"
+        ],
+        "type": "object"
+      },
+      "maskable": false,
+      "name": "numeric_range",
+      "normalize_ops": [],
+      "outlets": {
+        "condition_source": "value",
+        "default_value": "value",
+        "event_payload": "omit",
+        "export": "value",
+        "filter": "value",
+        "flow_conversion": "value",
+        "flow_summary": "value",
+        "formula": "value",
+        "group": "value",
+        "import": "value",
+        "list": "value",
+        "log": "omit",
+        "plugin_input": "value",
+        "record_read": "value",
+        "site_read": "reject",
+        "site_submit": "reject",
+        "sort": "value",
+        "title_template": "value"
+      },
+      "portability": true,
+      "query_ops": [
+        "eq",
+        "contains",
+        "overlaps",
+        "within",
+        "is_empty",
+        "not_empty"
+      ],
+      "read_schema": {
+        "properties": {
+          "base_lower": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "base_unit": {
+            "type": "string"
+          },
+          "base_upper": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "lower": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "lower_inc": {
+            "type": "boolean"
+          },
+          "type": {
+            "const": "numeric_range"
+          },
+          "unit": {
+            "type": "string"
+          },
+          "unit_set": {
+            "type": "string"
+          },
+          "upper": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "upper_inc": {
+            "type": "boolean"
+          },
+          "v": {
+            "const": 1
+          }
+        },
+        "required": [
+          "type",
+          "v",
+          "lower",
+          "upper",
+          "lower_inc",
+          "upper_inc",
+          "unit",
+          "base_lower",
+          "base_upper",
+          "base_unit",
+          "unit_set"
+        ],
+        "type": "object"
+      },
+      "requires": [
+        "unit_set"
+      ],
+      "rule_ops": [
+        "cel",
+        "plugin"
+      ],
+      "settings_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "allow_unbounded": {
+            "type": "boolean"
+          },
+          "base_unit": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "dimension": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "scale": {
+            "maximum": 12,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "unit_set": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "units": {
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "v": {
+            "const": 1
+          }
+        },
+        "required": [
+          "v",
+          "dimension",
+          "base_unit",
+          "unit_set",
+          "units"
+        ],
+        "type": "object"
+      },
+      "sort_keys": [
+        "base_lower",
+        "base_upper"
+      ],
+      "storage": "json",
+      "transform_ops": [],
+      "unique_mode": "unsupported",
+      "value_version": 1,
+      "widget": "numeric_range_input"
+    },
+    {
+      "aggregate_ops": [
+        "min",
+        "max",
+        "avg",
+        "weighted_avg",
+        "count"
+      ],
+      "allowed_rules": [
+        "cel",
+        "plugin"
+      ],
+      "cel_type": "string",
+      "group_keys": [],
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "ratio": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ratio"
+        ],
+        "type": "object"
+      },
+      "maskable": false,
+      "name": "percentage",
+      "normalize_ops": [],
+      "outlets": {
+        "condition_source": "value",
+        "default_value": "value",
+        "event_payload": "omit",
+        "export": "value",
+        "filter": "value",
+        "flow_conversion": "value",
+        "flow_summary": "value",
+        "formula": "value",
+        "group": "value",
+        "import": "value",
+        "list": "value",
+        "log": "omit",
+        "plugin_input": "value",
+        "record_read": "value",
+        "site_read": "reject",
+        "site_submit": "reject",
+        "sort": "value",
+        "title_template": "value"
+      },
+      "portability": true,
+      "query_ops": [
+        "eq",
+        "lt",
+        "lte",
+        "gt",
+        "gte",
+        "between",
+        "is_empty",
+        "not_empty"
+      ],
+      "read_schema": {
+        "properties": {
+          "ratio": {
+            "type": "string"
+          },
+          "type": {
+            "const": "percentage"
+          },
+          "v": {
+            "const": 1
+          }
+        },
+        "required": [
+          "type",
+          "v",
+          "ratio"
+        ],
+        "type": "object"
+      },
+      "requires": [],
+      "rule_ops": [
+        "cel",
+        "plugin"
+      ],
+      "settings_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "display_decimals": {
+            "maximum": 12,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "max_ratio": {
+            "type": "string"
+          },
+          "min_ratio": {
+            "type": "string"
+          },
+          "scale": {
+            "maximum": 12,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "v": {
+            "const": 1
+          }
+        },
+        "required": [
+          "v"
+        ],
+        "type": "object"
+      },
+      "sort_keys": [
+        "ratio"
+      ],
+      "storage": "json",
+      "transform_ops": [],
+      "unique_mode": "unsupported",
+      "value_version": 1,
+      "widget": "percentage_input"
+    },
+    {
+      "aggregate_ops": [
+        "sum_by_currency",
+        "sum_base",
+        "min_base",
+        "max_base",
+        "count"
+      ],
+      "allowed_rules": [
+        "cel",
+        "plugin"
+      ],
+      "cel_type": "string",
+      "group_keys": [
+        "currency",
+        "base_currency"
+      ],
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "currency": {
+            "type": "string"
+          },
+          "decimal": {
+            "type": "string"
+          },
+          "posted_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "quote_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "decimal",
+          "currency",
+          "posted_at"
+        ],
+        "type": "object"
+      },
+      "maskable": false,
+      "name": "multi_currency",
+      "normalize_ops": [],
+      "outlets": {
+        "condition_source": "value",
+        "default_value": "value",
+        "event_payload": "omit",
+        "export": "value",
+        "filter": "value",
+        "flow_conversion": "value",
+        "flow_summary": "value",
+        "formula": "value",
+        "group": "value",
+        "import": "value",
+        "list": "value",
+        "log": "omit",
+        "plugin_input": "value",
+        "record_read": "value",
+        "site_read": "reject",
+        "site_submit": "reject",
+        "sort": "value",
+        "title_template": "value"
+      },
+      "portability": true,
+      "query_ops": [
+        "currency_is",
+        "eq",
+        "lt",
+        "lte",
+        "gt",
+        "gte",
+        "is_empty",
+        "not_empty"
+      ],
+      "read_schema": {
+        "properties": {
+          "base_currency": {
+            "type": "string"
+          },
+          "base_decimal": {
+            "type": "string"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "decimal": {
+            "type": "string"
+          },
+          "direction": {
+            "type": "string"
+          },
+          "effective_at": {
+            "type": "string"
+          },
+          "posted_at": {
+            "type": "string"
+          },
+          "quote_id": {
+            "type": "string"
+          },
+          "rate": {
+            "type": "string"
+          },
+          "rounding": {
+            "const": "half_up"
+          },
+          "source": {
+            "type": "string"
+          },
+          "type": {
+            "const": "multi_currency"
+          },
+          "v": {
+            "const": 1
+          }
+        },
+        "required": [
+          "type",
+          "v",
+          "decimal",
+          "currency",
+          "posted_at",
+          "quote_id",
+          "base_currency",
+          "base_decimal",
+          "rate",
+          "direction",
+          "source",
+          "effective_at",
+          "rounding"
+        ],
+        "type": "object"
+      },
+      "requires": [
+        "fx_quotes"
+      ],
+      "rule_ops": [
+        "cel",
+        "plugin"
+      ],
+      "settings_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "allow_negative": {
+            "type": "boolean"
+          },
+          "base_currency": {
+            "pattern": "^[A-Z]{3}$",
+            "type": "string"
+          },
+          "currencies": {
+            "items": {
+              "pattern": "^[A-Z]{3}$",
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "rate_policy": {
+            "enum": [
+              "posted_at",
+              "quote_id"
+            ]
+          },
+          "v": {
+            "const": 1
+          }
+        },
+        "required": [
+          "v",
+          "currencies",
+          "base_currency"
+        ],
+        "type": "object"
+      },
+      "sort_keys": [
+        "base_decimal",
+        "decimal"
+      ],
+      "storage": "json",
+      "transform_ops": [],
+      "unique_mode": "unsupported",
+      "value_version": 1,
+      "widget": "multi_currency_input"
+    },
+    {
+      "aggregate_ops": [
+        "distinct_record_count"
+      ],
+      "allowed_rules": [
+        "cel",
+        "plugin"
+      ],
+      "cel_type": "list_string",
+      "group_keys": [
+        "node_id"
+      ],
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "ids": {
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "tree": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "tree",
+          "version",
+          "ids"
+        ],
+        "type": "object"
+      },
+      "maskable": false,
+      "name": "tree_select",
+      "normalize_ops": [],
+      "outlets": {
+        "condition_source": "value",
+        "default_value": "value",
+        "event_payload": "omit",
+        "export": "value",
+        "filter": "value",
+        "flow_conversion": "value",
+        "flow_summary": "value",
+        "formula": "value",
+        "group": "value",
+        "import": "value",
+        "list": "value",
+        "log": "omit",
+        "plugin_input": "value",
+        "record_read": "value",
+        "site_read": "reject",
+        "site_submit": "reject",
+        "sort": "value",
+        "title_template": "value"
+      },
+      "portability": true,
+      "query_ops": [
+        "has_any",
+        "has_all",
+        "descendant_of",
+        "is_empty",
+        "not_empty"
+      ],
+      "read_schema": {
+        "properties": {
+          "ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "labels": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "paths": {
+            "items": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "type": "array"
+          },
+          "tree": {
+            "type": "string"
+          },
+          "type": {
+            "const": "tree_select"
+          },
+          "v": {
+            "const": 1
+          },
+          "version": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "v",
+          "tree",
+          "version",
+          "ids",
+          "paths",
+          "labels"
+        ],
+        "type": "object"
+      },
+      "requires": [
+        "tree_dataset"
+      ],
+      "rule_ops": [
+        "cel",
+        "plugin"
+      ],
+      "settings_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "leaf_only": {
+            "type": "boolean"
+          },
+          "max_items": {
+            "maximum": 200,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "multiple": {
+            "type": "boolean"
+          },
+          "tree": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "v": {
+            "const": 1
+          },
+          "version": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "v",
+          "tree",
+          "version"
+        ],
+        "type": "object"
+      },
+      "sort_keys": [
+        "path_single_only"
+      ],
+      "storage": "json",
+      "transform_ops": [],
+      "unique_mode": "unsupported",
+      "value_version": 1,
+      "widget": "tree_picker"
+    },
+    {
+      "aggregate_ops": [
+        "count"
+      ],
+      "allowed_rules": [
+        "cel",
+        "plugin"
+      ],
+      "cel_type": "string",
+      "group_keys": [
+        "pool",
+        "resource_id"
+      ],
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "pool": {
+            "type": "string"
+          },
+          "resource_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "pool",
+          "resource_id"
+        ],
+        "type": "object"
+      },
+      "maskable": false,
+      "name": "resource",
+      "normalize_ops": [],
+      "outlets": {
+        "condition_source": "value",
+        "default_value": "value",
+        "event_payload": "omit",
+        "export": "value",
+        "filter": "value",
+        "flow_conversion": "value",
+        "flow_summary": "value",
+        "formula": "value",
+        "group": "value",
+        "import": "value",
+        "list": "value",
+        "log": "omit",
+        "plugin_input": "value",
+        "record_read": "value",
+        "site_read": "reject",
+        "site_submit": "reject",
+        "sort": "value",
+        "title_template": "value"
+      },
+      "portability": true,
+      "query_ops": [
+        "eq",
+        "in",
+        "pool_is",
+        "is_empty",
+        "not_empty"
+      ],
+      "read_schema": {
+        "properties": {
+          "kind": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "pool": {
+            "type": "string"
+          },
+          "resource_id": {
+            "type": "string"
+          },
+          "revision": {
+            "type": "string"
+          },
+          "type": {
+            "const": "resource"
+          },
+          "v": {
+            "const": 1
+          }
+        },
+        "required": [
+          "type",
+          "v",
+          "pool",
+          "resource_id",
+          "kind",
+          "label",
+          "revision"
+        ],
+        "type": "object"
+      },
+      "requires": [
+        "resource_pool"
+      ],
+      "rule_ops": [
+        "cel",
+        "plugin"
+      ],
+      "settings_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "booking": {
+            "enum": [
+              "none",
+              "optional",
+              "required"
+            ]
+          },
+          "kinds": {
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "pool": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "v": {
+            "const": 1
+          }
+        },
+        "required": [
+          "v",
+          "pool",
+          "kinds"
+        ],
+        "type": "object"
+      },
+      "sort_keys": [
+        "identity"
+      ],
+      "storage": "json",
+      "transform_ops": [],
+      "unique_mode": "pool_resource_id",
+      "value_version": 1,
+      "widget": "resource_picker"
+    },
+    {
+      "aggregate_ops": [
+        "count"
+      ],
+      "allowed_rules": [
+        "cel",
+        "plugin"
+      ],
+      "cel_type": null,
+      "group_keys": [],
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "geojson": {
+            "required": [
+              "type",
+              "coordinates"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "geojson"
+        ],
+        "type": "object"
+      },
+      "maskable": false,
+      "name": "geometry",
+      "normalize_ops": [],
+      "outlets": {
+        "condition_source": "value",
+        "default_value": "value",
+        "event_payload": "omit",
+        "export": "value",
+        "filter": "value",
+        "flow_conversion": "value",
+        "flow_summary": "value",
+        "formula": "value",
+        "group": "reject",
+        "import": "value",
+        "list": "value",
+        "log": "omit",
+        "plugin_input": "value",
+        "record_read": "value",
+        "site_read": "reject",
+        "site_submit": "reject",
+        "sort": "reject",
+        "title_template": "reject"
+      },
+      "portability": true,
+      "query_ops": [
+        "intersects",
+        "within",
+        "covers",
+        "bbox_intersects",
+        "is_empty",
+        "not_empty"
+      ],
+      "read_schema": {
+        "properties": {
+          "bbox": {
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 4,
+            "minItems": 4,
+            "type": "array"
+          },
+          "geojson": {
+            "type": "object"
+          },
+          "type": {
+            "const": "geometry"
+          },
+          "v": {
+            "const": 1
+          }
+        },
+        "required": [
+          "type",
+          "v",
+          "geojson",
+          "bbox"
+        ],
+        "type": "object"
+      },
+      "requires": [
+        "postgis"
+      ],
+      "rule_ops": [
+        "cel",
+        "plugin"
+      ],
+      "settings_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "max_vertices": {
+            "maximum": 50000,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "shapes": {
+            "items": {
+              "enum": [
+                "Point",
+                "LineString",
+                "Polygon",
+                "MultiPolygon"
+              ]
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "srid": {
+            "const": 4326
+          },
+          "v": {
+            "const": 1
+          }
+        },
+        "required": [
+          "v",
+          "shapes"
+        ],
+        "type": "object"
+      },
+      "sort_keys": [],
+      "storage": "json",
+      "transform_ops": [],
+      "unique_mode": "unsupported",
+      "value_version": 1,
+      "widget": "geometry_editor"
+    },
+    {
+      "aggregate_ops": [
+        "count"
+      ],
+      "allowed_rules": [
+        "cel",
+        "plugin"
+      ],
+      "cel_type": "string",
+      "group_keys": [
+        "connection",
+        "kind"
+      ],
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "connection": {
+            "type": "string"
+          },
+          "external_id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "revision": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "connection",
+          "kind",
+          "external_id"
+        ],
+        "type": "object"
+      },
+      "maskable": false,
+      "name": "external_reference",
+      "normalize_ops": [],
+      "outlets": {
+        "condition_source": "value",
+        "default_value": "value",
+        "event_payload": "omit",
+        "export": "value",
+        "filter": "value",
+        "flow_conversion": "value",
+        "flow_summary": "value",
+        "formula": "value",
+        "group": "value",
+        "import": "value",
+        "list": "value",
+        "log": "omit",
+        "plugin_input": "value",
+        "record_read": "value",
+        "site_read": "reject",
+        "site_submit": "reject",
+        "sort": "value",
+        "title_template": "reject"
+      },
+      "portability": true,
+      "query_ops": [
+        "eq",
+        "in",
+        "connection_is",
+        "is_empty",
+        "not_empty"
+      ],
+      "read_schema": {
+        "properties": {
+          "connection": {
+            "type": "string"
+          },
+          "external_id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "revision": {
+            "type": "string"
+          },
+          "type": {
+            "const": "external_reference"
+          },
+          "v": {
+            "const": 1
+          }
+        },
+        "required": [
+          "type",
+          "v",
+          "connection",
+          "kind",
+          "external_id"
+        ],
+        "type": "object"
+      },
+      "requires": [
+        "external_connection"
+      ],
+      "rule_ops": [
+        "cel",
+        "plugin"
+      ],
+      "settings_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "connection": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "kinds": {
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "resolution": {
+            "enum": [
+              "verified",
+              "unverified"
+            ]
+          },
+          "v": {
+            "const": 1
+          }
+        },
+        "required": [
+          "v",
+          "connection",
+          "kinds"
+        ],
+        "type": "object"
+      },
+      "sort_keys": [
+        "identity"
+      ],
+      "storage": "json",
+      "transform_ops": [],
+      "unique_mode": "connection_kind_external_id",
+      "value_version": 1,
+      "widget": "external_reference_picker"
+    }
+  ],
+  "version": 2
+}
