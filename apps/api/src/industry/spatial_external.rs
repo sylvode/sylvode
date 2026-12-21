@@ -76,14 +76,11 @@ pub fn split_parcel_boundaries(
             active: true,
         });
     }
-    // Verify sibling interior centroids do not overlap each other.
+    // Verify sibling polygons have zero interior overlap (shared boundary edges are allowed).
     for i in 0..built.len() {
         let Some(child_i) = built.get(i) else { continue };
-        let Some(centroid) = exterior_centroid(&child_i.geojson) else {
-            continue;
-        };
         for (j, child_j) in built.iter().enumerate() {
-            if i != j && boundary_covers_lon_lat(child_j, centroid.x, centroid.y) {
+            if i != j && polygons_have_interior_overlap(&child_i.geojson, &child_j.geojson) {
                 return Err(ApiError::conflict_coded(
                     "boundary_overlap",
                     "split child boundaries must not overlap",
@@ -93,6 +90,92 @@ pub fn split_parcel_boundaries(
         }
     }
     Ok(built)
+}
+
+fn exterior_ring_points(geojson: &Value) -> Option<Vec<Point2D>> {
+    let ring = geojson.get("coordinates")?.as_array()?.first()?.as_array()?;
+    if ring.len() < 4 {
+        return None;
+    }
+    let mut pts = Vec::with_capacity(ring.len());
+    for pt in ring {
+        let arr = pt.as_array()?;
+        pts.push(Point2D {
+            x: arr.first()?.as_f64()?,
+            y: arr.get(1)?.as_f64()?,
+        });
+    }
+    Some(pts)
+}
+
+fn point_strictly_inside_ring(ring: &[Point2D], p: Point2D) -> bool {
+    if ring.len() < 4 {
+        return false;
+    }
+    let eps = 1e-9;
+    let mut inside = false;
+    for pair in ring.windows(2) {
+        let [a, b] = *pair else { continue };
+        // On-boundary points are NOT strictly inside.
+        let cross = (p.y - a.y).mul_add(b.x - a.x, -(p.x - a.x) * (b.y - a.y));
+        if cross.abs() <= eps
+            && p.x >= a.x.min(b.x) - eps
+            && p.x <= a.x.max(b.x) + eps
+            && p.y >= a.y.min(b.y) - eps
+            && p.y <= a.y.max(b.y) + eps
+        {
+            return false;
+        }
+        let intersects = ((a.y > p.y) != (b.y > p.y)) && (p.x < (b.x - a.x) * (p.y - a.y) / (b.y - a.y) + a.x);
+        if intersects {
+            inside = !inside;
+        }
+    }
+    inside
+}
+
+fn segments_properly_intersect(a: Point2D, b: Point2D, c: Point2D, d: Point2D) -> bool {
+    let orient = |p: Point2D, q: Point2D, r: Point2D| (q.x - p.x).mul_add(r.y - p.y, -(q.y - p.y) * (r.x - p.x));
+    let eps = 1e-9;
+    let o1 = orient(a, b, c);
+    let o2 = orient(a, b, d);
+    let o3 = orient(c, d, a);
+    let o4 = orient(c, d, b);
+    ((o1 > eps && o2 < -eps) || (o1 < -eps && o2 > eps)) && ((o3 > eps && o4 < -eps) || (o3 < -eps && o4 > eps))
+}
+
+fn polygons_have_interior_overlap(a_geo: &Value, b_geo: &Value) -> bool {
+    let (Some(ra), Some(rb)) = (exterior_ring_points(a_geo), exterior_ring_points(b_geo)) else {
+        return false;
+    };
+    // 1. Check centroid of A strictly inside B
+    if let Some(c) = exterior_centroid(a_geo)
+        && point_strictly_inside_ring(&rb, c)
+    {
+        return true;
+    }
+    // 2. Check any vertex or edge midpoint of A strictly inside B
+    for pair in ra.windows(2) {
+        let [p0, p1] = *pair else { continue };
+        let mid = Point2D {
+            x: f64::midpoint(p0.x, p1.x),
+            y: f64::midpoint(p0.y, p1.y),
+        };
+        if point_strictly_inside_ring(&rb, p0) || point_strictly_inside_ring(&rb, mid) {
+            return true;
+        }
+    }
+    // 3. Check any proper edge crossing between A and B
+    for ea in ra.windows(2) {
+        let [a0, a1] = *ea else { continue };
+        for eb in rb.windows(2) {
+            let [b0, b1] = *eb else { continue };
+            if segments_properly_intersect(a0, a1, b0, b1) {
+                return true;
+            }
+        }
+    }
+    false
 }
 
 fn exterior_centroid(geojson: &Value) -> Option<Point2D> {

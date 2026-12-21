@@ -125,6 +125,22 @@ pub fn has_custom_frame(value: &Value) -> bool {
 }
 
 impl PackageData {
+    /// Parses the validated `contents/industry.json` descriptor when `manifest.industry_contract`
+    /// is declared.
+    ///
+    /// # Errors
+    /// `manifest_invalid` if the contract file is missing or malformed.
+    pub fn industry_contract_doc(&self) -> Result<Option<crate::industry::IndustryContractDoc>> {
+        let Some(contract) = &self.manifest.industry_contract else {
+            return Ok(None);
+        };
+        let bytes = self
+            .files
+            .get(&contract.path)
+            .ok_or_else(|| err(ErrorCode::FileMissing, format!("`{}` is absent", contract.path)))?;
+        crate::industry::parse_and_validate_industry_doc(bytes, &self.manifest.binds).map(Some)
+    }
+
     /// Whether the package carries custom code: any action or rule, or a `custom-frame` node in a
     /// layout file. The same rule the server applies when it stores a package.
     #[must_use]
@@ -320,6 +336,13 @@ pub fn unpack(bytes: &[u8], limits: &Limits) -> Result<UnverifiedPackage> {
         }
         if is_locale {
             validate_locale_bundle_json(&e.name, &data)?;
+        }
+        if manifest
+            .industry_contract
+            .as_ref()
+            .is_some_and(|contract| contract.path == e.name)
+        {
+            crate::industry::parse_and_validate_industry_doc(&data, &manifest.binds)?;
         }
         files.insert(e.name.clone(), data);
     }

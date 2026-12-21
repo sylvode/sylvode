@@ -2,7 +2,7 @@
   "schema": "sv.package.v1",
   "kind": "form-template",
   "id": "sv/customer-delivery",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "publisher": {
     "id": "sv",
     "key_id": "ed25519:00000000000000000000000000000000"
@@ -106,5 +106,11 @@
         "color": "#0891b2"
       }
     ]
+  },
+  "industry_contract": {
+    "version": 1,
+    "path": "contents/industry.json",
+    "field_contract": 2,
+    "required": true
   }
 }

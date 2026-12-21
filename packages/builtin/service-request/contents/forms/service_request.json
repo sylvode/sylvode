@@ -97,6 +97,18 @@
         ],
         "default": {
           "value": "open"
+        },
+        "rules": {
+          "validate": [
+            {
+              "cel": "record.status != 'resolved' || (has(record.resolution) && size(string(record.resolution)) > 0)",
+              "code": "resolution_required",
+              "message": {
+                "en": "Describe the resolution before marking the request resolved",
+                "zh": "标记已解决前请填写处理结果"
+              }
+            }
+          ]
         }
       },
       {
@@ -128,6 +140,48 @@
             }
           ]
         }
+      },
+      {
+        "field_id": "fld_service_request_work_window",
+        "key": "work_window",
+        "label": "Work window",
+        "type": "datetime_range",
+        "datetime_range": {
+          "v": 1,
+          "bounds": "[)",
+          "zones": [
+            "UTC"
+          ],
+          "precision": "ms"
+        }
+      },
+      {
+        "field_id": "fld_service_request_sla_elapsed",
+        "key": "sla_elapsed",
+        "label": "SLA elapsed",
+        "type": "duration",
+        "duration": {
+          "v": 1,
+          "allow_negative": false,
+          "max_ms": "31536000000",
+          "display_unit": "min"
+        }
+      },
+      {
+        "field_id": "fld_service_request_reason_code",
+        "key": "reason_code",
+        "label": "Reason code",
+        "type": "coded_value",
+        "coded_value": {
+          "v": 1,
+          "systems": [
+            "support_reason"
+          ],
+          "versions": [
+            "1"
+          ],
+          "binding": "required"
+        }
       }
     ]
   },
@@ -144,7 +198,11 @@
           "contact_email",
           "status",
           "assignee",
-          "due_date"
+          "due_date",
+          "resolution",
+          "work_window",
+          "sla_elapsed",
+          "reason_code"
         ]
       }
     ]

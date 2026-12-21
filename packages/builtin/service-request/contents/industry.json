@@ -1,0 +1,66 @@
+{
+  "schema": "sv.industry.v1",
+  "profile": "service-request",
+  "profile_version": "2.0.0",
+  "fields": [
+    {
+      "bind": "requests",
+      "key": "work_window",
+      "type": "datetime_range",
+      "requires": {
+        "bounds": "[)"
+      }
+    },
+    {
+      "bind": "requests",
+      "key": "sla_elapsed",
+      "type": "duration",
+      "requires": {
+        "display_unit": "min"
+      }
+    },
+    {
+      "bind": "requests",
+      "key": "reason_code",
+      "type": "coded_value",
+      "requires": {
+        "systems": [
+          "support_reason"
+        ]
+      }
+    }
+  ],
+  "services": [
+    {
+      "id": "calendar_sla",
+      "version": "1.0.0",
+      "action": "compute_business_elapsed"
+    },
+    {
+      "id": "ticket_sla",
+      "version": "1.0.0",
+      "action": "transition_ticket"
+    }
+  ],
+  "dependencies": [
+    {
+      "kind": "calendar",
+      "id": "support_business",
+      "revision": "1"
+    },
+    {
+      "kind": "code_system",
+      "id": "support_reason",
+      "revision": "1"
+    }
+  ],
+  "public_fields": [],
+  "migrations": [
+    {
+      "bind": "requests",
+      "target_field": "work_window",
+      "mode": "incremental_only",
+      "note": "Resolution field added to detail layout and enforced on status PATCH."
+    }
+  ]
+}

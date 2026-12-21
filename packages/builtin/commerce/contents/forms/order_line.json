@@ -106,6 +106,24 @@
           ],
           "scale": 2
         }
+      },
+      {
+        "field_id": "fld_order_line_measured_qty",
+        "key": "measured_qty",
+        "label": "Measured quantity",
+        "type": "quantity",
+        "quantity": {
+          "v": 1,
+          "dimension": "mass",
+          "units": [
+            "g",
+            "kg"
+          ],
+          "base_unit": "kg",
+          "unit_set": "mass@1",
+          "scale": 6,
+          "allow_negative": false
+        }
       }
     ],
     "unique": [

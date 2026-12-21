@@ -127,6 +127,52 @@
         "key": "assignee",
         "label": "Assignee",
         "type": "text"
+      },
+      {
+        "field_id": "fld_desk_requests_service_category",
+        "key": "service_category",
+        "label": "Service category",
+        "type": "tree_select",
+        "tree_select": {
+          "v": 1,
+          "tree": "service_catalog",
+          "version": "1",
+          "multiple": false,
+          "leaf_only": true,
+          "max_items": 8
+        }
+      },
+      {
+        "field_id": "fld_desk_requests_service_window",
+        "key": "service_window",
+        "label": "Service window",
+        "type": "datetime_range",
+        "datetime_range": {
+          "v": 1,
+          "bounds": "[)",
+          "zones": [
+            "UTC"
+          ],
+          "precision": "ms"
+        }
+      },
+      {
+        "field_id": "fld_desk_requests_sla_elapsed",
+        "key": "sla_elapsed",
+        "label": "SLA elapsed",
+        "type": "duration",
+        "duration": {
+          "v": 1,
+          "allow_negative": false,
+          "max_ms": "31536000000",
+          "display_unit": "min"
+        }
+      },
+      {
+        "field_id": "fld_desk_requests_close_evidence",
+        "key": "close_evidence",
+        "label": "Close evidence",
+        "type": "textarea"
       }
     ]
   },
@@ -143,7 +189,11 @@
           "contact_email",
           "status",
           "reference",
-          "assignee"
+          "assignee",
+          "service_category",
+          "service_window",
+          "sla_elapsed",
+          "close_evidence"
         ]
       }
     ]

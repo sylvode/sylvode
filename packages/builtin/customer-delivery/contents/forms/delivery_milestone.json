@@ -62,6 +62,38 @@
           "medium",
           "high"
         ]
+      },
+      {
+        "field_id": "fld_delivery_milestone_release_ref",
+        "key": "release_ref",
+        "label": "Release revision",
+        "type": "external_reference",
+        "external_reference": {
+          "v": 1,
+          "connection": "release_registry",
+          "kinds": [
+            "release"
+          ],
+          "resolution": "verified"
+        }
+      },
+      {
+        "field_id": "fld_delivery_milestone_acceptance_window",
+        "key": "acceptance_window",
+        "label": "Acceptance window",
+        "type": "date_range",
+        "date_range": {
+          "v": 1,
+          "bounds": "[)",
+          "max_days": 3660,
+          "zone": "UTC"
+        }
+      },
+      {
+        "field_id": "fld_delivery_milestone_acceptance_revision",
+        "key": "acceptance_revision",
+        "label": "Acceptance revision",
+        "type": "text"
       }
     ]
   },
@@ -76,7 +108,10 @@
           "planned_date",
           "actual_date",
           "acceptance_status",
-          "risk"
+          "risk",
+          "release_ref",
+          "acceptance_window",
+          "acceptance_revision"
         ]
       }
     ]

@@ -48,9 +48,10 @@ const BUCKET_CAPACITY: f64 = 30.0;
 const BUCKET_WINDOW: Duration = Duration::from_secs(10);
 const BUCKET_PRUNE_THRESHOLD: usize = 4096;
 
-/// Field types a protocol 3 read may return. Media, people, relations and generated summaries
-/// are never exposed to a plugin.
-pub(super) const READABLE_FIELD_TYPES: [&str; 20] = [
+/// Field types a protocol 3 read may return. Media, people, relations, secrets, geometry,
+/// external references, and generated summaries are excluded by default so plugins never
+/// receive unauthorized coordinates, external identifiers, or secret material.
+pub(super) const READABLE_FIELD_TYPES: [&str; 30] = [
     "text",
     "textarea",
     "rich_text",
@@ -71,6 +72,16 @@ pub(super) const READABLE_FIELD_TYPES: [&str; 20] = [
     "address",
     "location",
     "scan",
+    "quantity",
+    "date_range",
+    "datetime_range",
+    "duration",
+    "coded_value",
+    "numeric_range",
+    "percentage",
+    "multi_currency",
+    "tree_select",
+    "resource",
 ];
 
 fn invalid(reason: &'static str, message: &str) -> ApiError {
@@ -1678,6 +1689,31 @@ mod tests {
             project_values(&values, &plan.fields),
             json!({"quantity": {"type":"decimal","decimal":"2"}})
         );
+    }
+
+    #[test]
+    fn field_plans_expose_approved_v2_fields_structured_and_deny_geometry_external_secret() {
+        let schema = [
+            field("mass", "quantity"),
+            field("window", "datetime_range"),
+            field("zone", "geometry"),
+            field("ticket", "external_reference"),
+            field("token", "secret"),
+        ];
+        let declared = strings(&["mass", "window", "zone", "ticket", "token"]);
+        let plan = plan_fields(&declared, &schema, &BTreeSet::new());
+        let types: Vec<&str> = plan.fields.iter().map(|f| f.field_type.as_str()).collect();
+        assert_eq!(types, vec!["quantity", "datetime_range"]);
+        assert_eq!(plan.denied, strings(&["zone", "ticket", "token"]));
+        let values = json!({
+            "mass": {"decimal": "500", "unit": "g", "base_decimal": "0.500000", "base_unit": "kg"},
+            "zone": {"type": "Point", "coordinates": [44.8, 41.7]},
+            "token": "should-never-appear"
+        });
+        let projected = project_values(&values, &plan.fields);
+        assert_eq!(projected["mass"]["base_decimal"], json!("0.500000"));
+        assert!(projected.get("zone").is_none());
+        assert!(projected.get("token").is_none());
     }
 
     #[test]

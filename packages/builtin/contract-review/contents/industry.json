@@ -1,0 +1,68 @@
+{
+  "schema": "sv.industry.v1",
+  "profile": "contract-review",
+  "profile_version": "2.0.0",
+  "fields": [
+    {
+      "bind": "contract",
+      "key": "term",
+      "type": "date_range",
+      "requires": {
+        "bounds": "[)"
+      }
+    },
+    {
+      "bind": "contract",
+      "key": "expense",
+      "type": "multi_currency",
+      "requires": {
+        "base_currency": "GEL"
+      }
+    },
+    {
+      "bind": "contract",
+      "key": "document_ref",
+      "type": "external_reference",
+      "requires": {
+        "connection": "dms",
+        "kinds": [
+          "contract_doc"
+        ]
+      }
+    }
+  ],
+  "services": [
+    {
+      "id": "finance_ledger",
+      "version": "1.0.0",
+      "action": "post_entry"
+    },
+    {
+      "id": "delivery_signoff",
+      "version": "1.0.0",
+      "action": "record_signoff"
+    }
+  ],
+  "dependencies": [
+    {
+      "kind": "fx_book",
+      "id": "default",
+      "revision": "1"
+    },
+    {
+      "kind": "connector",
+      "id": "dms",
+      "revision": "1"
+    }
+  ],
+  "public_fields": [],
+  "migrations": [
+    {
+      "bind": "contract",
+      "target_field": "term",
+      "source_field": "end_date",
+      "mode": "manual_confirm",
+      "note": "Confirm inclusive vs exclusive end_date before migrating into term; preserve legacy amount."
+    }
+  ]
+}

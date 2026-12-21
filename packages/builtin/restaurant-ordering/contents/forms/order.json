@@ -64,6 +64,20 @@
         "label": "Paid At",
         "type": "datetime",
         "required": false
+      },
+      {
+        "field_id": "fld_order_seat_resource",
+        "key": "seat_resource",
+        "label": "Seat resource",
+        "type": "resource",
+        "resource": {
+          "v": 1,
+          "pool": "dining_tables",
+          "kinds": [
+            "table"
+          ],
+          "booking": "optional"
+        }
       }
     ]
   },
@@ -78,7 +92,8 @@
           "status",
           "total_amount",
           "opened_at",
-          "paid_at"
+          "paid_at",
+          "seat_resource"
         ]
       }
     ]

@@ -1,0 +1,112 @@
+{
+  "schema": "sv.industry.v1",
+  "profile": "repair-schedule",
+  "profile_version": "2.0.0",
+  "fields": [
+    {
+      "bind": "repair_order",
+      "key": "machine",
+      "type": "resource",
+      "requires": {
+        "pool": "machines",
+        "kinds": [
+          "machine"
+        ]
+      }
+    },
+    {
+      "bind": "repair_order",
+      "key": "repair_window",
+      "type": "datetime_range",
+      "requires": {
+        "bounds": "[)"
+      }
+    },
+    {
+      "bind": "repair_order",
+      "key": "fault_code",
+      "type": "coded_value",
+      "requires": {
+        "systems": [
+          "equipment_fault"
+        ]
+      }
+    },
+    {
+      "bind": "repair_order",
+      "key": "downtime",
+      "type": "duration",
+      "requires": {
+        "display_unit": "min"
+      }
+    },
+    {
+      "bind": "equipment",
+      "key": "meter_ref",
+      "type": "external_reference",
+      "requires": {
+        "connection": "iot_telemetry",
+        "kinds": [
+          "meter"
+        ]
+      }
+    }
+  ],
+  "services": [
+    {
+      "id": "scheduling",
+      "version": "1.0.0",
+      "action": "reserve",
+      "resource": "repair_order.machine",
+      "window": "repair_order.repair_window",
+      "units": 1,
+      "on": "confirm",
+      "release_on": [
+        "cancel",
+        "complete"
+      ]
+    },
+    {
+      "id": "calendar_sla",
+      "version": "1.0.0",
+      "action": "compute_business_elapsed"
+    },
+    {
+      "id": "device_telemetry",
+      "version": "1.0.0",
+      "action": "ingest_window"
+    }
+  ],
+  "dependencies": [
+    {
+      "kind": "resource_pool",
+      "id": "machines",
+      "revision": "7"
+    },
+    {
+      "kind": "calendar",
+      "id": "workshop",
+      "revision": "3"
+    },
+    {
+      "kind": "code_system",
+      "id": "equipment_fault",
+      "revision": "1"
+    },
+    {
+      "kind": "connector",
+      "id": "iot_telemetry",
+      "revision": "1"
+    }
+  ],
+  "public_fields": [],
+  "migrations": [
+    {
+      "bind": "repair_order",
+      "target_field": "repair_window",
+      "source_field": "reported_at",
+      "mode": "manual_confirm",
+      "note": "Legacy reported_at cannot infer repair end timestamp automatically."
+    }
+  ]
+}

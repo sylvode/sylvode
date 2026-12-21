@@ -1,0 +1,92 @@
+{
+  "schema": "sv.industry.v1",
+  "profile": "quality-corrective-action",
+  "profile_version": "2.0.0",
+  "fields": [
+    {
+      "bind": "defect_record",
+      "key": "measured_qty",
+      "type": "quantity",
+      "requires": {
+        "dimension": "mass",
+        "unit_set": "mass@1"
+      }
+    },
+    {
+      "bind": "defect_record",
+      "key": "tolerance",
+      "type": "numeric_range",
+      "requires": {
+        "dimension": "mass"
+      }
+    },
+    {
+      "bind": "defect_record",
+      "key": "defect_code",
+      "type": "coded_value",
+      "requires": {
+        "systems": [
+          "qa_defect"
+        ]
+      }
+    },
+    {
+      "bind": "defect_record",
+      "key": "yield_ratio",
+      "type": "percentage",
+      "requires": {
+        "display_decimals": 2
+      }
+    },
+    {
+      "bind": "defect_record",
+      "key": "batch_ref",
+      "type": "external_reference",
+      "requires": {
+        "connection": "mes_lot",
+        "kinds": [
+          "lot"
+        ]
+      }
+    }
+  ],
+  "services": [
+    {
+      "id": "units_packaging",
+      "version": "1.0.0",
+      "action": "convert_packaging"
+    },
+    {
+      "id": "catalog_tree",
+      "version": "1.0.0",
+      "action": "validate_code"
+    },
+    {
+      "id": "inventory_lots",
+      "version": "1.0.0",
+      "action": "trace_lot"
+    }
+  ],
+  "dependencies": [
+    {
+      "kind": "unit_set",
+      "id": "mass",
+      "revision": "1"
+    },
+    {
+      "kind": "code_system",
+      "id": "qa_defect",
+      "revision": "1"
+    }
+  ],
+  "public_fields": [],
+  "migrations": [
+    {
+      "bind": "defect_record",
+      "target_field": "measured_qty",
+      "source_field": "quantity",
+      "mode": "explicit_mapping",
+      "note": "Keep legacy dimensionless integer quantity; require explicit unit selection before migrating."
+    }
+  ]
+}

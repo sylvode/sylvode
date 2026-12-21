@@ -7,6 +7,8 @@ pub mod spatial_external;
 pub mod units_catalog;
 
 #[cfg(test)]
+mod scenarios_tests;
+#[cfg(test)]
 mod tests;
 
 use serde::{Deserialize, Serialize};
