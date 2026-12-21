@@ -657,6 +657,36 @@ const ACCOUNTED: &[(&str, &str, Account)] = &[
         Exempt("field_id is scoped to the route's own form_id"),
     ),
     (
+        "IndustryDescribeQuery",
+        "form_id",
+        Exempt("optional filter scoped to the route's own project_id"),
+    ),
+    (
+        "IndustryPreviewRequest",
+        "record_id",
+        Exempt("preview_industry_action checks form_records.project_id = the route's project_id"),
+    ),
+    (
+        "IndustryPreviewRequest",
+        "inputs",
+        Exempt("closed-set industry preview validates all referenced resources strictly within the route's project_id"),
+    ),
+    (
+        "IndustryActionRequest",
+        "record_id",
+        Exempt("request_industry_action binds preview_digest and writes strictly within the route's project_id"),
+    ),
+    (
+        "IndustryActionRequest",
+        "inputs",
+        Exempt("closed-set industry command dispatcher scopes every DB query and lock to workspace_id + project_id"),
+    ),
+    (
+        "IndustryActionRequest",
+        "idempotency_key",
+        Exempt("client-chosen idempotency token scoped uniquely by (workspace_id, project_id, idempotency_key)"),
+    ),
+    (
         "ImportRecordsFileRequest",
         "mapping_template_id",
         Exempt("refused unless the template belongs to the route's form (routes/form.rs)"),

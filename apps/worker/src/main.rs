@@ -13,6 +13,7 @@ mod ai_tasks;
 mod alert_followup;
 mod email;
 mod flow;
+mod industry_outbox;
 mod lanes;
 mod oauth_feed;
 
@@ -106,6 +107,7 @@ async fn main() -> anyhow::Result<()> {
         let _ = stop_tx.send(true);
     });
     let oauth_feed_handle = tokio::spawn(oauth_feed::run(db.clone(), runtime.oauth.clone(), stop.clone()));
+    let industry_outbox_handle = tokio::spawn(industry_outbox::run(db.clone(), stop.clone()));
     let alert_followup_handle = tokio::spawn(alert_followup::run(db.clone(), runtime.inbound, stop.clone()));
     let email_handle = email_sender.map(|sender| tokio::spawn(email::run(db.clone(), sender, stop.clone())));
     // Deliveries run on a loop of their own, so no other job of this loop delays them.
@@ -260,6 +262,9 @@ async fn main() -> anyhow::Result<()> {
     }
     if let Err(err) = oauth_feed_handle.await {
         tracing::warn!(error = %err, "the oauth feed loop ended abnormally");
+    }
+    if let Err(err) = industry_outbox_handle.await {
+        tracing::warn!(error = %err, "the industry outbox loop ended abnormally");
     }
     if let Err(err) = alert_followup_handle.await {
         tracing::warn!(error = %err, "the alert follow-up loop ended abnormally");

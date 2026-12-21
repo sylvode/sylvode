@@ -9,6 +9,7 @@ pub mod extensions;
 pub mod flow;
 pub mod forms;
 pub mod inbound;
+pub mod industry;
 pub mod layouts;
 pub mod locks;
 pub mod middleware;

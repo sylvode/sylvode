@@ -154,6 +154,8 @@ GET /api/v1/projects/{project_id}/export Project Project("project_id") false
 GET /api/v1/projects/{project_id}/forms Project Project("project_id") false
 GET /api/v1/projects/{project_id}/governance-context Project Project("project_id") false
 GET /api/v1/projects/{project_id}/inbound-sources Admin - false
+GET /api/v1/projects/{project_id}/industry Project Project("project_id") false
+GET /api/v1/projects/{project_id}/industry/commands/{idempotency_key} Project Project("project_id") false
 GET /api/v1/projects/{project_id}/issues Project Project("project_id") false
 GET /api/v1/projects/{project_id}/labels Project Project("project_id") false
 GET /api/v1/projects/{project_id}/nav Project Project("project_id") false
@@ -386,6 +388,8 @@ POST /api/v1/projects/{project_id}/check-results Project Project("project_id") f
 POST /api/v1/projects/{project_id}/domains Project Project("project_id") false
 POST /api/v1/projects/{project_id}/forms Project Project("project_id") false
 POST /api/v1/projects/{project_id}/inbound-sources Admin - false
+POST /api/v1/projects/{project_id}/industry/preview Project Project("project_id") false
+POST /api/v1/projects/{project_id}/industry/requests Project Project("project_id") false
 POST /api/v1/projects/{project_id}/issues Project Project("project_id") false
 POST /api/v1/projects/{project_id}/plugins Project Project("project_id") false
 POST /api/v1/projects/{project_id}/resources Project Project("project_id") false

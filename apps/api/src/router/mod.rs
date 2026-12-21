@@ -18,6 +18,7 @@ mod extensions;
 mod flow;
 mod forms;
 mod governance;
+mod industry;
 mod integrations;
 mod issues;
 mod layouts;
@@ -44,6 +45,7 @@ pub const ROUTER_SOURCES: &[(&str, &str)] = &[
     ("flow.rs", include_str!("flow.rs")),
     ("forms.rs", include_str!("forms.rs")),
     ("governance.rs", include_str!("governance.rs")),
+    ("industry.rs", include_str!("industry.rs")),
     ("integrations.rs", include_str!("integrations.rs")),
     ("issues.rs", include_str!("issues.rs")),
     ("layouts.rs", include_str!("layouts.rs")),
@@ -85,6 +87,7 @@ pub fn build_router_with_inbound(
         .merge(forms::routes(&auth_state))
         .merge(issues::routes(&auth_state))
         .merge(governance::routes(&auth_state))
+        .merge(industry::routes(&auth_state))
         // The Flow surface: every `routes::flow` / `routes::collab` route, behind the one boundary
         // that renders its database failures as typed envelopes.
         .merge(routes::flow_surface::seal(flow::routes(&auth_state)))
