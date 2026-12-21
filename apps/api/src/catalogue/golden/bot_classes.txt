@@ -349,6 +349,7 @@ POST /api/v1/forms/schema/validate Project Body false
 POST /api/v1/forms/{form_id}/attachments Project Table("project_forms","form_id") false
 POST /api/v1/forms/{form_id}/attachments/package-jobs Project Table("project_forms","form_id") false
 POST /api/v1/forms/{form_id}/duplicate Project Table("project_forms","form_id") false
+POST /api/v1/forms/{form_id}/field-options Project Table("project_forms","form_id") false
 POST /api/v1/forms/{form_id}/import-mapping-templates Project Table("project_forms","form_id") false
 POST /api/v1/forms/{form_id}/migrations/preview Project Table("project_forms","form_id") false
 POST /api/v1/forms/{form_id}/projections/backfill Project Table("project_forms","form_id") false

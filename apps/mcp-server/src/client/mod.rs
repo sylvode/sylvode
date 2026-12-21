@@ -73,7 +73,25 @@ fn check_response_envelope(payload: &Value, path: &str) -> Result<(), String> {
                     .get("message")
                     .and_then(Value::as_str)
                     .unwrap_or("unknown API error");
-                format!("API error {code} from {path}: {message}")
+                let error_code = envelope.get("error_code").and_then(Value::as_str);
+                let details = envelope.get("details").filter(|value| !value.is_null());
+                if error_code.is_some() || details.is_some() {
+                    let mut structured = serde_json::Map::new();
+                    structured.insert("code".to_string(), json!(code));
+                    if let Some(ec) = error_code {
+                        structured.insert("error_code".to_string(), json!(ec));
+                    }
+                    structured.insert("message".to_string(), json!(message));
+                    if let Some(det) = details {
+                        structured.insert("details".to_string(), det.clone());
+                    }
+                    format!(
+                        "API error {code} from {path}: {message}{STRUCTURED_API_ERROR_MARKER}{}",
+                        Value::Object(structured)
+                    )
+                } else {
+                    format!("API error {code} from {path}: {message}")
+                }
             },
             |reason| format!("API error {code} from {path}: {reason}"),
         )),
@@ -81,6 +99,28 @@ fn check_response_envelope(payload: &Value, path: &str) -> Result<(), String> {
             "Malformed response from {path}: the {{code, message, data}} envelope carries no integer `code`"
         )),
     }
+}
+
+/// Marker separating human-readable API error text from the sanitized structured JSON payload.
+const STRUCTURED_API_ERROR_MARKER: &str = " | structured=";
+
+/// Extracts the sanitized structured API error payload embedded by [`check_response_envelope`],
+/// if present and shaped as a JSON object with `code` and `message`.
+pub(crate) fn extract_structured_api_error(text: &str) -> Option<Value> {
+    let (_, raw) = text.split_once(STRUCTURED_API_ERROR_MARKER)?;
+    let parsed = serde_json::from_str::<Value>(raw).ok()?;
+    let obj = parsed.as_object()?;
+    if obj.contains_key("code") && (obj.contains_key("error_code") || obj.contains_key("details")) {
+        Some(parsed)
+    } else {
+        None
+    }
+}
+
+/// Returns the human-readable prefix of an API error string without any embedded structured suffix.
+pub(crate) fn strip_structured_api_error(text: &str) -> &str {
+    text.split_once(STRUCTURED_API_ERROR_MARKER)
+        .map_or(text, |(prefix, _)| prefix)
 }
 
 /// What the API answers (code `403`) when a bot token limited to some projects acts in a project
@@ -766,9 +806,107 @@ impl SylvodeClient {
         self.send(self.client.get(&url), path).await
     }
 
+    pub async fn get_with_contract<T: DeserializeOwned>(&self, path: &str, contract: Option<u32>) -> Result<T, String> {
+        let url = format!("{}{path}", self.base_url);
+        let mut req = self.client.get(&url);
+        if let Some(ver) = contract {
+            req = req.header("x-sv-field-contract", ver.to_string());
+        }
+        self.send(req, path).await
+    }
+
     pub async fn post<T: DeserializeOwned, B: Serialize + Sync>(&self, path: &str, body: &B) -> Result<T, String> {
         let url = format!("{}{path}", self.base_url);
         self.send(self.client.post(&url).json(body), path).await
+    }
+
+    pub async fn post_with_contract<T: DeserializeOwned, B: Serialize + Sync>(
+        &self,
+        path: &str,
+        body: &B,
+        contract: Option<u32>,
+    ) -> Result<T, String> {
+        let url = format!("{}{path}", self.base_url);
+        let mut req = self.client.post(&url).json(body);
+        if let Some(ver) = contract {
+            req = req.header("x-sv-field-contract", ver.to_string());
+        }
+        self.send(req, path).await
+    }
+
+    // ---- Field Contract v2, Typed Queries & Industry ----
+
+    pub async fn get_field_types(&self, contract: Option<u32>) -> Result<Value, String> {
+        let path = contract.map_or_else(
+            || "/api/v1/field-types".to_string(),
+            |v| format!("/api/v1/field-types?contract={v}"),
+        );
+        self.get_with_contract(&path, contract).await
+    }
+
+    pub async fn get_field_options(&self, form_id: &str, body: Value, contract: Option<u32>) -> Result<Value, String> {
+        let path = format!("/api/v1/forms/{}/field-options", urlencoding::encode(form_id));
+        self.post_with_contract(&path, &body, contract).await
+    }
+
+    pub async fn validate_form_record(
+        &self,
+        form_id: &str,
+        body: Value,
+        contract: Option<u32>,
+    ) -> Result<Value, String> {
+        let path = format!("/api/v1/forms/{}/validate", urlencoding::encode(form_id));
+        self.post_with_contract(&path, &body, contract).await
+    }
+
+    pub async fn query_form_records(&self, form_id: &str, body: Value, contract: Option<u32>) -> Result<Value, String> {
+        let path = format!("/api/v1/forms/{}/records/query", urlencoding::encode(form_id));
+        self.post_with_contract(&path, &body, contract).await
+    }
+
+    pub async fn describe_industry(&self, project_id: &str, form_id: Option<&str>) -> Result<Value, String> {
+        let mut path = format!("/api/v1/projects/{}/industry", urlencoding::encode(project_id));
+        if let Some(fid) = form_id {
+            path.push_str("?form_id=");
+            path.push_str(&urlencoding::encode(fid));
+        }
+        self.get(&path).await
+    }
+
+    pub async fn preview_industry(&self, project_id: &str, body: Value) -> Result<Value, String> {
+        let path = format!("/api/v1/projects/{}/industry/preview", urlencoding::encode(project_id));
+        self.post(&path, &body).await
+    }
+
+    pub async fn request_industry(&self, project_id: &str, body: Value) -> Result<Value, String> {
+        let path = format!("/api/v1/projects/{}/industry/requests", urlencoding::encode(project_id));
+        self.post(&path, &body).await
+    }
+
+    pub async fn preview_installation(&self, workspace_id: Option<&str>, body: Value) -> Result<Value, String> {
+        let wid = match workspace_id {
+            Some(w) if !w.trim().is_empty() => w.to_string(),
+            _ => self.workspace().await?,
+        };
+        let path = format!("/api/v1/workspaces/{}/installations/preview", urlencoding::encode(&wid));
+        self.post(&path, &body).await
+    }
+
+    pub async fn request_installation(&self, workspace_id: Option<&str>, body: Value) -> Result<Value, String> {
+        let wid = match workspace_id {
+            Some(w) if !w.trim().is_empty() => w.to_string(),
+            _ => self.workspace().await?,
+        };
+        let path = format!("/api/v1/workspaces/{}/installations", urlencoding::encode(&wid));
+        self.post(&path, &body).await
+    }
+
+    pub async fn upgrade_installation(&self, installation_id: &str, body: Value) -> Result<Value, String> {
+        let path = format!(
+            "/api/v1/installations/{}/generations",
+            urlencoding::encode(installation_id)
+        );
+        self.post(&path, &body).await
     }
 
     pub async fn patch<T: DeserializeOwned, B: Serialize + Sync>(&self, path: &str, body: &B) -> Result<T, String> {

@@ -117,7 +117,7 @@ pub enum Commands {
     Service(ServiceCmd),
 }
 
-/// The nine workspace command groups mounted by `sylvode`.
+/// The eleven workspace command groups mounted by `sylvode`.
 #[derive(Debug, Subcommand)]
 pub enum BusinessCommands {
     /// Manage projects
@@ -138,12 +138,16 @@ pub enum BusinessCommands {
     /// Inspect metadata-only bot operation records
     #[command(name = "operation-logs")]
     OperationLogs(OperationLogsCmd),
+    /// Work with universal form field contracts, options, validation, and typed queries
+    Forms(FormsCmd),
+    /// Inspect, preview, and request industry actions and package installations
+    Industry(IndustryCmd),
     /// Call any MCP tool by name
     Tools(ToolsCmd),
 }
 
 /// The top-level names of [`BusinessCommands`], in declaration order.
-pub const BUSINESS_GROUPS: [&str; 9] = [
+pub const BUSINESS_GROUPS: [&str; 11] = [
     "projects",
     "work-items",
     "comments",
@@ -152,6 +156,8 @@ pub const BUSINESS_GROUPS: [&str; 9] = [
     "search",
     "files",
     "operation-logs",
+    "forms",
+    "industry",
     "tools",
 ];
 
@@ -606,6 +612,189 @@ pub enum OperationLogsAction {
     },
 }
 
+// ---- Forms (v2 contracts, options, validation, query) ----
+
+#[derive(Debug, Args)]
+pub struct FormsCmd {
+    #[command(subcommand)]
+    pub action: FormsAction,
+}
+
+#[derive(Debug, Subcommand)]
+pub enum FormsAction {
+    /// Fetch the global field type catalog for contract 1 or 2
+    Types {
+        /// Field contract version (1 or 2)
+        #[arg(long, default_value_t = 2)]
+        contract: u32,
+        /// Emit machine JSON output
+        #[arg(long)]
+        json: bool,
+    },
+    /// Query paginated selectable options for a form field
+    Options {
+        /// Form UUID
+        #[arg(long)]
+        form_id: String,
+        /// Stable `field_id` from `forms.get` (may also be supplied inside --input)
+        #[arg(long)]
+        field_id: Option<String>,
+        /// Optional search substring
+        #[arg(long, short = 'q')]
+        query: Option<String>,
+        /// Optional parent node ID for lazy tree loading
+        #[arg(long)]
+        parent_id: Option<String>,
+        /// Optional pagination cursor offset
+        #[arg(long)]
+        cursor: Option<usize>,
+        /// Maximum items per page (1-100)
+        #[arg(long)]
+        limit: Option<usize>,
+        /// Field contract version (1 or 2)
+        #[arg(long, default_value_t = 2)]
+        contract: u32,
+        /// Path to a UTF-8 JSON object payload, or - for stdin
+        #[arg(long, value_name = "PATH|-")]
+        input: Option<String>,
+        /// Emit machine JSON output
+        #[arg(long)]
+        json: bool,
+    },
+    /// Dry-run validate or run typed queries on form records
+    Records(FormRecordsCmd),
+}
+
+#[derive(Debug, Args)]
+pub struct FormRecordsCmd {
+    #[command(subcommand)]
+    pub action: FormRecordsAction,
+}
+
+#[derive(Debug, Subcommand)]
+pub enum FormRecordsAction {
+    /// Dry-run validate record values without writing
+    Validate {
+        /// Form UUID
+        #[arg(long)]
+        form_id: String,
+        /// Field contract version (1 or 2)
+        #[arg(long, default_value_t = 2)]
+        contract: u32,
+        /// Path to a UTF-8 JSON object payload, or - for stdin
+        #[arg(long, value_name = "PATH|-")]
+        input: Option<String>,
+        /// Emit machine JSON output
+        #[arg(long)]
+        json: bool,
+        /// Exit with status 1 when the validation report returns valid=false
+        #[arg(long)]
+        require_valid: bool,
+    },
+    /// Run a contract v2 typed filter, sort, `group_by`, and metrics query
+    Query {
+        /// Form UUID
+        #[arg(long)]
+        form_id: String,
+        /// Field contract version (must be 2)
+        #[arg(long, default_value_t = 2)]
+        contract: u32,
+        /// Path to a UTF-8 JSON object payload, or - for stdin
+        #[arg(long, value_name = "PATH|-")]
+        input: Option<String>,
+        /// Emit machine JSON output
+        #[arg(long)]
+        json: bool,
+    },
+}
+
+// ---- Industry (actions and package installations) ----
+
+#[derive(Debug, Args)]
+pub struct IndustryCmd {
+    #[command(subcommand)]
+    pub action: IndustryAction,
+}
+
+#[derive(Debug, Subcommand)]
+pub enum IndustryAction {
+    /// Describe enabled industry profiles and actions for a project
+    Describe {
+        /// Project UUID
+        #[arg(long)]
+        project_id: String,
+        /// Optional form UUID filter
+        #[arg(long)]
+        form_id: Option<String>,
+        /// Emit machine JSON output
+        #[arg(long)]
+        json: bool,
+    },
+    /// Preview a closed-set industry action and obtain a bound `preview_digest`
+    Preview {
+        /// Project UUID
+        #[arg(long)]
+        project_id: String,
+        /// Path to a UTF-8 JSON object payload, or - for stdin
+        #[arg(long, value_name = "PATH|-")]
+        input: Option<String>,
+        /// Emit machine JSON output
+        #[arg(long)]
+        json: bool,
+    },
+    /// Request execution or approval of a closed-set industry action
+    Request {
+        /// Project UUID
+        #[arg(long)]
+        project_id: String,
+        /// Path to a UTF-8 JSON object payload, or - for stdin
+        #[arg(long, value_name = "PATH|-")]
+        input: Option<String>,
+        /// Emit machine JSON output
+        #[arg(long)]
+        json: bool,
+    },
+    /// Preview installing a signed package into a workspace or project scope
+    #[command(name = "install-preview")]
+    InstallPreview {
+        /// Optional workspace UUID override
+        #[arg(long)]
+        workspace_id: Option<String>,
+        /// Path to a UTF-8 JSON object payload, or - for stdin
+        #[arg(long, value_name = "PATH|-")]
+        input: Option<String>,
+        /// Emit machine JSON output
+        #[arg(long)]
+        json: bool,
+    },
+    /// Submit a package installation request for human admin approval
+    #[command(name = "install-request")]
+    InstallRequest {
+        /// Optional workspace UUID override
+        #[arg(long)]
+        workspace_id: Option<String>,
+        /// Path to a UTF-8 JSON object payload, or - for stdin
+        #[arg(long, value_name = "PATH|-")]
+        input: Option<String>,
+        /// Emit machine JSON output
+        #[arg(long)]
+        json: bool,
+    },
+    /// Request a new generation upgrade for an existing package installation
+    #[command(name = "upgrade-request")]
+    UpgradeRequest {
+        /// Installation UUID (may also be supplied inside --input)
+        #[arg(long)]
+        installation_id: Option<String>,
+        /// Path to a UTF-8 JSON object payload, or - for stdin
+        #[arg(long, value_name = "PATH|-")]
+        input: Option<String>,
+        /// Emit machine JSON output
+        #[arg(long)]
+        json: bool,
+    },
+}
+
 // ---- Generic Tools ----
 
 #[derive(Debug, Args)]
@@ -822,7 +1011,9 @@ const fn business_transport_label(command: &BusinessCommands) -> &'static str {
         | BusinessCommands::Sprints(_)
         | BusinessCommands::Search(_)
         | BusinessCommands::Files(_)
-        | BusinessCommands::OperationLogs(_) => TRANSPORT_LABEL_CLI,
+        | BusinessCommands::OperationLogs(_)
+        | BusinessCommands::Forms(_)
+        | BusinessCommands::Industry(_) => TRANSPORT_LABEL_CLI,
     }
 }
 
@@ -1002,9 +1193,94 @@ async fn run_cli_command(
         return print_result(format, &result);
     }
 
+    let effective_format = if command_forces_json(command) {
+        &OutputFormat::Json
+    } else {
+        format
+    };
+    let require_valid = matches!(
+        command,
+        BusinessCommands::Forms(FormsCmd {
+            action: FormsAction::Records(FormRecordsCmd {
+                action: FormRecordsAction::Validate {
+                    require_valid: true,
+                    ..
+                }
+            })
+        })
+    );
+
     let (tool_name, args) = tool_invocation(command)?;
     let result = server.call_tool(tool_name, args).await;
-    print_result(format, &result)
+    print_result(effective_format, &result)?;
+    if require_valid && !validation_report_is_valid(&result) {
+        std::process::exit(1);
+    }
+    Ok(())
+}
+
+const fn command_forces_json(command: &BusinessCommands) -> bool {
+    match command {
+        BusinessCommands::Forms(cmd) => match &cmd.action {
+            FormsAction::Types { json, .. } | FormsAction::Options { json, .. } => *json,
+            FormsAction::Records(rec) => match &rec.action {
+                FormRecordsAction::Validate { json, .. } | FormRecordsAction::Query { json, .. } => *json,
+            },
+        },
+        BusinessCommands::Industry(cmd) => match &cmd.action {
+            IndustryAction::Describe { json, .. }
+            | IndustryAction::Preview { json, .. }
+            | IndustryAction::Request { json, .. }
+            | IndustryAction::InstallPreview { json, .. }
+            | IndustryAction::InstallRequest { json, .. }
+            | IndustryAction::UpgradeRequest { json, .. } => *json,
+        },
+        _ => false,
+    }
+}
+
+/// Returns `true` when a validation tool response explicitly reports `data.valid == true` (or
+/// top-level `valid == true`). Any missing/false value fails closed so `--require-valid` exits 1.
+fn validation_report_is_valid(result: &CallToolResult) -> bool {
+    let Some(text) = result.content.iter().find_map(|c| match c {
+        ToolContent::Text { text } => Some(text.as_str()),
+        _ => None,
+    }) else {
+        return false;
+    };
+    let Ok(parsed) = serde_json::from_str::<Value>(text) else {
+        return false;
+    };
+    parsed
+        .get("data")
+        .and_then(|d| d.get("valid"))
+        .or_else(|| parsed.get("valid"))
+        .and_then(Value::as_bool)
+        == Some(true)
+}
+
+/// Reads a UTF-8 JSON object from a file path or `-` (stdin).
+fn read_json_input_object(input: Option<&str>) -> anyhow::Result<serde_json::Map<String, Value>> {
+    let Some(source) = input else {
+        return Ok(serde_json::Map::new());
+    };
+    let raw = if source == "-" {
+        use std::io::Read as _;
+        let mut buf = String::new();
+        std::io::stdin()
+            .read_to_string(&mut buf)
+            .map_err(|err| anyhow::anyhow!("Failed to read UTF-8 JSON from stdin: {err}"))?;
+        buf
+    } else {
+        std::fs::read_to_string(source)
+            .map_err(|err| anyhow::anyhow!("Failed to read UTF-8 JSON from '{source}': {err}"))?
+    };
+    let value = serde_json::from_str::<Value>(&raw)
+        .map_err(|err| anyhow::anyhow!("Invalid JSON in --input '{source}': {err}"))?;
+    value
+        .as_object()
+        .cloned()
+        .ok_or_else(|| anyhow::anyhow!("--input '{source}' must contain a JSON object"))
 }
 
 /// The MCP tool a workspace command calls and the arguments it passes, built from the parsed
@@ -1129,6 +1405,114 @@ fn tool_invocation(command: &BusinessCommands) -> anyhow::Result<(&str, Value)> 
                     args["cursor"] = json!(value);
                 }
                 ("bot_operation_logs.list", args)
+            }
+        },
+
+        BusinessCommands::Forms(cmd) => match &cmd.action {
+            FormsAction::Types { contract, .. } => ("forms.field_types", json!({ "contract": contract })),
+            FormsAction::Options {
+                form_id,
+                field_id,
+                query,
+                parent_id,
+                cursor,
+                limit,
+                contract,
+                input,
+                ..
+            } => {
+                let mut map = read_json_input_object(input.as_deref())?;
+                map.insert("form_id".to_string(), json!(form_id));
+                map.insert("contract".to_string(), json!(contract));
+                if let Some(fid) = field_id {
+                    map.insert("field_id".to_string(), json!(fid));
+                }
+                if let Some(q) = query {
+                    map.insert("q".to_string(), json!(q));
+                }
+                if let Some(pid) = parent_id {
+                    map.insert("parent_id".to_string(), json!(pid));
+                }
+                if let Some(c) = cursor {
+                    map.insert("cursor".to_string(), json!(c));
+                }
+                if let Some(l) = limit {
+                    map.insert("limit".to_string(), json!(l));
+                }
+                ("forms.field_options", Value::Object(map))
+            }
+            FormsAction::Records(rec) => match &rec.action {
+                FormRecordsAction::Validate {
+                    form_id,
+                    contract,
+                    input,
+                    ..
+                } => {
+                    let mut map = read_json_input_object(input.as_deref())?;
+                    map.insert("form_id".to_string(), json!(form_id));
+                    map.insert("contract".to_string(), json!(contract));
+                    ("form_records.validate", Value::Object(map))
+                }
+                FormRecordsAction::Query {
+                    form_id,
+                    contract,
+                    input,
+                    ..
+                } => {
+                    let mut map = read_json_input_object(input.as_deref())?;
+                    map.insert("form_id".to_string(), json!(form_id));
+                    map.insert("contract".to_string(), json!(contract));
+                    ("form_records.query", Value::Object(map))
+                }
+            },
+        },
+
+        BusinessCommands::Industry(cmd) => match &cmd.action {
+            IndustryAction::Describe {
+                project_id, form_id, ..
+            } => {
+                let mut args = json!({ "project_id": project_id });
+                if let Some(fid) = form_id {
+                    args["form_id"] = json!(fid);
+                }
+                ("industry.describe", args)
+            }
+            IndustryAction::Preview { project_id, input, .. } => {
+                let mut map = read_json_input_object(input.as_deref())?;
+                map.insert("project_id".to_string(), json!(project_id));
+                ("industry.preview", Value::Object(map))
+            }
+            IndustryAction::Request { project_id, input, .. } => {
+                let mut map = read_json_input_object(input.as_deref())?;
+                map.insert("project_id".to_string(), json!(project_id));
+                ("industry.request", Value::Object(map))
+            }
+            IndustryAction::InstallPreview {
+                workspace_id, input, ..
+            } => {
+                let mut map = read_json_input_object(input.as_deref())?;
+                if let Some(wid) = workspace_id {
+                    map.insert("workspace_id".to_string(), json!(wid));
+                }
+                ("installations.preview", Value::Object(map))
+            }
+            IndustryAction::InstallRequest {
+                workspace_id, input, ..
+            } => {
+                let mut map = read_json_input_object(input.as_deref())?;
+                if let Some(wid) = workspace_id {
+                    map.insert("workspace_id".to_string(), json!(wid));
+                }
+                ("installations.request", Value::Object(map))
+            }
+            IndustryAction::UpgradeRequest {
+                installation_id, input, ..
+            } => {
+                let mut map = read_json_input_object(input.as_deref())?;
+                if let Some(iid) = installation_id {
+                    map.insert("installation_id".to_string(), json!(iid));
+                }
+                ("installations.upgrade", Value::Object(map))
             }
         },
 
@@ -1385,8 +1769,21 @@ mod tests {
             ("sprints list", vec!["--project", PROJECT]),
             ("search", vec!["q"]),
             ("operation-logs list", vec![]),
+            ("forms types", vec![]),
+            ("forms options", vec!["--form-id", PROJECT, "--field-id", "fld_mass"]),
+            ("forms records query", vec!["--form-id", PROJECT]),
+            ("industry describe", vec!["--project-id", PROJECT]),
         ];
-        let built_elsewhere = ["files upload", "tools call"];
+        let built_elsewhere = [
+            "files upload",
+            "forms records validate",
+            "industry preview",
+            "industry request",
+            "industry install-preview",
+            "industry install-request",
+            "industry upgrade-request",
+            "tools call",
+        ];
 
         let mut leaves = Vec::new();
         leaf_paths(&BusinessCli::command(), "", &mut leaves);
@@ -1805,6 +2202,56 @@ mod tests {
         let result = result?;
         let held = held_write_from_result(&result).expect("file upload 202 must return held-write result");
         assert_eq!(held.draft_id.as_deref(), Some(draft_id));
+        Ok(())
+    }
+
+    #[test]
+    fn forms_and_industry_cli_commands_use_cli_transport_and_support_input_file()
+    -> Result<(), Box<dyn std::error::Error>> {
+        use super::{
+            TRANSPORT_LABEL_CLI, TRANSPORT_LABEL_CLI_TOOLS_CALL, business_transport_label, validation_report_is_valid,
+        };
+        use crate::protocol::CallToolResult;
+
+        let form_id = "22222222-2222-4222-8222-222222222222";
+        let payload_path = std::env::temp_dir().join(format!("sv-cli-validate-{}.json", uuid::Uuid::new_v4()));
+        std::fs::write(
+            &payload_path,
+            r#"{"mode":"create","values":{"mass":{"decimal":"500","unit":"g"}}}"#,
+        )?;
+        let path_str = payload_path.to_string_lossy().to_string();
+        let cli = BusinessCli::try_parse_from([
+            "sylvode",
+            "forms",
+            "records",
+            "validate",
+            "--form-id",
+            form_id,
+            "--contract",
+            "2",
+            "--json",
+            "--require-valid",
+            "--input",
+            &path_str,
+        ])?;
+        assert_eq!(business_transport_label(&cli.command), TRANSPORT_LABEL_CLI);
+        let (tool, args) = tool_invocation(&cli.command)?;
+        let _ = std::fs::remove_file(&payload_path);
+        assert_eq!(tool, "form_records.validate");
+        assert_eq!(args["form_id"], json!(form_id));
+        assert_eq!(args["contract"], json!(2));
+        assert_eq!(args["values"]["mass"]["unit"], json!("g"));
+
+        let tools_cli = BusinessCli::try_parse_from(["sylvode", "tools", "call", "--name", "forms.field_types"])?;
+        assert_eq!(
+            business_transport_label(&tools_cli.command),
+            TRANSPORT_LABEL_CLI_TOOLS_CALL
+        );
+
+        let valid_res = CallToolResult::success(r#"{"code":0,"data":{"valid":true}}"#);
+        let invalid_res = CallToolResult::success(r#"{"code":0,"data":{"valid":false}}"#);
+        assert!(validation_report_is_valid(&valid_res));
+        assert!(!validation_report_is_valid(&invalid_res));
         Ok(())
     }
 }

@@ -110,7 +110,7 @@ mod relations;
 pub use relations::{create_record_link, list_record_links, list_relation_targets};
 mod typed_ops;
 pub use typed_ops::{
-    approve_form_business_migration, preview_form_business_migration, query_form_records,
+    approve_form_business_migration, field_options_form, preview_form_business_migration, query_form_records,
     start_form_projection_backfill,
 };
 mod records;
@@ -264,6 +264,8 @@ pub struct CreateRecordRequest {
     pub idempotency_key: Option<String>,
     #[serde(default)]
     pub deferred_secret_fields: Vec<String>,
+    #[serde(default)]
+    pub expected_schema_version: Option<i32>,
 }
 
 #[derive(Debug, Deserialize)]

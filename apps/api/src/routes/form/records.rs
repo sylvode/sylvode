@@ -123,6 +123,18 @@ pub async fn create_form_record(
     let form = find_form(&state, form_id).await?;
     let (actor_id, role, is_bot) =
         require_form_action(&state, &claims, bot.as_ref().map(|b| &b.0), &form, "record.create").await?;
+    if let Some(expected) = req.expected_schema_version
+        && expected != form.schema_version
+    {
+        return Err(ApiError::conflict_coded(
+            "schema_conflict",
+            "form schema version has changed; refetch schema before creating record",
+            Some(json!({
+                "expected_schema_version": expected,
+                "current_schema_version": form.schema_version,
+            })),
+        ));
+    }
     let record = Box::pin(create_record_for_form(&state, &form, actor_id, &role, is_bot, req)).await?;
     let read_policy = ReaderContext::new(&role).policy(&state.db, (&form).into()).await?;
     Ok(ApiResponse::success(
@@ -1879,6 +1891,7 @@ pub async fn create_child_record(
             title: req.title,
             source: req.source,
             idempotency_key: None,
+            expected_schema_version: None,
             deferred_secret_fields: Vec::new(),
         },
         Some(parent),

@@ -20,7 +20,8 @@ const REFUSAL_MARKER: &str = "validation failed: ";
 /// The keys of a coded `validation_failed` refusal whose every item is `required`, or `None` when
 /// the text is anything else (another code, a truncated list, no list at all).
 fn missing_required(text: &str) -> Option<Vec<String>> {
-    let items = text.split_once(REFUSAL_MARKER)?.1.lines().next()?;
+    let plain = crate::client::strip_structured_api_error(text);
+    let items = plain.split_once(REFUSAL_MARKER)?.1.lines().next()?;
     let mut keys = Vec::new();
     for item in items.split(", ") {
         let (key, code) = item.trim().split_once(" (")?;
@@ -389,6 +390,20 @@ mod tests {
             "attachment",
             "child_table",
             "image",
+            // All 12 contract v2 composite industry field types MUST be excluded from flat MRTR
+            // text elicitation so callers fetch field definitions and options instead.
+            "quantity",
+            "date_range",
+            "datetime_range",
+            "duration",
+            "coded_value",
+            "numeric_range",
+            "percentage",
+            "multi_currency",
+            "tree_select",
+            "resource",
+            "geometry",
+            "external_reference",
         ] {
             assert!(check(json!({"key": "a", "type": kind})).is_none(), "{kind}");
         }
