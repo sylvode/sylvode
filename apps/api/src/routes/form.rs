@@ -108,6 +108,11 @@ pub use crate::forms::payments::{settle as settle_mock_payment, start as start_f
 
 mod relations;
 pub use relations::{create_record_link, list_record_links, list_relation_targets};
+mod typed_ops;
+pub use typed_ops::{
+    approve_form_business_migration, preview_form_business_migration, query_form_records,
+    start_form_projection_backfill,
+};
 mod records;
 use records::create_record_for_form;
 pub use records::{

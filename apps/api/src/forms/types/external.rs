@@ -106,7 +106,7 @@ impl FieldType for ExternalReference {
         StorageKind::Json
     }
     fn cel_type(&self) -> Option<CelType> {
-        Some(CelType::String)
+        Some(CelType::Object)
     }
     fn allowed_rules(&self) -> &'static [RuleKind] {
         V2_RULES
@@ -207,6 +207,6 @@ impl FieldType for ExternalReference {
         }
     }
     fn cel_value(&self, _field: &FormField, value: &Value) -> Option<Value> {
-        value.get("external_id").cloned()
+        Some(value.clone())
     }
 }

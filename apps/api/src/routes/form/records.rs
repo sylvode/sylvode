@@ -1256,7 +1256,7 @@ async fn write_record_update(
                 .ok_or(ApiError::VersionConflict("record_version_conflict"))?;
             formula.recheck(tx, form, role).await?;
             let values_with_formula = formula.values.clone();
-            let ctx = write_context(
+            let mut ctx = write_context(
                 form,
                 Some(record_id),
                 if input.binding.visitor().is_some() {
@@ -1271,6 +1271,16 @@ async fn write_record_update(
                 crate::forms::validation::writer_for_source(source, Writer::Update),
                 denied_read_fields,
             );
+            if crate::forms::schema::schema_min_contract(&form.schema) >= 2 {
+                ctx.catalog = Some(std::sync::Arc::new(
+                    crate::forms::typed_projections::load_scoped_catalog_resolver(
+                        tx,
+                        form.workspace_id,
+                        form.project_id,
+                    )
+                    .await?,
+                ));
+            }
             let reader = input.binding.reader(role, actor_id, is_bot)?;
             let (normalized, changes) = crate::forms::relation_v2::write(
                 tx,
@@ -2912,13 +2922,19 @@ pub(super) async fn recalculate_parent(
         let calculated =
             calculate_values_with_existing(tx, &form, Some(record_id), None, record.values.clone()).await?;
         let with_autonumber = apply_autonumber_values(tx, &form, Some(&record.values), calculated).await?;
-        let ctx = write_context(
+        let mut ctx = write_context(
             &form,
             Some(record_id),
             RuleCaller::system(),
             Writer::Recalculate,
             BTreeSet::new(),
         );
+        if crate::forms::schema::schema_min_contract(&form.schema) >= 2 {
+            ctx.catalog = Some(std::sync::Arc::new(
+                crate::forms::typed_projections::load_scoped_catalog_resolver(tx, form.workspace_id, form.project_id)
+                    .await?,
+            ));
+        }
         let recalculated = rules
             .scope(validate_recalculated(tx, &form, &ctx, with_autonumber, &record.values))
             .await?;

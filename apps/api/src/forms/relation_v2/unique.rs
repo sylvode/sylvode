@@ -29,7 +29,22 @@ fn constraints(schema: &Value) -> Result<Vec<Constraint<'_>>, DefError> {
             let key = k.as_str().ok_or_else(bad)?;
             let def = find(key)?;
             if !seen.insert(key)
-                || matches!(def["type"].as_str(), Some("child_table" | "secret"))
+                || matches!(
+                    def["type"].as_str(),
+                    Some(
+                        "child_table"
+                            | "secret"
+                            | "quantity"
+                            | "date_range"
+                            | "datetime_range"
+                            | "duration"
+                            | "numeric_range"
+                            | "percentage"
+                            | "multi_currency"
+                            | "tree_select"
+                            | "geometry"
+                    )
+                )
                 || def.pointer("/lookup/mode").and_then(Value::as_str) == Some("live")
             {
                 return Err(bad());
@@ -170,6 +185,9 @@ pub async fn probe(
                 "SELECT r.id FROM form_records r WHERE r.form_id=$1 AND r.archived_at IS NULL
                  AND sv_form_unique_key(r.id,r.values,$2)=(SELECT jsonb_agg(CASE WHEN part ? 'relation' THEN $4->(part->>'relation')
                      WHEN part->>'type' IN ('number','amount') THEN to_jsonb(($3->(part->>'key')->>'decimal')::numeric)
+                     WHEN part->>'type' = 'coded_value' THEN CASE WHEN jsonb_typeof($3->(part->>'key'))='object' THEN jsonb_build_array($3->(part->>'key')->>'system',$3->(part->>'key')->>'version',$3->(part->>'key')->>'code') ELSE NULL::jsonb END
+                     WHEN part->>'type' = 'resource' THEN CASE WHEN jsonb_typeof($3->(part->>'key'))='object' THEN jsonb_build_array($3->(part->>'key')->>'pool',$3->(part->>'key')->>'resource_id') ELSE NULL::jsonb END
+                     WHEN part->>'type' = 'external_reference' THEN CASE WHEN jsonb_typeof($3->(part->>'key'))='object' THEN jsonb_build_array($3->(part->>'key')->>'connection',$3->(part->>'key')->>'kind',$3->(part->>'key')->>'external_id') ELSE NULL::jsonb END
                      ELSE $3->(part->>'key') END ORDER BY ordinal) FROM jsonb_array_elements($2) WITH ORDINALITY AS p(part,ordinal))
                  ORDER BY r.id LIMIT 1",
                 [

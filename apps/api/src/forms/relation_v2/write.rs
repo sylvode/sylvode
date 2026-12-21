@@ -675,7 +675,16 @@ pub(super) async fn store_projection(
     );
     tx.execute(Statement::from_sql_and_values(DbBackend::Postgres, sql, params))
         .await?;
-    refresh_record_projection(tx, form.project_id, form.id, id, &form.schema, values).await
+    refresh_record_projection(
+        tx,
+        form.workspace_id,
+        form.project_id,
+        form.id,
+        id,
+        &form.schema,
+        values,
+    )
+    .await
 }
 
 /// Validate the final system-generated patch before persisting its unique keys and projections.

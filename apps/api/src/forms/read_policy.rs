@@ -45,6 +45,12 @@ pub struct QueryReadGuard<'a> {
 }
 
 impl QueryReadGuard<'_> {
+    /// Returns true if the caller may filter, sort, group, or aggregate on `field_key`.
+    #[must_use]
+    pub fn can_query_field(&self, field_key: &str) -> bool {
+        !self.denied_read_fields.contains(field_key)
+    }
+
     /// Refuses a filter or sort on a read-denied field.
     pub fn ensure_field_readable(&self, field_key: &str) -> Result<(), ApiError> {
         ensure_field_readable(self.denied_read_fields, field_key)

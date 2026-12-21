@@ -129,7 +129,7 @@ impl FieldType for DateRange {
         StorageKind::Json
     }
     fn cel_type(&self) -> Option<CelType> {
-        Some(CelType::Int)
+        Some(CelType::Object)
     }
     fn allowed_rules(&self) -> &'static [RuleKind] {
         V2_RULES
@@ -186,7 +186,7 @@ impl FieldType for DateRange {
         v2_temporal_outlet(outlet)
     }
     fn cel_value(&self, _field: &FormField, value: &Value) -> Option<Value> {
-        value.get("days").cloned()
+        Some(value.clone())
     }
 }
 
@@ -254,7 +254,7 @@ impl FieldType for DateTimeRange {
         StorageKind::Json
     }
     fn cel_type(&self) -> Option<CelType> {
-        Some(CelType::Int)
+        Some(CelType::Object)
     }
     fn allowed_rules(&self) -> &'static [RuleKind] {
         V2_RULES
@@ -312,11 +312,7 @@ impl FieldType for DateTimeRange {
         v2_temporal_outlet(outlet)
     }
     fn cel_value(&self, _field: &FormField, value: &Value) -> Option<Value> {
-        value
-            .get("elapsed_ms")
-            .and_then(Value::as_str)
-            .and_then(|s| s.parse::<i64>().ok())
-            .map(Value::from)
+        Some(value.clone())
     }
 }
 
@@ -370,7 +366,7 @@ impl FieldType for Duration {
         StorageKind::Json
     }
     fn cel_type(&self) -> Option<CelType> {
-        Some(CelType::Int)
+        Some(CelType::Object)
     }
     fn allowed_rules(&self) -> &'static [RuleKind] {
         V2_RULES
@@ -420,10 +416,6 @@ impl FieldType for Duration {
         v2_temporal_outlet(outlet)
     }
     fn cel_value(&self, _field: &FormField, value: &Value) -> Option<Value> {
-        value
-            .get("ms")
-            .and_then(Value::as_str)
-            .and_then(|s| s.parse::<i64>().ok())
-            .map(Value::from)
+        Some(value.clone())
     }
 }

@@ -336,7 +336,7 @@ impl FieldType for Quantity {
         StorageKind::Json
     }
     fn cel_type(&self) -> Option<CelType> {
-        Some(CelType::String)
+        Some(CelType::Object)
     }
     fn allowed_rules(&self) -> &'static [RuleKind] {
         V2_RULES
@@ -378,7 +378,7 @@ impl FieldType for Quantity {
         v2_numeric_outlet(outlet)
     }
     fn cel_value(&self, _field: &FormField, value: &Value) -> Option<Value> {
-        value.get("base_decimal").cloned()
+        Some(value.clone())
     }
 }
 
@@ -502,7 +502,7 @@ impl FieldType for NumericRange {
         StorageKind::Json
     }
     fn cel_type(&self) -> Option<CelType> {
-        Some(CelType::String)
+        Some(CelType::Object)
     }
     fn allowed_rules(&self) -> &'static [RuleKind] {
         V2_RULES
@@ -587,7 +587,7 @@ impl FieldType for Percentage {
         StorageKind::Json
     }
     fn cel_type(&self) -> Option<CelType> {
-        Some(CelType::String)
+        Some(CelType::Object)
     }
     fn allowed_rules(&self) -> &'static [RuleKind] {
         V2_RULES
@@ -648,6 +648,6 @@ impl FieldType for Percentage {
         v2_numeric_outlet(outlet)
     }
     fn cel_value(&self, _field: &FormField, value: &Value) -> Option<Value> {
-        value.get("ratio").cloned()
+        Some(value.clone())
     }
 }

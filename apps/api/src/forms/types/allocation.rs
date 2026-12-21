@@ -171,7 +171,7 @@ impl FieldType for MultiCurrency {
         StorageKind::Json
     }
     fn cel_type(&self) -> Option<CelType> {
-        Some(CelType::String)
+        Some(CelType::Object)
     }
     fn allowed_rules(&self) -> &'static [RuleKind] {
         V2_RULES
@@ -261,7 +261,7 @@ impl FieldType for MultiCurrency {
         }
     }
     fn cel_value(&self, _field: &FormField, value: &Value) -> Option<Value> {
-        value.get("base_decimal").cloned()
+        Some(value.clone())
     }
 }
 
@@ -344,7 +344,7 @@ impl FieldType for Resource {
         StorageKind::Json
     }
     fn cel_type(&self) -> Option<CelType> {
-        Some(CelType::String)
+        Some(CelType::Object)
     }
     fn allowed_rules(&self) -> &'static [RuleKind] {
         V2_RULES
@@ -416,6 +416,6 @@ impl FieldType for Resource {
         }
     }
     fn cel_value(&self, _field: &FormField, value: &Value) -> Option<Value> {
-        value.get("resource_id").cloned()
+        Some(value.clone())
     }
 }

@@ -152,11 +152,129 @@ pub fn check_schema(schema: &Value, scope: Option<SchemaScope>) -> SchemaIssues 
     if let Err(e) = crate::forms::relation_v2::unique::check_config(schema) {
         issues.errors.push(SchemaIssue::new(e.path, e.code, e.detail));
     }
-    if let Err(detail) = parse_plan(schema, Mode::Strict(scope), &mut issues) {
-        // `parse_plan` only fails on the shape of `fields`; the issue is already recorded.
-        tracing::debug!(%detail, "schema check stopped early");
+    match parse_plan(schema, Mode::Strict(scope), &mut issues) {
+        Ok(plan) => {
+            check_dependency_cycles(schema, &plan, &mut issues);
+        }
+        Err(detail) => {
+            // `parse_plan` only fails on the shape of `fields`; the issue is already recorded.
+            tracing::debug!(%detail, "schema check stopped early");
+        }
     }
     issues
+}
+
+/// Static cross-field dependency DAG cycle detection across formulas, conditions, CEL rules,
+/// and plugin transforms (`B02`).
+fn check_dependency_cycles(schema: &Value, plan: &FormPlan, issues: &mut SchemaIssues) {
+    use std::collections::{BTreeMap, BTreeSet};
+
+    let mut edges: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
+    let raw_fields = schema
+        .get("fields")
+        .and_then(Value::as_array)
+        .map_or_default(Vec::as_slice);
+
+    for field_plan in &plan.fields {
+        let key = &field_plan.field.key;
+        let deps = edges.entry(key.clone()).or_default();
+        // 1. Formula args
+        if let Some(raw) = raw_fields
+            .iter()
+            .find(|f| f.get("key").and_then(Value::as_str) == Some(key.as_str()))
+        {
+            if let Some(args) = raw.get("formula").and_then(|f| f.get("args")).and_then(Value::as_array) {
+                for arg in args {
+                    if let Some(k) = arg.as_str().or_else(|| arg.get("field").and_then(Value::as_str))
+                        && k != key
+                        && plan.field(k).is_some()
+                    {
+                        deps.insert(k.to_string());
+                    }
+                }
+            }
+            // 2. Conditional sources
+            if let Some(cond) = raw.get("conditional") {
+                collect_condition_deps(cond, key, plan, deps, 0);
+            }
+        }
+        // 3. Transform plugin deps
+        for step in &field_plan.transform {
+            if let OpStep::Plugin { rule, .. } = step {
+                for dep in &rule.deps {
+                    if dep != key && plan.field(dep).is_some() {
+                        deps.insert(dep.clone());
+                    }
+                }
+            }
+        }
+    }
+
+    // 3-color DFS cycle check (0 = unvisited, 1 = visiting, 2 = done).
+    let mut color: BTreeMap<&str, u8> = BTreeMap::new();
+    let mut reported: BTreeSet<String> = BTreeSet::new();
+    for node in edges.keys() {
+        if color.get(node.as_str()).copied().unwrap_or(0) == 0 {
+            dfs_cycle(node.as_str(), &edges, &mut color, &mut reported, issues);
+        }
+    }
+}
+
+fn collect_condition_deps(
+    node: &Value,
+    self_key: &str,
+    plan: &FormPlan,
+    deps: &mut std::collections::BTreeSet<String>,
+    depth: usize,
+) {
+    if depth > 8 {
+        return;
+    }
+    let Some(obj) = node.as_object() else { return };
+    if let Some(k) = obj.get("field").and_then(Value::as_str)
+        && k != self_key
+        && plan.field(k).is_some()
+    {
+        deps.insert(k.to_string());
+    }
+    for sub in ["hidden_when", "read_only_when"] {
+        if let Some(child) = obj.get(sub) {
+            collect_condition_deps(child, self_key, plan, deps, depth + 1);
+        }
+    }
+    if let Some(arr) = obj.get("conditions").and_then(Value::as_array) {
+        for ch in arr {
+            collect_condition_deps(ch, self_key, plan, deps, depth + 1);
+        }
+    }
+}
+
+fn dfs_cycle<'a>(
+    node: &'a str,
+    edges: &'a std::collections::BTreeMap<String, std::collections::BTreeSet<String>>,
+    color: &mut std::collections::BTreeMap<&'a str, u8>,
+    reported: &mut std::collections::BTreeSet<String>,
+    issues: &mut SchemaIssues,
+) {
+    color.insert(node, 1);
+    if let Some(neighbors) = edges.get(node) {
+        for next in neighbors {
+            match color.get(next.as_str()).copied().unwrap_or(0) {
+                1 => {
+                    if reported.insert(node.to_string()) {
+                        issues.errors.push(SchemaIssue::new(
+                            format!("/fields/{node}"),
+                            "schema_cycle",
+                            format!("cyclic cross-field dependency involving `{node}` and `{next}`"),
+                        ));
+                    }
+                }
+                0 => dfs_cycle(next.as_str(), edges, color, reported, issues),
+                _ => {}
+            }
+        }
+    }
+    color.insert(node, 2);
 }
 
 #[derive(Clone, Copy)]

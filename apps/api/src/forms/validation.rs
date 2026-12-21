@@ -34,6 +34,30 @@ pub fn write_context(
         caller,
         now: WriteContext::now_seconds(),
         denied_read_fields,
+        catalog: None,
+    }
+}
+
+/// The write context of a form write with a pre-loaded tenant-scoped catalog resolver.
+#[must_use]
+pub fn write_context_with_catalog(
+    form: &FormResponse,
+    record_id: Option<Uuid>,
+    caller: RuleCaller,
+    writer: Writer,
+    denied_read_fields: BTreeSet<String>,
+    catalog: std::sync::Arc<super::types::catalog_ctx::ScopedCatalogResolver>,
+) -> WriteContext {
+    WriteContext {
+        writer,
+        workspace_id: form.workspace_id,
+        project_id: form.project_id,
+        form_id: form.id,
+        record_id,
+        caller,
+        now: WriteContext::now_seconds(),
+        denied_read_fields,
+        catalog: Some(catalog),
     }
 }
 

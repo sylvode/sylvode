@@ -1,5 +1,5 @@
 {
-  "descriptor_digest": "2ec2e90c1068f58de3883dd3d868975822ce3739af8ff9db073009df1a342117",
+  "descriptor_digest": "3345fef6cde46687a060fd30e60692875100f40346352ecf83ee1d9c04b58ab0",
   "outlet_count": 18,
   "type_count": 44,
   "types": [
@@ -2023,7 +2023,7 @@
         "cel",
         "plugin"
       ],
-      "cel_type": "string",
+      "cel_type": "object",
       "group_keys": [
         "unit",
         "base_unit"
@@ -2184,7 +2184,7 @@
         "cel",
         "plugin"
       ],
-      "cel_type": "int",
+      "cel_type": "object",
       "group_keys": [
         "start"
       ],
@@ -2317,7 +2317,7 @@
         "cel",
         "plugin"
       ],
-      "cel_type": "int",
+      "cel_type": "object",
       "group_keys": [
         "zone"
       ],
@@ -2472,7 +2472,7 @@
         "cel",
         "plugin"
       ],
-      "cel_type": "int",
+      "cel_type": "object",
       "group_keys": [],
       "input_schema": {
         "additionalProperties": false,
@@ -2589,7 +2589,7 @@
         "cel",
         "plugin"
       ],
-      "cel_type": "string",
+      "cel_type": "object",
       "group_keys": [
         "system",
         "version",
@@ -2740,7 +2740,7 @@
         "cel",
         "plugin"
       ],
-      "cel_type": "string",
+      "cel_type": "object",
       "group_keys": [
         "unit"
       ],
@@ -2946,7 +2946,7 @@
         "cel",
         "plugin"
       ],
-      "cel_type": "string",
+      "cel_type": "object",
       "group_keys": [],
       "input_schema": {
         "additionalProperties": false,
@@ -3067,7 +3067,7 @@
         "cel",
         "plugin"
       ],
-      "cel_type": "string",
+      "cel_type": "object",
       "group_keys": [
         "currency",
         "base_currency"
@@ -3249,7 +3249,7 @@
         "cel",
         "plugin"
       ],
-      "cel_type": "list_string",
+      "cel_type": "object",
       "group_keys": [
         "node_id"
       ],
@@ -3412,7 +3412,7 @@
         "cel",
         "plugin"
       ],
-      "cel_type": "string",
+      "cel_type": "object",
       "group_keys": [
         "pool",
         "resource_id"
@@ -3689,7 +3689,7 @@
         "cel",
         "plugin"
       ],
-      "cel_type": "string",
+      "cel_type": "object",
       "group_keys": [
         "connection",
         "kind"

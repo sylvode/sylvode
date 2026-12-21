@@ -1,5 +1,6 @@
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
+use sha2::Digest;
 use std::collections::{BTreeMap, BTreeSet};
 use uuid::Uuid;
 
@@ -144,6 +145,85 @@ pub fn export_display_value(value: &Value) -> String {
             .collect::<Vec<_>>()
             .join(", "),
         Value::Object(object) => {
+            if let Some(ty) = object.get("type").and_then(Value::as_str) {
+                match ty {
+                    "quantity" => {
+                        let d = object.get("decimal").and_then(Value::as_str).unwrap_or("");
+                        let u = object.get("unit").and_then(Value::as_str).unwrap_or("");
+                        return format!("{d} {u}").trim().to_string();
+                    }
+                    "date_range" | "datetime_range" => {
+                        let s = object.get("start").and_then(Value::as_str).unwrap_or("");
+                        let e = object.get("end").and_then(Value::as_str).unwrap_or("");
+                        return format!("[{s}, {e})");
+                    }
+                    "duration" => {
+                        let ms = object.get("ms").and_then(Value::as_str).unwrap_or("0");
+                        return format!("{ms} ms");
+                    }
+                    "coded_value" => {
+                        let disp = object.get("display").and_then(Value::as_str).unwrap_or("");
+                        let code = object.get("code").and_then(Value::as_str).unwrap_or("");
+                        return if disp.is_empty() {
+                            code.to_string()
+                        } else {
+                            format!("{disp} ({code})")
+                        };
+                    }
+                    "numeric_range" => {
+                        let b = object.get("bounds").and_then(Value::as_str).unwrap_or("[]");
+                        let lb = b.chars().next().unwrap_or('[');
+                        let ub = b.chars().nth(1).unwrap_or(']');
+                        let lo = object.get("min_decimal").and_then(Value::as_str).unwrap_or("");
+                        let hi = object.get("max_decimal").and_then(Value::as_str).unwrap_or("");
+                        let u = object.get("unit").and_then(Value::as_str).unwrap_or("");
+                        return format!("{lb}{lo}, {hi}{ub} {u}").trim().to_string();
+                    }
+                    "percentage" => {
+                        let r = object.get("ratio").and_then(Value::as_str).unwrap_or("0");
+                        return r.to_string();
+                    }
+                    "multi_currency" => {
+                        let d = object.get("decimal").and_then(Value::as_str).unwrap_or("");
+                        let c = object.get("currency").and_then(Value::as_str).unwrap_or("");
+                        let bd = object.get("base_decimal").and_then(Value::as_str).unwrap_or("");
+                        let bc = object.get("base_currency").and_then(Value::as_str).unwrap_or("");
+                        return format!("{d} {c} ({bd} {bc})").trim().to_string();
+                    }
+                    "tree_select" => {
+                        if let Some(labels) = object.get("labels").and_then(Value::as_array) {
+                            return labels.iter().filter_map(Value::as_str).collect::<Vec<_>>().join(", ");
+                        }
+                    }
+                    "resource" => {
+                        let label = object.get("label").and_then(Value::as_str).unwrap_or("");
+                        let rid = object.get("resource_id").and_then(Value::as_str).unwrap_or("");
+                        return if label.is_empty() {
+                            rid.to_string()
+                        } else {
+                            label.to_string()
+                        };
+                    }
+                    "geometry" => {
+                        let shape = object
+                            .get("geojson")
+                            .and_then(|g| g.get("type"))
+                            .and_then(Value::as_str)
+                            .unwrap_or("Geometry");
+                        return shape.to_string();
+                    }
+                    "external_reference" => {
+                        let label = object.get("label").and_then(Value::as_str).unwrap_or("");
+                        let eid = object.get("external_id").and_then(Value::as_str).unwrap_or("");
+                        return if label.is_empty() {
+                            eid.to_string()
+                        } else {
+                            label.to_string()
+                        };
+                    }
+                    _ => {}
+                }
+            }
             for key in ["display", "title", "label", "name", "decimal", "value"] {
                 if let Some(value) = object.get(key) {
                     let display = export_display_value(value);
@@ -192,8 +272,127 @@ pub fn export_records_format(format: Option<&str>) -> Result<&'static str, ApiEr
     match format.unwrap_or("csv").trim().to_ascii_lowercase().as_str() {
         "" | "csv" => Ok("csv"),
         "json" => Ok("json"),
+        "typed_json" => Ok("typed_json"),
         other => Err(ApiError::BadRequest(format!("unsupported export format: {other}"))),
     }
+}
+
+fn split_v2_cell(
+    cell: &serde_json::Map<String, Value>,
+    writable_keys: &[&str],
+) -> (serde_json::Map<String, Value>, serde_json::Map<String, Value>) {
+    let mut inp = serde_json::Map::new();
+    let mut snap = serde_json::Map::new();
+    for (ck, cv) in cell {
+        if writable_keys.contains(&ck.as_str()) {
+            inp.insert(ck.clone(), cv.clone());
+        } else if ck != "type" && ck != "v" {
+            snap.insert(ck.clone(), cv.clone());
+        }
+    }
+    (inp, snap)
+}
+
+/// Splits a canonical stored record value map into writable `input` and read-only `snapshot`
+/// envelopes for `format=typed_json` export (`B10`).
+#[must_use]
+pub fn split_typed_json_row(record_id: Uuid, values: &Value, allowed_keys: &BTreeSet<String>) -> Value {
+    let mut input_map = serde_json::Map::new();
+    let mut snapshot_map = serde_json::Map::new();
+    if let Some(obj) = values.as_object() {
+        for (k, v) in obj {
+            if !allowed_keys.contains(k) {
+                continue;
+            }
+            if let Some(cell) = v.as_object()
+                && let Some(ty) = cell.get("type").and_then(Value::as_str)
+            {
+                let writable_keys: &[&str] = match ty {
+                    "quantity" => &["decimal", "unit"],
+                    "date_range" => &["start", "end"],
+                    "datetime_range" => &["start", "end", "zone"],
+                    "duration" => &["ms"],
+                    "coded_value" => &["system", "version", "code"],
+                    "numeric_range" => &["min_decimal", "max_decimal", "bounds", "unit"],
+                    "percentage" => &["ratio"],
+                    "multi_currency" => &["decimal", "currency", "posted_at", "quote_id"],
+                    "tree_select" => &["tree", "version", "ids"],
+                    "resource" => &["pool", "resource_id"],
+                    "geometry" => &["geojson"],
+                    "external_reference" => &["connection", "kind", "external_id", "revision"],
+                    _ => &[],
+                };
+                if !writable_keys.is_empty() {
+                    let (inp, snap) = split_v2_cell(cell, writable_keys);
+                    input_map.insert(k.clone(), Value::Object(inp));
+                    if !snap.is_empty() {
+                        snapshot_map.insert(k.clone(), Value::Object(snap));
+                    }
+                    continue;
+                }
+            }
+            input_map.insert(k.clone(), v.clone());
+        }
+    }
+    serde_json::json!({
+        "source_record_id": record_id,
+        "input": Value::Object(input_map),
+        "snapshot": Value::Object(snapshot_map),
+    })
+}
+
+/// Builds a complete `format=typed_json` export document (`B10`).
+#[allow(clippy::too_many_arguments)]
+#[must_use]
+pub fn build_typed_json_export(
+    form_id: Uuid,
+    schema_version: i32,
+    schema: &Value,
+    scope: &str,
+    truncated: bool,
+    redacted_or_omitted_fields: bool,
+    allowed_keys: &BTreeSet<String>,
+    records: &[(Uuid, Value)],
+) -> Value {
+    let field_defs: Vec<Value> = schema.get("fields").and_then(Value::as_array).map_or_default(|arr| {
+        arr.iter()
+            .filter(|f| {
+                f.get("key")
+                    .and_then(Value::as_str)
+                    .is_some_and(|k| allowed_keys.contains(k))
+            })
+            .map(|f| {
+                serde_json::json!({
+                    "field_id": f.get("field_id").cloned().unwrap_or(Value::Null),
+                    "key": f.get("key").cloned().unwrap_or(Value::Null),
+                    "type": f.get("type").cloned().unwrap_or(Value::Null),
+                    "value_version": 1,
+                })
+            })
+            .collect()
+    });
+    let config_digest = format!(
+        "sha256:{}",
+        hex::encode(sha2::Sha256::digest(
+            serde_jcs::to_string(schema).unwrap_or_default().as_bytes()
+        ))
+    );
+    let rows: Vec<Value> = records
+        .iter()
+        .map(|(id, vals)| split_typed_json_row(*id, vals, allowed_keys))
+        .collect();
+    serde_json::json!({
+        "format": "typed_json",
+        "contract": 2,
+        "form_id": form_id,
+        "schema_version": schema_version,
+        "config_digest": config_digest,
+        "scope": scope,
+        "truncated": truncated,
+        "roundtrip": !truncated && !redacted_or_omitted_fields,
+        "fields": field_defs,
+        "rows": rows,
+    })
 }
 
 pub fn export_records_scope(scope: Option<&str>) -> Result<&'static str, ApiError> {

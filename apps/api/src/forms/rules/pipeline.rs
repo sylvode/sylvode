@@ -26,8 +26,11 @@ use super::{
 use crate::{
     error::ApiError,
     forms::{
-        types::{FieldType, Outlet, OutletRule},
-        values::{NormalizedValues, is_missing, normalize_field_value, normalize_record_values_report},
+        types::{
+            FieldType, Outlet, OutletRule,
+            catalog_ctx::{BuiltinOnlyResolver, ScopedCatalogResolver},
+        },
+        values::{NormalizedValues, is_missing, normalize_field_value, normalize_record_values_report_with_resolver},
     },
 };
 
@@ -44,6 +47,8 @@ pub struct WriteContext {
     pub now: i64,
     /// Fields the caller may not read: left out of CEL `record` and plugin deps.
     pub denied_read_fields: BTreeSet<String>,
+    /// Optional tenant-scoped catalog resolver for v2 extended field normalization.
+    pub catalog: Option<std::sync::Arc<ScopedCatalogResolver>>,
 }
 
 impl WriteContext {
@@ -97,10 +102,15 @@ pub async fn run(
         .values
         .as_object()
         .map_or_default(|map| map.keys().cloned().collect());
+    let norm_res = if let Some(resolver) = ctx.catalog.as_deref() {
+        normalize_record_values_report_with_resolver(schema, input.values, input.existing, resolver)
+    } else {
+        normalize_record_values_report_with_resolver(schema, input.values, input.existing, &BuiltinOnlyResolver)
+    };
     let NormalizedValues {
         values,
         unmet_required_fields,
-    } = match normalize_record_values_report(schema, input.values, input.existing) {
+    } = match norm_res {
         Ok(report) => report,
         Err(errors) => return Ok(Err(relabel_defaulted(errors, input.defaulted))),
     };

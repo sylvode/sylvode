@@ -8,9 +8,10 @@
 use std::sync::Arc;
 
 use cel::extractors::This;
-use cel::objects::Value;
+use cel::objects::{Key, Value};
 use cel::{Context, ExecutionError};
 use regex::Regex;
+use rust_decimal::Decimal;
 use time::OffsetDateTime;
 
 use crate::decimal::compare_canonical_decimal;
@@ -323,6 +324,272 @@ fn get_hours(This(v): This<Value>) -> FnResult {
     Ok(Value::Int(i64::from(utc("getHours", &v)?.hour())))
 }
 
+fn map_str<'a>(val: &'a Value, key: &str) -> Option<&'a str> {
+    let Value::Map(m) = val else { return None };
+    let lookup = Key::String(Arc::new(key.to_owned()));
+    match m.map.get(&lookup) {
+        Some(Value::String(s)) => Some(s.as_str()),
+        _ => None,
+    }
+}
+
+fn map_int(val: &Value, key: &str) -> Option<i64> {
+    let Value::Map(m) = val else { return None };
+    let lookup = Key::String(Arc::new(key.to_owned()));
+    match m.map.get(&lookup) {
+        Some(Value::Int(i)) => Some(*i),
+        _ => None,
+    }
+}
+
+/// Exact rational factor `(num, den)` relative to a dimension's canonical SI/base unit.
+fn builtin_unit_factor(unit: &str) -> Option<(&'static str, i128, i128)> {
+    Some(match unit {
+        // mass (base: g)
+        "mg" => ("mass", 1, 1000),
+        "g" => ("mass", 1, 1),
+        "kg" => ("mass", 1000, 1),
+        "t" => ("mass", 1_000_000, 1),
+        // volume (base: mL)
+        "mL" => ("volume", 1, 1),
+        "L" => ("volume", 1000, 1),
+        "m3" => ("volume", 1_000_000, 1),
+        // length (base: mm)
+        "mm" => ("length", 1, 1),
+        "cm" => ("length", 10, 1),
+        "m" => ("length", 1000, 1),
+        "km" => ("length", 1_000_000, 1),
+        // area (base: m2)
+        "cm2" => ("area", 1, 10_000),
+        "m2" => ("area", 1, 1),
+        "ha" => ("area", 10_000, 1),
+        "km2" => ("area", 1_000_000, 1),
+        // count (base: ea)
+        "ea" => ("count", 1, 1),
+        "box" => ("count", 12, 1),
+        "pallet" => ("count", 144, 1),
+        // concentration (base: mg/L)
+        "ug/L" => ("concentration", 1, 1000),
+        "mg/L" => ("concentration", 1, 1),
+        "g/L" => ("concentration", 1000, 1),
+        // scalar (base: 1)
+        "1" => ("scalar", 1, 1),
+        _ => return None,
+    })
+}
+
+fn cel_qty(This(field_val): This<Value>, target_unit_val: Value) -> FnResult {
+    let Value::String(target_unit) = target_unit_val else {
+        return Err(type_error("qty"));
+    };
+    let target = target_unit.as_str();
+    if map_str(&field_val, "type") != Some("quantity") {
+        return Err(ExecutionError::function_error("qty", "expected quantity object"));
+    }
+    let dec_str =
+        map_str(&field_val, "decimal").ok_or_else(|| ExecutionError::function_error("qty", "missing decimal"))?;
+    let unit = map_str(&field_val, "unit").ok_or_else(|| ExecutionError::function_error("qty", "missing unit"))?;
+    let base_unit = map_str(&field_val, "base_unit");
+    let base_dec_str = map_str(&field_val, "base_decimal");
+
+    if unit == target {
+        let d = crate::checked_decimal(dec_str).map_err(|e| ExecutionError::function_error("qty", e))?;
+        return Ok(Value::from(d.normalize().to_string()));
+    }
+    if base_unit == Some(target)
+        && let Some(bd) = base_dec_str
+    {
+        let d = crate::checked_decimal(bd).map_err(|e| ExecutionError::function_error("qty", e))?;
+        return Ok(Value::from(d.normalize().to_string()));
+    }
+    let Some((src_dim, src_num, src_den)) = builtin_unit_factor(unit) else {
+        return Err(ExecutionError::function_error("qty", "unit_unsupported"));
+    };
+    let Some((dst_dim, dst_num, dst_den)) = builtin_unit_factor(target) else {
+        return Err(ExecutionError::function_error("qty", "unit_unsupported"));
+    };
+    if src_dim != dst_dim {
+        return Err(ExecutionError::function_error("qty", "unit_dimension_mismatch"));
+    }
+    let d = crate::checked_decimal(dec_str).map_err(|e| ExecutionError::function_error("qty", e))?;
+    let num = Decimal::from(src_num)
+        .checked_mul(Decimal::from(dst_den))
+        .ok_or_else(|| ExecutionError::function_error("qty", "decimal_overflow"))?;
+    let den = Decimal::from(src_den)
+        .checked_mul(Decimal::from(dst_num))
+        .ok_or_else(|| ExecutionError::function_error("qty", "decimal_overflow"))?;
+    let converted = d
+        .checked_mul(num)
+        .and_then(|v| v.checked_div(den))
+        .ok_or_else(|| ExecutionError::function_error("qty", "decimal_overflow"))?;
+    Ok(Value::from(converted.normalize().to_string()))
+}
+
+fn map_i64_or_str(val: &Value, key: &str) -> Option<i64> {
+    map_int(val, key).or_else(|| map_str(val, key).and_then(|s| s.parse::<i64>().ok()))
+}
+
+fn cel_elapsed_ms(This(field_val): This<Value>) -> FnResult {
+    match map_str(&field_val, "type") {
+        Some("datetime_range") => map_i64_or_str(&field_val, "elapsed_ms")
+            .map(Value::Int)
+            .ok_or_else(|| ExecutionError::function_error("elapsed_ms", "missing elapsed_ms")),
+        Some("duration") => map_i64_or_str(&field_val, "ms")
+            .map(Value::Int)
+            .ok_or_else(|| ExecutionError::function_error("elapsed_ms", "missing ms")),
+        Some("date_range") => map_i64_or_str(&field_val, "days")
+            .and_then(|d| d.checked_mul(86_400_000))
+            .map(Value::Int)
+            .ok_or_else(|| ExecutionError::function_error("elapsed_ms", "missing days")),
+        _ => Err(ExecutionError::function_error(
+            "elapsed_ms",
+            "expected datetime_range, duration, or date_range object",
+        )),
+    }
+}
+
+fn cel_ratio(This(field_val): This<Value>) -> FnResult {
+    if map_str(&field_val, "type") != Some("percentage") {
+        return Err(ExecutionError::function_error("ratio", "expected percentage object"));
+    }
+    let r = map_str(&field_val, "ratio").ok_or_else(|| ExecutionError::function_error("ratio", "missing ratio"))?;
+    let d = crate::checked_decimal(r).map_err(|e| ExecutionError::function_error("ratio", e))?;
+    Ok(Value::from(d.normalize().to_string()))
+}
+
+fn cel_code_of(This(field_val): This<Value>) -> FnResult {
+    if map_str(&field_val, "type") != Some("coded_value") {
+        return Err(ExecutionError::function_error("code_of", "expected coded_value object"));
+    }
+    map_str(&field_val, "code")
+        .map(Value::from)
+        .ok_or_else(|| ExecutionError::function_error("code_of", "missing code"))
+}
+
+fn cel_code_system(This(field_val): This<Value>) -> FnResult {
+    if map_str(&field_val, "type") != Some("coded_value") {
+        return Err(ExecutionError::function_error(
+            "code_system",
+            "expected coded_value object",
+        ));
+    }
+    map_str(&field_val, "system")
+        .map(Value::from)
+        .ok_or_else(|| ExecutionError::function_error("code_system", "missing system"))
+}
+
+fn cel_code_version(This(field_val): This<Value>) -> FnResult {
+    if map_str(&field_val, "type") != Some("coded_value") {
+        return Err(ExecutionError::function_error(
+            "code_version",
+            "expected coded_value object",
+        ));
+    }
+    map_str(&field_val, "version")
+        .map(Value::from)
+        .ok_or_else(|| ExecutionError::function_error("code_version", "missing version"))
+}
+
+fn cel_base_amount(This(field_val): This<Value>, expected_currency: Value) -> FnResult {
+    let Value::String(cur) = expected_currency else {
+        return Err(type_error("base_amount"));
+    };
+    if map_str(&field_val, "type") != Some("multi_currency") {
+        return Err(ExecutionError::function_error(
+            "base_amount",
+            "expected multi_currency object",
+        ));
+    }
+    let base_currency = map_str(&field_val, "base_currency")
+        .ok_or_else(|| ExecutionError::function_error("base_amount", "missing base_currency"))?;
+    if !base_currency.eq_ignore_ascii_case(cur.as_str()) {
+        return Err(ExecutionError::function_error("base_amount", "currency_mismatch"));
+    }
+    let base_dec = map_str(&field_val, "base_decimal")
+        .ok_or_else(|| ExecutionError::function_error("base_amount", "missing base_decimal"))?;
+    let d = crate::checked_decimal(base_dec).map_err(|e| ExecutionError::function_error("base_amount", e))?;
+    Ok(Value::from(d.normalize().to_string()))
+}
+
+fn cel_range_bound(field_val: &Value, fn_name: &str, primary_key: &str, fallback_key: &str) -> FnResult {
+    if map_str(field_val, "type") != Some("numeric_range") {
+        return Err(ExecutionError::function_error(fn_name, "expected numeric_range object"));
+    }
+    let Some(raw) = map_str(field_val, primary_key).or_else(|| map_str(field_val, fallback_key)) else {
+        return Ok(Value::Null);
+    };
+    let d = crate::checked_decimal(raw).map_err(|e| ExecutionError::function_error(fn_name, e))?;
+    Ok(Value::from(d.normalize().to_string()))
+}
+
+fn cel_range_min(This(field_val): This<Value>) -> FnResult {
+    cel_range_bound(&field_val, "range_min", "min_base_decimal", "min_decimal")
+}
+
+fn cel_range_max(This(field_val): This<Value>) -> FnResult {
+    cel_range_bound(&field_val, "range_max", "max_base_decimal", "max_decimal")
+}
+
+fn cel_tree_has(This(field_val): This<Value>, node_id: Value) -> FnResult {
+    let Value::String(target) = node_id else {
+        return Err(type_error("tree_has"));
+    };
+    if map_str(&field_val, "type") != Some("tree_select") {
+        return Err(ExecutionError::function_error(
+            "tree_has",
+            "expected tree_select object",
+        ));
+    }
+    let Value::Map(m) = &field_val else {
+        return Err(type_error("tree_has"));
+    };
+    let ids_key = Key::String(Arc::new("ids".to_owned()));
+    if let Some(Value::List(ids)) = m.map.get(&ids_key)
+        && ids
+            .iter()
+            .any(|v| matches!(v, Value::String(s) if s.as_str() == target.as_str()))
+    {
+        return Ok(Value::Bool(true));
+    }
+    let paths_key = Key::String(Arc::new("paths".to_owned()));
+    if let Some(Value::List(paths)) = m.map.get(&paths_key) {
+        for path in paths.iter() {
+            if let Value::List(nodes) = path
+                && nodes
+                    .iter()
+                    .any(|v| matches!(v, Value::String(s) if s.as_str() == target.as_str()))
+            {
+                return Ok(Value::Bool(true));
+            }
+        }
+    }
+    Ok(Value::Bool(false))
+}
+
+fn cel_resource_id(This(field_val): This<Value>) -> FnResult {
+    if map_str(&field_val, "type") != Some("resource") {
+        return Err(ExecutionError::function_error(
+            "resource_id",
+            "expected resource object",
+        ));
+    }
+    map_str(&field_val, "resource_id")
+        .map(Value::from)
+        .ok_or_else(|| ExecutionError::function_error("resource_id", "missing resource_id"))
+}
+
+fn cel_external_id(This(field_val): This<Value>) -> FnResult {
+    if map_str(&field_val, "type") != Some("external_reference") {
+        return Err(ExecutionError::function_error(
+            "external_id",
+            "expected external_reference object",
+        ));
+    }
+    map_str(&field_val, "external_id")
+        .map(Value::from)
+        .ok_or_else(|| ExecutionError::function_error("external_id", "missing external_id"))
+}
+
 /// Registers every subset function. `patterns` holds the `matches` literals compiled at
 /// [`crate::compile`] time.
 pub fn register(ctx: &mut Context<'_>, patterns: Arc<Vec<(String, Regex)>>) {
@@ -371,6 +638,18 @@ pub fn register(ctx: &mut Context<'_>, patterns: Arc<Vec<(String, Regex)>>) {
     }
     ctx.add_function("date", date);
     ctx.add_function("days_between", days_between);
+    ctx.add_function("qty", cel_qty);
+    ctx.add_function("elapsed_ms", cel_elapsed_ms);
+    ctx.add_function("ratio", cel_ratio);
+    ctx.add_function("code_of", cel_code_of);
+    ctx.add_function("code_system", cel_code_system);
+    ctx.add_function("code_version", cel_code_version);
+    ctx.add_function("base_amount", cel_base_amount);
+    ctx.add_function("range_min", cel_range_min);
+    ctx.add_function("range_max", cel_range_max);
+    ctx.add_function("tree_has", cel_tree_has);
+    ctx.add_function("resource_id", cel_resource_id);
+    ctx.add_function("external_id", cel_external_id);
     ctx.add_function("getFullYear", get_full_year);
     ctx.add_function("getMonth", get_month);
     ctx.add_function("getDate", get_date);
@@ -421,5 +700,74 @@ mod tests {
         assert_eq!(parse_date("1970-01-02"), Some(86_400));
         assert_eq!(parse_date("2026-02-30"), None);
         assert_eq!(parse_date("0000-01-01"), None);
+    }
+
+    #[test]
+    fn typed_v2_cel_accessors_and_negative_controls() {
+        use crate::{Env, Vars, compile};
+        use serde_json::json;
+
+        let vars = Vars::new().with(
+            "record",
+            json!({
+                "mass": {"type": "quantity", "v": 1, "decimal": "1250", "unit": "g", "base_decimal": "1250.000000", "base_unit": "g", "unit_set": "mass@1"},
+                "slot": {"type": "datetime_range", "v": 1, "elapsed_ms": "3600000"},
+                "dur": {"type": "duration", "v": 1, "ms": "900000"},
+                "yield_ratio": {"type": "percentage", "v": 1, "ratio": "0.125000"},
+                "fault": {"type": "coded_value", "v": 1, "system": "fault", "version": "2026.1", "code": "F01", "display": "Overheat"},
+                "expense": {"type": "multi_currency", "v": 1, "decimal": "10.01", "currency": "USD", "base_currency": "GEL", "base_decimal": "27.03"},
+                "dept": {"type": "tree_select", "v": 1, "tree": "org", "version": "r7", "ids": ["d2"], "paths": [["root", "d1", "d2"]]},
+                "room": {"type": "resource", "v": 1, "pool": "rooms", "resource_id": "r101"},
+                "ticket": {"type": "external_reference", "v": 1, "connection": "erp", "kind": "ticket", "external_id": "00017"},
+                "spec": {"type": "numeric_range", "v": 1, "min_base_decimal": "5.000", "max_base_decimal": "10.000"}
+            }),
+        );
+
+        let eval_bool = |expr: &str| {
+            compile(expr, Env::FieldRule)
+                .expect("compile")
+                .eval_bool(&vars)
+                .expect("eval")
+        };
+
+        assert!(eval_bool("decimal_cmp(qty(record.mass, 'kg'), '1.25') == 0"));
+        assert!(eval_bool("elapsed_ms(record.slot) == 3600000"));
+        assert!(eval_bool("elapsed_ms(record.dur) == 900000"));
+        assert!(eval_bool("decimal_cmp(ratio(record.yield_ratio), '0.125') == 0"));
+        assert!(eval_bool(
+            "code_of(record.fault) == 'F01' && code_system(record.fault) == 'fault'"
+        ));
+        assert!(eval_bool(
+            "decimal_cmp(base_amount(record.expense, 'GEL'), '27.03') == 0"
+        ));
+        assert!(eval_bool(
+            "tree_has(record.dept, 'd1') && tree_has(record.dept, 'd2') && !tree_has(record.dept, 'd9')"
+        ));
+        assert!(eval_bool(
+            "resource_id(record.room) == 'r101' && external_id(record.ticket) == '00017'"
+        ));
+        assert!(eval_bool(
+            "decimal_cmp(range_min(record.spec), '5') == 0 && decimal_cmp(range_max(record.spec), '10') == 0"
+        ));
+
+        // Negative controls: dimension mismatch, currency mismatch, and implicit numeric extraction fail cleanly!
+        assert!(
+            compile("qty(record.mass, 'L') == '1'", Env::FieldRule)
+                .unwrap()
+                .eval_bool(&vars)
+                .is_err()
+        );
+        assert!(
+            compile("base_amount(record.expense, 'USD') == '27.03'", Env::FieldRule)
+                .unwrap()
+                .eval_bool(&vars)
+                .is_err()
+        );
+        assert!(
+            compile("record.mass > 1", Env::FieldRule)
+                .unwrap()
+                .eval_bool(&vars)
+                .is_err()
+        );
     }
 }
