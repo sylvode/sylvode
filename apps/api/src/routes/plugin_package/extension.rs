@@ -1649,15 +1649,7 @@ mod tests {
             key: key.to_owned(),
             label: key.to_uppercase(),
             field_type: field_type.to_owned(),
-            required: false,
-            options: Vec::new(),
-            option_disabled: Vec::new(),
-            option_archived: Vec::new(),
-            conditional: None,
-            amount: None,
-            signature: None,
-            address_required: Vec::new(),
-            multiple_images: false,
+            ..FormField::default()
         }
     }
 

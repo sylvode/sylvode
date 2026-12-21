@@ -1,0 +1,1077 @@
+{
+  "$defs": {
+    "coded_value_input": {
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "type": "string"
+        },
+        "system": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "system",
+        "version",
+        "code"
+      ],
+      "type": "object"
+    },
+    "coded_value_read": {
+      "properties": {
+        "code": {
+          "type": "string"
+        },
+        "display": {
+          "type": "string"
+        },
+        "system": {
+          "type": "string"
+        },
+        "type": {
+          "const": "coded_value"
+        },
+        "v": {
+          "const": 1
+        },
+        "version": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "v",
+        "system",
+        "version",
+        "code",
+        "display"
+      ],
+      "type": "object"
+    },
+    "coded_value_settings": {
+      "additionalProperties": false,
+      "properties": {
+        "binding": {
+          "enum": [
+            "required",
+            "preferred"
+          ]
+        },
+        "systems": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "v": {
+          "const": 1
+        },
+        "versions": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "minItems": 1,
+          "type": "array"
+        }
+      },
+      "required": [
+        "v",
+        "systems",
+        "versions"
+      ],
+      "type": "object"
+    },
+    "date_range_input": {
+      "additionalProperties": false,
+      "properties": {
+        "end": {
+          "format": "date",
+          "type": "string"
+        },
+        "start": {
+          "format": "date",
+          "type": "string"
+        }
+      },
+      "required": [
+        "start",
+        "end"
+      ],
+      "type": "object"
+    },
+    "date_range_read": {
+      "properties": {
+        "days": {
+          "type": "integer"
+        },
+        "end": {
+          "type": "string"
+        },
+        "start": {
+          "type": "string"
+        },
+        "type": {
+          "const": "date_range"
+        },
+        "v": {
+          "const": 1
+        }
+      },
+      "required": [
+        "type",
+        "v",
+        "start",
+        "end",
+        "days"
+      ],
+      "type": "object"
+    },
+    "date_range_settings": {
+      "additionalProperties": false,
+      "properties": {
+        "bounds": {
+          "const": "[)"
+        },
+        "max_days": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "v": {
+          "const": 1
+        },
+        "zone": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "v",
+        "bounds"
+      ],
+      "type": "object"
+    },
+    "datetime_range_input": {
+      "additionalProperties": false,
+      "properties": {
+        "end": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "start": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "zone": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "start",
+        "end",
+        "zone"
+      ],
+      "type": "object"
+    },
+    "datetime_range_read": {
+      "properties": {
+        "elapsed_ms": {
+          "type": "string"
+        },
+        "end": {
+          "type": "string"
+        },
+        "end_utc": {
+          "type": "string"
+        },
+        "start": {
+          "type": "string"
+        },
+        "start_utc": {
+          "type": "string"
+        },
+        "type": {
+          "const": "datetime_range"
+        },
+        "v": {
+          "const": 1
+        },
+        "zone": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "v",
+        "start",
+        "end",
+        "zone",
+        "start_utc",
+        "end_utc",
+        "elapsed_ms"
+      ],
+      "type": "object"
+    },
+    "datetime_range_settings": {
+      "additionalProperties": false,
+      "properties": {
+        "bounds": {
+          "const": "[)"
+        },
+        "precision": {
+          "const": "ms"
+        },
+        "v": {
+          "const": 1
+        },
+        "zones": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "v",
+        "bounds",
+        "precision"
+      ],
+      "type": "object"
+    },
+    "duration_input": {
+      "additionalProperties": false,
+      "properties": {
+        "ms": {
+          "pattern": "^-?[0-9]+$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "ms"
+      ],
+      "type": "object"
+    },
+    "duration_read": {
+      "properties": {
+        "ms": {
+          "type": "string"
+        },
+        "type": {
+          "const": "duration"
+        },
+        "v": {
+          "const": 1
+        }
+      },
+      "required": [
+        "type",
+        "v",
+        "ms"
+      ],
+      "type": "object"
+    },
+    "duration_settings": {
+      "additionalProperties": false,
+      "properties": {
+        "allow_negative": {
+          "type": "boolean"
+        },
+        "display_unit": {
+          "enum": [
+            "ms",
+            "s",
+            "min",
+            "h"
+          ]
+        },
+        "max_ms": {
+          "pattern": "^[0-9]+$",
+          "type": "string"
+        },
+        "v": {
+          "const": 1
+        }
+      },
+      "required": [
+        "v"
+      ],
+      "type": "object"
+    },
+    "external_reference_input": {
+      "additionalProperties": false,
+      "properties": {
+        "connection": {
+          "type": "string"
+        },
+        "external_id": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "revision": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "connection",
+        "kind",
+        "external_id"
+      ],
+      "type": "object"
+    },
+    "external_reference_read": {
+      "properties": {
+        "connection": {
+          "type": "string"
+        },
+        "external_id": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "revision": {
+          "type": "string"
+        },
+        "type": {
+          "const": "external_reference"
+        },
+        "v": {
+          "const": 1
+        }
+      },
+      "required": [
+        "type",
+        "v",
+        "connection",
+        "kind",
+        "external_id"
+      ],
+      "type": "object"
+    },
+    "external_reference_settings": {
+      "additionalProperties": false,
+      "properties": {
+        "connection": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "kinds": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "resolution": {
+          "enum": [
+            "verified",
+            "unverified"
+          ]
+        },
+        "v": {
+          "const": 1
+        }
+      },
+      "required": [
+        "v",
+        "connection",
+        "kinds"
+      ],
+      "type": "object"
+    },
+    "geometry_input": {
+      "additionalProperties": false,
+      "properties": {
+        "geojson": {
+          "required": [
+            "type",
+            "coordinates"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "geojson"
+      ],
+      "type": "object"
+    },
+    "geometry_read": {
+      "properties": {
+        "bbox": {
+          "items": {
+            "type": "number"
+          },
+          "maxItems": 4,
+          "minItems": 4,
+          "type": "array"
+        },
+        "geojson": {
+          "type": "object"
+        },
+        "type": {
+          "const": "geometry"
+        },
+        "v": {
+          "const": 1
+        }
+      },
+      "required": [
+        "type",
+        "v",
+        "geojson",
+        "bbox"
+      ],
+      "type": "object"
+    },
+    "geometry_settings": {
+      "additionalProperties": false,
+      "properties": {
+        "max_vertices": {
+          "maximum": 50000,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "shapes": {
+          "items": {
+            "enum": [
+              "Point",
+              "LineString",
+              "Polygon",
+              "MultiPolygon"
+            ]
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "srid": {
+          "const": 4326
+        },
+        "v": {
+          "const": 1
+        }
+      },
+      "required": [
+        "v",
+        "shapes"
+      ],
+      "type": "object"
+    },
+    "multi_currency_input": {
+      "additionalProperties": false,
+      "properties": {
+        "currency": {
+          "type": "string"
+        },
+        "decimal": {
+          "type": "string"
+        },
+        "posted_at": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "quote_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "decimal",
+        "currency",
+        "posted_at"
+      ],
+      "type": "object"
+    },
+    "multi_currency_read": {
+      "properties": {
+        "base_currency": {
+          "type": "string"
+        },
+        "base_decimal": {
+          "type": "string"
+        },
+        "currency": {
+          "type": "string"
+        },
+        "decimal": {
+          "type": "string"
+        },
+        "direction": {
+          "type": "string"
+        },
+        "effective_at": {
+          "type": "string"
+        },
+        "posted_at": {
+          "type": "string"
+        },
+        "quote_id": {
+          "type": "string"
+        },
+        "rate": {
+          "type": "string"
+        },
+        "rounding": {
+          "const": "half_up"
+        },
+        "source": {
+          "type": "string"
+        },
+        "type": {
+          "const": "multi_currency"
+        },
+        "v": {
+          "const": 1
+        }
+      },
+      "required": [
+        "type",
+        "v",
+        "decimal",
+        "currency",
+        "posted_at",
+        "quote_id",
+        "base_currency",
+        "base_decimal",
+        "rate",
+        "direction",
+        "source",
+        "effective_at",
+        "rounding"
+      ],
+      "type": "object"
+    },
+    "multi_currency_settings": {
+      "additionalProperties": false,
+      "properties": {
+        "allow_negative": {
+          "type": "boolean"
+        },
+        "base_currency": {
+          "pattern": "^[A-Z]{3}$",
+          "type": "string"
+        },
+        "currencies": {
+          "items": {
+            "pattern": "^[A-Z]{3}$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "rate_policy": {
+          "enum": [
+            "posted_at",
+            "quote_id"
+          ]
+        },
+        "v": {
+          "const": 1
+        }
+      },
+      "required": [
+        "v",
+        "currencies",
+        "base_currency"
+      ],
+      "type": "object"
+    },
+    "numeric_range_input": {
+      "additionalProperties": false,
+      "properties": {
+        "lower": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "lower_inc": {
+          "type": "boolean"
+        },
+        "unit": {
+          "type": "string"
+        },
+        "upper": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "upper_inc": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "lower",
+        "upper",
+        "lower_inc",
+        "upper_inc",
+        "unit"
+      ],
+      "type": "object"
+    },
+    "numeric_range_read": {
+      "properties": {
+        "base_lower": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "base_unit": {
+          "type": "string"
+        },
+        "base_upper": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "lower": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "lower_inc": {
+          "type": "boolean"
+        },
+        "type": {
+          "const": "numeric_range"
+        },
+        "unit": {
+          "type": "string"
+        },
+        "unit_set": {
+          "type": "string"
+        },
+        "upper": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "upper_inc": {
+          "type": "boolean"
+        },
+        "v": {
+          "const": 1
+        }
+      },
+      "required": [
+        "type",
+        "v",
+        "lower",
+        "upper",
+        "lower_inc",
+        "upper_inc",
+        "unit",
+        "base_lower",
+        "base_upper",
+        "base_unit",
+        "unit_set"
+      ],
+      "type": "object"
+    },
+    "numeric_range_settings": {
+      "additionalProperties": false,
+      "properties": {
+        "allow_unbounded": {
+          "type": "boolean"
+        },
+        "base_unit": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "dimension": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "scale": {
+          "maximum": 12,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "unit_set": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "units": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "v": {
+          "const": 1
+        }
+      },
+      "required": [
+        "v",
+        "dimension",
+        "base_unit",
+        "unit_set",
+        "units"
+      ],
+      "type": "object"
+    },
+    "percentage_input": {
+      "additionalProperties": false,
+      "properties": {
+        "ratio": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "ratio"
+      ],
+      "type": "object"
+    },
+    "percentage_read": {
+      "properties": {
+        "ratio": {
+          "type": "string"
+        },
+        "type": {
+          "const": "percentage"
+        },
+        "v": {
+          "const": 1
+        }
+      },
+      "required": [
+        "type",
+        "v",
+        "ratio"
+      ],
+      "type": "object"
+    },
+    "percentage_settings": {
+      "additionalProperties": false,
+      "properties": {
+        "display_decimals": {
+          "maximum": 12,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "max_ratio": {
+          "type": "string"
+        },
+        "min_ratio": {
+          "type": "string"
+        },
+        "scale": {
+          "maximum": 12,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "v": {
+          "const": 1
+        }
+      },
+      "required": [
+        "v"
+      ],
+      "type": "object"
+    },
+    "quantity_input": {
+      "additionalProperties": false,
+      "properties": {
+        "decimal": {
+          "type": "string"
+        },
+        "unit": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "decimal",
+        "unit"
+      ],
+      "type": "object"
+    },
+    "quantity_read": {
+      "properties": {
+        "base_decimal": {
+          "type": "string"
+        },
+        "base_unit": {
+          "type": "string"
+        },
+        "decimal": {
+          "type": "string"
+        },
+        "type": {
+          "const": "quantity"
+        },
+        "unit": {
+          "type": "string"
+        },
+        "unit_set": {
+          "type": "string"
+        },
+        "v": {
+          "const": 1
+        }
+      },
+      "required": [
+        "type",
+        "v",
+        "decimal",
+        "unit",
+        "base_decimal",
+        "base_unit",
+        "unit_set"
+      ],
+      "type": "object"
+    },
+    "quantity_settings": {
+      "additionalProperties": false,
+      "properties": {
+        "allow_negative": {
+          "type": "boolean"
+        },
+        "base_unit": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "dimension": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "scale": {
+          "maximum": 12,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "unit_set": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "units": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "v": {
+          "const": 1
+        }
+      },
+      "required": [
+        "v",
+        "dimension",
+        "units",
+        "base_unit",
+        "unit_set"
+      ],
+      "type": "object"
+    },
+    "resource_input": {
+      "additionalProperties": false,
+      "properties": {
+        "pool": {
+          "type": "string"
+        },
+        "resource_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "pool",
+        "resource_id"
+      ],
+      "type": "object"
+    },
+    "resource_read": {
+      "properties": {
+        "kind": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "pool": {
+          "type": "string"
+        },
+        "resource_id": {
+          "type": "string"
+        },
+        "revision": {
+          "type": "string"
+        },
+        "type": {
+          "const": "resource"
+        },
+        "v": {
+          "const": 1
+        }
+      },
+      "required": [
+        "type",
+        "v",
+        "pool",
+        "resource_id",
+        "kind",
+        "label",
+        "revision"
+      ],
+      "type": "object"
+    },
+    "resource_settings": {
+      "additionalProperties": false,
+      "properties": {
+        "booking": {
+          "enum": [
+            "none",
+            "optional",
+            "required"
+          ]
+        },
+        "kinds": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "pool": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "v": {
+          "const": 1
+        }
+      },
+      "required": [
+        "v",
+        "pool",
+        "kinds"
+      ],
+      "type": "object"
+    },
+    "tree_select_input": {
+      "additionalProperties": false,
+      "properties": {
+        "ids": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "tree": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "tree",
+        "version",
+        "ids"
+      ],
+      "type": "object"
+    },
+    "tree_select_read": {
+      "properties": {
+        "ids": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "labels": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "paths": {
+          "items": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "type": "array"
+        },
+        "tree": {
+          "type": "string"
+        },
+        "type": {
+          "const": "tree_select"
+        },
+        "v": {
+          "const": 1
+        },
+        "version": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "v",
+        "tree",
+        "version",
+        "ids",
+        "paths",
+        "labels"
+      ],
+      "type": "object"
+    },
+    "tree_select_settings": {
+      "additionalProperties": false,
+      "properties": {
+        "leaf_only": {
+          "type": "boolean"
+        },
+        "max_items": {
+          "maximum": 200,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "multiple": {
+          "type": "boolean"
+        },
+        "tree": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "v": {
+          "const": 1
+        },
+        "version": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "v",
+        "tree",
+        "version"
+      ],
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "descriptor_digest": "2ec2e90c1068f58de3883dd3d868975822ce3739af8ff9db073009df1a342117",
+  "title": "Sylvode Form Field Contract v2",
+  "version": 2
+}

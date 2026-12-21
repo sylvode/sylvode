@@ -45,6 +45,7 @@ const ISO_4217_PRECISION: &[(&str, u32)] = &[
     ("EGP", 2),
     ("EUR", 2),
     ("GBP", 2),
+    ("GEL", 2),
     ("GNF", 0),
     ("HKD", 2),
     ("HUF", 2),
