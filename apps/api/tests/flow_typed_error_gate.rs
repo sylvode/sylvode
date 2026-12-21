@@ -867,6 +867,8 @@ fn every_flow_route_is_registered_behind_the_typed_database_failure_boundary() {
         // Unit test modules (`#[cfg(test)] mod tests;` declared in a parent file) with their own
         // fixture routers.
         .filter(|path| !path.ends_with("/tests.rs"))
+        // Standalone external reference connector simulator binary (not part of the API server router).
+        .filter(|path| path != "bin/industry_ref_connector.rs")
         .collect();
     assert!(
         !outside_oauth.is_empty() && outside_oauth.iter().all(|path| path.starts_with("router/")),
@@ -875,11 +877,11 @@ fn every_flow_route_is_registered_behind_the_typed_database_failure_boundary() {
     for needle in ["routes::flow", "routes::collab", "crate::flow::", "api::flow::"] {
         let hits: Vec<String> = mentions(needle)
             .into_iter()
-            .filter(|path| path.starts_with("oauth/"))
+            .filter(|path| path.starts_with("oauth/") || path == "bin/industry_ref_connector.rs")
             .collect();
         assert!(
             hits.is_empty(),
-            "the OAuth module must not wire Flow handlers ({needle}): {hits:?}"
+            "the OAuth module and standalone connector binary must not wire Flow handlers ({needle}): {hits:?}"
         );
     }
 }

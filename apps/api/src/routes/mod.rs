@@ -27,6 +27,7 @@ pub mod impact_review;
 pub mod import;
 pub mod inbound_admin;
 pub mod inbound_events;
+pub mod industry;
 pub mod issue;
 pub mod issue_pages;
 pub mod label;

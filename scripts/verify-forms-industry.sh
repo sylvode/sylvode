@@ -295,7 +295,7 @@ case "$NODE_ID" in
   N03)
     run_case "N03.field_types_and_vectors" "user" "rest" "F01-F12 vectors & tzif/currency pass" nice -n 15 cargo test -p api --jobs 6 --lib forms::types -- --test-threads=4
     run_case "N03.sv_rules_cel_v2" "user" "rest" "CEL typed accessors pass" nice -n 15 cargo test -p sv-rules --jobs 6 -- --test-threads=4
-    run_case "N03.api_catalogue_and_scopes" "bot" "rest" "catalogue & scoped_bot_body_ids pass" bash -c 'nice -n 15 cargo test -p api --jobs 6 --lib catalogue -- --test-threads=4 && nice -n 15 cargo test -p api --jobs 6 --lib scoped_bot_body_ids -- --test-threads=4'
+    run_case "N03.api_catalogue_and_scopes" "bot" "rest" "catalogue, scoped_bot_body_ids & flow_typed_error_gate pass" bash -c 'nice -n 15 cargo test -p api --jobs 6 --lib catalogue -- --test-threads=4 && nice -n 15 cargo test -p api --jobs 6 --lib scoped_bot_body_ids -- --test-threads=4 && nice -n 15 cargo test -p api --jobs 6 --test flow_typed_error_gate -- --test-threads=4'
     ;;
   N04)
     run_case "N04.frontend_all_tests" "editor" "web" "all frontend unit & contract tests (242 files) pass" bash -c 'cd frontend && nice -n 15 bun run test'
