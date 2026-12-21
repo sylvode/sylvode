@@ -160,8 +160,8 @@ test.describe('Universal forms / contract v2 industry fields', () => {
 
 			// 5. Load form in browser UI and confirm rendered formatted v2 values
 			await page.goto(formsPath(world, form.id));
-			await expect(page.getByText('Batch A')).toBeVisible();
-			await expect(page.getByText('500 g')).toBeVisible();
+			await expect(page.getByRole('link', { name: 'Batch A' })).toBeVisible();
+			await expect(page.getByText('500 g').first()).toBeVisible();
 		} finally {
 			await page.request.delete(`/api/v1/forms/${form.id}`, { headers: world.auth });
 		}
