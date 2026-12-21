@@ -9,6 +9,7 @@ mod extensions;
 mod flow;
 mod forms;
 mod governance;
+mod industry;
 mod integrations;
 mod issues;
 mod layouts;
@@ -35,6 +36,7 @@ pub static TABLES: &[&[Entry]] = &[
     flow::ENTRIES,
     forms::ENTRIES,
     governance::ENTRIES,
+    industry::ENTRIES,
     integrations::ENTRIES,
     issues::ENTRIES,
     layouts::ENTRIES,
