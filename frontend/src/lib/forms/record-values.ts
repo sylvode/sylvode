@@ -286,6 +286,48 @@ const secretCodec: FieldCodec = {
 	emptyDraft: () => ''
 };
 
+const structuredV2Codec: FieldCodec = {
+	toDraft: (_field, value) => (isPlainObject(value) ? { ...value } : jsonishToDraft(value)),
+	toValue: (_field, draft) => {
+		if (isPlainObject(draft)) {
+			const cleaned = Object.fromEntries(
+				Object.entries(draft).filter(([, v]) => v !== '' && v !== undefined)
+			);
+			return Object.keys(cleaned).length > 0 ? cleaned : undefined;
+		}
+		const text = trimmedText(draft);
+		return text ? parseJsonish(text) : undefined;
+	},
+	emptyDraft: () => ({})
+};
+
+/**
+ * Strips server-frozen snapshots (FX quote locks, booking receipts, derived base values) when
+ * duplicating a record so a copied record always re-validates fresh against live policies.
+ */
+export function stripTransientSnapshotsOnCopy(field: FormField, value: unknown): unknown {
+	if (!isPlainObject(value)) return value;
+	if (field.type === 'multi_currency') {
+		return {
+			decimal: value.decimal,
+			currency: value.currency
+		};
+	}
+	if (field.type === 'resource') {
+		return {
+			pool: value.pool,
+			resource_id: value.resource_id
+		};
+	}
+	if (field.type === 'quantity') {
+		return {
+			decimal: value.decimal,
+			unit: value.unit
+		};
+	}
+	return { ...value };
+}
+
 /**
  * Exhaustive by construction: a new `FormFieldType` without an entry here fails
  * `bun run check`.
@@ -338,7 +380,19 @@ const FIELD_CODECS: Record<FormFieldType, FieldCodec> = {
 	lookup: { ...jsonishCodec, toValue: () => undefined },
 	formula: jsonishCodec,
 	ai_summary: textCodec,
-	secret: secretCodec
+	secret: secretCodec,
+	quantity: structuredV2Codec,
+	date_range: structuredV2Codec,
+	datetime_range: structuredV2Codec,
+	duration: structuredV2Codec,
+	coded_value: structuredV2Codec,
+	numeric_range: structuredV2Codec,
+	percentage: structuredV2Codec,
+	multi_currency: structuredV2Codec,
+	tree_select: structuredV2Codec,
+	resource: structuredV2Codec,
+	geometry: structuredV2Codec,
+	external_reference: structuredV2Codec
 };
 
 export const FORM_FIELD_TYPES = Object.keys(FIELD_CODECS) as FormFieldType[];

@@ -68,7 +68,8 @@ export type FieldInputKind =
 	| 'decimal'
 	| 'boolean'
 	| 'single_select'
-	| 'multi_select';
+	| 'multi_select'
+	| 'structured_v2';
 
 export type FieldDisposition =
 	| { readonly kind: 'input'; readonly input: FieldInputKind }
@@ -286,7 +287,17 @@ const INPUT_KINDS: Readonly<Record<string, FieldInputKind>> = {
 	number: 'decimal',
 	boolean: 'boolean',
 	single_select: 'single_select',
-	multi_select: 'multi_select'
+	multi_select: 'multi_select',
+	quantity: 'structured_v2',
+	date_range: 'structured_v2',
+	datetime_range: 'structured_v2',
+	duration: 'structured_v2',
+	coded_value: 'structured_v2',
+	numeric_range: 'structured_v2',
+	percentage: 'structured_v2',
+	multi_currency: 'structured_v2',
+	tree_select: 'structured_v2',
+	resource: 'structured_v2'
 };
 
 /** Field types Forms fills in itself (`forms/native_create.rs`: autonumber after validation,
@@ -370,6 +381,27 @@ function coerce(
 				return { problem: 'invalid_option' };
 			}
 			return { value: text };
+		case 'structured_v2': {
+			if (text.startsWith('{')) {
+				try {
+					const parsed: unknown = JSON.parse(text);
+					if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+						return { value: parsed };
+					}
+				} catch {
+					return { problem: 'invalid_decimal' };
+				}
+			}
+			if (field.type === 'date_range' && text.includes('..')) {
+				const [start, end] = text.split('..').map((s) => s.trim());
+				if (start && end && start < end) return { value: { start, end } };
+				return { problem: 'out_of_range' };
+			}
+			if (field.type === 'percentage' && DECIMAL.test(text)) {
+				return { value: { ratio: text } };
+			}
+			return { problem: 'invalid_decimal' };
+		}
 		default:
 			return { value: text };
 	}

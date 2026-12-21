@@ -12,7 +12,30 @@ const READ_ONLY = new Set([
   "image",
   "payment",
 ]);
-const BLOCKED = new Set(["member", "child_table", "attachment", "signature", "location", "scan"]);
+const BLOCKED = new Set([
+  "member",
+  "child_table",
+  "attachment",
+  "signature",
+  "location",
+  "scan",
+  "geometry",
+  "external_reference",
+  "secret",
+]);
+
+const STRUCTURED_V2 = new Set([
+  "quantity",
+  "date_range",
+  "datetime_range",
+  "duration",
+  "coded_value",
+  "numeric_range",
+  "percentage",
+  "multi_currency",
+  "tree_select",
+  "resource",
+]);
 
 export type InputKind =
   | "relation"
@@ -24,10 +47,12 @@ export type InputKind =
   | "datetime"
   | "single_select"
   | "multi_select"
-  | "boolean";
+  | "boolean"
+  | "structured_v2";
 
 /** The editor a type uses, or null when the type is blocked or read-only on the site. */
 export function inputKind(type: string): InputKind | null {
+  if (BLOCKED.has(type)) return null;
   if (type === "relation") return "relation";
   if (type === "address") return "address";
   if (TEXT.has(type)) return "text";
@@ -38,6 +63,7 @@ export function inputKind(type: string): InputKind | null {
   if (type === "single_select" || type === "select") return "single_select";
   if (type === "multi_select") return "multi_select";
   if (type === "boolean") return "boolean";
+  if (STRUCTURED_V2.has(type)) return "structured_v2";
   return null;
 }
 

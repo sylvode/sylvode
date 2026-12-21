@@ -114,7 +114,14 @@ function compactJson(value: unknown): string {
 /** Text for a value whose shape does not match its type: still readable, never an object dump
  * when a common display key exists. */
 function fallback(value: unknown): FieldDisplay {
-	if (value === null || value === undefined || value === '') return EMPTY;
+	if (
+		value === null ||
+		value === undefined ||
+		value === '' ||
+		(Array.isArray(value) && value.length === 0)
+	) {
+		return EMPTY;
+	}
 	if (typeof value === 'string' || typeof value === 'number') {
 		return { kind: 'text', text: String(value), multiline: false, clampLines: 3 };
 	}
@@ -788,8 +795,176 @@ const RENDERERS = {
 	attachment: (f, v, c) => filesDisplay(f, v, c),
 	relation: (f, v, c) => relationDisplay(f, v, c),
 	child_table: (_f, v) => childrenDisplay(v),
-	secret: (_f, v) => secretDisplay(v)
+	secret: (_f, v) => secretDisplay(v),
+	quantity: (_f, v) => {
+		if (!isRecord(v) || typeof v.decimal !== 'string') return fallback(v);
+		const unit = typeof v.unit === 'string' ? v.unit : '';
+		const base =
+			typeof v.base_decimal === 'string' && typeof v.base_unit === 'string' && v.base_unit !== unit
+				? ` (${v.base_decimal} ${v.base_unit})`
+				: '';
+		return textDisplay(`${v.decimal} ${unit}${base}`.trim(), {
+			multiline: false,
+			mono: true,
+			clampLines: 1
+		});
+	},
+	date_range: (_f, v) => {
+		if (!isRecord(v) || typeof v.start !== 'string' || typeof v.end !== 'string')
+			return fallback(v);
+		const days = typeof v.days === 'number' ? ` (${v.days}d)` : '';
+		return textDisplay(`${v.start} → ${v.end} [)${days}`, {
+			multiline: false,
+			mono: true,
+			clampLines: 1
+		});
+	},
+	datetime_range: (_f, v) => {
+		if (!isRecord(v) || typeof v.start !== 'string' || typeof v.end !== 'string')
+			return fallback(v);
+		const zone = typeof v.zone === 'string' ? ` [${v.zone}]` : '';
+		return textDisplay(`${v.start} → ${v.end}${zone}`, {
+			multiline: false,
+			mono: true,
+			clampLines: 2
+		});
+	},
+	duration: (_f, v) => {
+		if (!isRecord(v) || v.ms === undefined) return fallback(v);
+		const rawMs = BigInt(String(v.ms));
+		const neg = rawMs < 0n;
+		const abs = neg ? -rawMs : rawMs;
+		const hours = abs / 3_600_000n;
+		const mins = (abs % 3_600_000n) / 60_000n;
+		const secs = (abs % 60_000n) / 1_000n;
+		const ms = abs % 1_000n;
+		const suffix = ms > 0n ? `.${String(ms).padStart(3, '0')}` : '';
+		const label = `${neg ? '-' : ''}${hours}h ${mins}m ${secs}${suffix}s`;
+		return textDisplay(label, { multiline: false, mono: true, clampLines: 1 });
+	},
+	coded_value: (_f, v) => {
+		if (!isRecord(v) || typeof v.code !== 'string') return fallback(v);
+		const display = typeof v.display === 'string' && v.display.trim() ? ` — ${v.display}` : '';
+		const deprecated = v.deprecated === true ? ' [deprecated]' : '';
+		return textDisplay(`${v.code}${display}${deprecated}`, {
+			multiline: false,
+			clampLines: 1
+		});
+	},
+	numeric_range: (_f, v) => {
+		if (!isRecord(v)) return fallback(v);
+		const unit = typeof v.unit === 'string' ? ` ${v.unit}` : '';
+		const lower = v.lower !== null && v.lower !== undefined ? String(v.lower) : null;
+		const upper = v.upper !== null && v.upper !== undefined ? String(v.upper) : null;
+		if (lower === null && upper !== null) {
+			return textDisplay(`${v.upper_inc ? '≤' : '<'} ${upper}${unit}`, {
+				multiline: false,
+				mono: true,
+				clampLines: 1
+			});
+		}
+		if (lower !== null && upper === null) {
+			return textDisplay(`${v.lower_inc ? '≥' : '>'} ${lower}${unit}`, {
+				multiline: false,
+				mono: true,
+				clampLines: 1
+			});
+		}
+		if (lower !== null && upper !== null && lower === upper && v.lower_inc && v.upper_inc) {
+			return textDisplay(`= ${lower}${unit}`, { multiline: false, mono: true, clampLines: 1 });
+		}
+		const left = v.lower_inc ? '[' : '(';
+		const right = v.upper_inc ? ']' : ')';
+		return textDisplay(`${left}${lower ?? '-∞'}, ${upper ?? '+∞'}${right}${unit}`, {
+			multiline: false,
+			mono: true,
+			clampLines: 1
+		});
+	},
+	percentage: (f, v) => {
+		if (!isRecord(v) || typeof v.ratio !== 'string') return fallback(v);
+		const decimals = f.percentage?.display_decimals ?? 2;
+		const pct = formatPercentageRatio(v.ratio, decimals);
+		return { kind: 'number', text: `${pct}%`, raw: v.ratio };
+	},
+	multi_currency: (_f, v) => {
+		if (!isRecord(v) || typeof v.decimal !== 'string' || typeof v.currency !== 'string') {
+			return fallback(v);
+		}
+		const base =
+			typeof v.base_decimal === 'string' && typeof v.base_currency === 'string'
+				? ` (≈ ${v.base_decimal} ${v.base_currency})`
+				: '';
+		return textDisplay(`${v.decimal} ${v.currency}${base}`, {
+			multiline: false,
+			mono: true,
+			clampLines: 1
+		});
+	},
+	tree_select: (_f, v) => {
+		if (!isRecord(v) || !Array.isArray(v.ids)) return fallback(v);
+		const paths = Array.isArray(v.paths) ? v.paths : null;
+		const text =
+			paths && paths.length > 0
+				? paths.map((p) => (Array.isArray(p) ? p.join(' / ') : String(p))).join(', ')
+				: v.ids.map(String).join(', ');
+		return textDisplay(text, { multiline: false, clampLines: 2 });
+	},
+	resource: (_f, v) => {
+		if (!isRecord(v) || typeof v.resource_id !== 'string') return fallback(v);
+		const label = typeof v.label === 'string' && v.label.trim() ? v.label : v.resource_id;
+		const pool = typeof v.pool === 'string' ? ` (${v.pool})` : '';
+		return textDisplay(`${label}${pool}`, { multiline: false, clampLines: 1 });
+	},
+	geometry: (_f, v) => {
+		if (!isRecord(v) || !isRecord(v.geojson)) return fallback(v);
+		const geoType = typeof v.geojson.type === 'string' ? v.geojson.type : 'Geometry';
+		const bbox = Array.isArray(v.bbox) ? ` bbox[${v.bbox.join(', ')}]` : '';
+		return textDisplay(`${geoType}${bbox}`, { multiline: false, mono: true, clampLines: 1 });
+	},
+	external_reference: (_f, v) => {
+		if (!isRecord(v) || typeof v.external_id !== 'string') return fallback(v);
+		if (v.status === 'revoked') {
+			return textDisplay(`${v.external_id} [revoked]`, {
+				multiline: false,
+				mono: true,
+				clampLines: 1
+			});
+		}
+		const label =
+			typeof v.label === 'string' && v.label.trim()
+				? `${v.label} (${v.external_id})`
+				: v.external_id;
+		const state = v.status === 'disconnected' ? ' [disconnected]' : '';
+		return textDisplay(`${label}${state}`, { multiline: false, clampLines: 1 });
+	}
 } satisfies Record<FormFieldType, Renderer>;
+
+/** Exact decimal-string multiplication by 100 without IEEE-754 float drift (`"0.125"` -> `"12.50"`). */
+export function formatPercentageRatio(ratio: string, displayDecimals: number): string {
+	const trimmed = ratio.trim();
+	const match = /^([+-]?)(\d+)(?:\.(\d+))?$/.exec(trimmed);
+	if (!match) return trimmed;
+	const sign = match[1] === '-' ? '-' : '';
+	const digits = `${match[2]}${match[3] ?? ''}`;
+	const fracLen = (match[3] ?? '').length;
+	// Multiply by 100: shift decimal point 2 places right -> new fracLen = fracLen - 2
+	const shift = fracLen - 2;
+	let intPart: string;
+	let fracPart: string;
+	if (shift <= 0) {
+		intPart = digits + '0'.repeat(-shift);
+		fracPart = '';
+	} else {
+		const padded = digits.padStart(shift + 1, '0');
+		intPart = padded.slice(0, padded.length - shift);
+		fracPart = padded.slice(padded.length - shift);
+	}
+	intPart = intPart.replace(/^0+(?=\d)/, '') || '0';
+	if (displayDecimals <= 0) return `${sign}${intPart}`;
+	const roundedFrac = fracPart.padEnd(displayDecimals, '0').slice(0, displayDecimals);
+	return `${sign}${intPart}.${roundedFrac}`;
+}
 
 /** The field types with a read-only presentation; equal to the `FormFieldType` union. */
 export const DISPLAY_FIELD_TYPES = Object.keys(RENDERERS) as FormFieldType[];

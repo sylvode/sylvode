@@ -54,6 +54,45 @@ export function validateField(field: SiteField, value: unknown): FieldVerdict | 
     if (!filled) return field.required ? { code: "required" } : null;
     return null;
   }
+  if (field.type === "quantity") {
+    const obj =
+      value && typeof value === "object" && !Array.isArray(value)
+        ? (value as Record<string, unknown>)
+        : null;
+    const filled =
+      obj &&
+      typeof obj.decimal === "string" &&
+      obj.decimal.trim() &&
+      typeof obj.unit === "string" &&
+      obj.unit.trim();
+    if (!filled) return field.required ? { code: "required" } : null;
+    return null;
+  }
+  if (field.type === "date_range" || field.type === "datetime_range") {
+    const obj =
+      value && typeof value === "object" && !Array.isArray(value)
+        ? (value as Record<string, unknown>)
+        : null;
+    const start = obj && typeof obj.start === "string" ? obj.start.trim() : "";
+    const end = obj && typeof obj.end === "string" ? obj.end.trim() : "";
+    if (!start || !end) return field.required ? { code: "required" } : null;
+    if (start >= end) return { code: "range_order" };
+    return null;
+  }
+  if (field.type === "multi_currency") {
+    const obj =
+      value && typeof value === "object" && !Array.isArray(value)
+        ? (value as Record<string, unknown>)
+        : null;
+    const filled =
+      obj &&
+      typeof obj.decimal === "string" &&
+      obj.decimal.trim() &&
+      typeof obj.currency === "string" &&
+      /^[A-Z]{3}$/.test(obj.currency);
+    if (!filled) return field.required ? { code: "required" } : null;
+    return null;
+  }
   if (isEmptyValue(value)) return field.required ? { code: "required" } : null;
   const op = operand(field, value);
   if (!op) return null;

@@ -21,7 +21,6 @@ const V2_RULES: &[RuleKind] = &[RuleKind::Cel, RuleKind::Plugin];
 const fn v2_temporal_outlet(outlet: Outlet) -> OutletRule {
     match outlet {
         Outlet::Log | Outlet::EventPayload => OutletRule::Omit,
-        Outlet::SiteRead | Outlet::SiteSubmit => OutletRule::Reject,
         _ => OutletRule::Value,
     }
 }

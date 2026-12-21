@@ -20,7 +20,7 @@ export type StorageKind =
 	| 'json'
 	| 'ref'
 	| 'blob';
-export type CelType = 'string' | 'int' | 'bool' | 'timestamp' | 'list_string';
+export type CelType = 'string' | 'int' | 'bool' | 'timestamp' | 'list_string' | 'object';
 
 export type NormalizeResult = { ok: true; value: unknown } | { ok: false; code: string };
 
@@ -407,8 +407,186 @@ export const FIELD_TYPES: Readonly<Record<FormFieldType, FieldTypeDescriptor>> =
 		allowedRules: ['min_length', 'max_length', 'pattern'],
 		normalize: (_field, raw) => stringValue(raw),
 		operand: (_field, value) => textOperand(value)
+	}),
+	quantity: descriptor('quantity', {
+		storage: 'json',
+		celType: 'object',
+		allowedRules: ['cel', 'plugin'],
+		normalize: (_field, raw) => {
+			if (!isObject(raw) || typeof raw.decimal !== 'string' || typeof raw.unit !== 'string') {
+				return mismatch;
+			}
+			const dec = canonicalDecimal(raw.decimal);
+			if (dec === null || !raw.unit.trim()) return mismatch;
+			return { ok: true, value: { ...raw, decimal: dec, unit: raw.unit.trim() } };
+		},
+		celValue: (_field, value) => (isObject(value) ? value : undefined)
+	}),
+	date_range: descriptor('date_range', {
+		storage: 'json',
+		celType: 'object',
+		allowedRules: ['cel', 'plugin'],
+		normalize: (_field, raw) => {
+			if (!isObject(raw) || typeof raw.start !== 'string' || typeof raw.end !== 'string') {
+				return mismatch;
+			}
+			if (raw.start >= raw.end) return { ok: false, code: 'range_order' };
+			return {
+				ok: true,
+				value: { ...raw, start: raw.start.trim(), end: raw.end.trim(), bounds: '[)' }
+			};
+		},
+		celValue: (_field, value) => (isObject(value) ? value : undefined)
+	}),
+	datetime_range: descriptor('datetime_range', {
+		storage: 'json',
+		celType: 'object',
+		allowedRules: ['cel', 'plugin'],
+		normalize: (_field, raw) => {
+			if (
+				!isObject(raw) ||
+				typeof raw.start !== 'string' ||
+				typeof raw.end !== 'string' ||
+				typeof raw.zone !== 'string' ||
+				!raw.zone.trim()
+			) {
+				return mismatch;
+			}
+			const startMs = parseRfc3339(raw.start);
+			const endMs = parseRfc3339(raw.end);
+			if (startMs === null || endMs === null) return { ok: false, code: 'offset_required' };
+			if (startMs >= endMs) return { ok: false, code: 'range_order' };
+			return { ok: true, value: { ...raw, bounds: '[)' } };
+		},
+		celValue: (_field, value) => (isObject(value) ? value : undefined)
+	}),
+	duration: descriptor('duration', {
+		storage: 'json',
+		celType: 'object',
+		allowedRules: ['cel', 'plugin'],
+		normalize: (_field, raw) => {
+			if (!isObject(raw)) return mismatch;
+			const ms = integerInput(raw.ms);
+			if (ms === null) return mismatch;
+			return { ok: true, value: { ...raw, ms: ms.toString() } };
+		},
+		celValue: (_field, value) => (isObject(value) ? value : undefined)
+	}),
+	coded_value: descriptor('coded_value', {
+		storage: 'json',
+		celType: 'object',
+		allowedRules: ['cel', 'plugin'],
+		normalize: (_field, raw) => {
+			if (
+				!isObject(raw) ||
+				typeof raw.system !== 'string' ||
+				typeof raw.version !== 'string' ||
+				typeof raw.code !== 'string' ||
+				!raw.code.trim()
+			) {
+				return mismatch;
+			}
+			return { ok: true, value: { ...raw } };
+		},
+		celValue: (_field, value) => (isObject(value) ? value : undefined)
+	}),
+	numeric_range: descriptor('numeric_range', {
+		storage: 'json',
+		celType: 'object',
+		allowedRules: ['cel', 'plugin'],
+		normalize: (_field, raw) => {
+			if (!isObject(raw) || typeof raw.unit !== 'string' || !raw.unit.trim()) return mismatch;
+			if (raw.lower === undefined && raw.upper === undefined) return mismatch;
+			return { ok: true, value: { ...raw } };
+		},
+		celValue: (_field, value) => (isObject(value) ? value : undefined)
+	}),
+	percentage: descriptor('percentage', {
+		storage: 'json',
+		celType: 'object',
+		allowedRules: ['cel', 'plugin'],
+		normalize: (_field, raw) => {
+			if (!isObject(raw) || typeof raw.ratio !== 'string') return mismatch;
+			const dec = canonicalDecimal(raw.ratio);
+			if (dec === null) return mismatch;
+			return { ok: true, value: { ...raw, ratio: dec } };
+		},
+		celValue: (_field, value) => (isObject(value) ? value : undefined)
+	}),
+	multi_currency: descriptor('multi_currency', {
+		storage: 'json',
+		celType: 'object',
+		allowedRules: ['cel', 'plugin'],
+		normalize: (_field, raw) => {
+			if (
+				!isObject(raw) ||
+				typeof raw.decimal !== 'string' ||
+				typeof raw.currency !== 'string' ||
+				!/^[A-Z]{3}$/.test(raw.currency)
+			) {
+				return mismatch;
+			}
+			const dec = canonicalDecimal(raw.decimal);
+			if (dec === null) return mismatch;
+			return { ok: true, value: { ...raw, decimal: dec } };
+		},
+		celValue: (_field, value) => (isObject(value) ? value : undefined)
+	}),
+	tree_select: descriptor('tree_select', {
+		storage: 'json',
+		celType: 'object',
+		allowedRules: ['cel', 'plugin'],
+		normalize: (_field, raw) => {
+			if (!isObject(raw) || !Array.isArray(raw.ids)) return mismatch;
+			return { ok: true, value: { ...raw } };
+		},
+		celValue: (_field, value) => (isObject(value) ? value : undefined)
+	}),
+	resource: descriptor('resource', {
+		storage: 'json',
+		celType: 'object',
+		allowedRules: ['cel', 'plugin'],
+		normalize: (_field, raw) => {
+			if (!isObject(raw) || typeof raw.pool !== 'string' || typeof raw.resource_id !== 'string') {
+				return mismatch;
+			}
+			return { ok: true, value: { ...raw } };
+		},
+		celValue: (_field, value) => (isObject(value) ? value : undefined)
+	}),
+	geometry: descriptor('geometry', {
+		storage: 'json',
+		celType: null,
+		allowedRules: ['plugin'],
+		normalize: (_field, raw) => {
+			if (!isObject(raw) || !isObject(raw.geojson)) return mismatch;
+			return { ok: true, value: { ...raw } };
+		}
+	}),
+	external_reference: descriptor('external_reference', {
+		storage: 'json',
+		celType: 'object',
+		allowedRules: ['cel', 'plugin'],
+		normalize: (_field, raw) => {
+			if (
+				!isObject(raw) ||
+				typeof raw.connection !== 'string' ||
+				typeof raw.kind !== 'string' ||
+				typeof raw.external_id !== 'string' ||
+				!raw.external_id.length
+			) {
+				return mismatch;
+			}
+			return { ok: true, value: { ...raw } };
+		},
+		celValue: (_field, value) => (isObject(value) ? value : undefined)
 	})
 };
+
+/** Whether a field type string is known to this client; unknown future types must remain read-only. */
+export function isKnownFieldType(type: string | undefined): type is FormFieldType {
+	return typeof type === 'string' && type in FIELD_TYPES;
+}
 
 /** The descriptor of a field (`text` when the type is absent or unknown). */
 export function fieldTypeDescriptor(field: Pick<FormField, 'type'>): FieldTypeDescriptor {

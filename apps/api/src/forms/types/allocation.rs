@@ -256,7 +256,6 @@ impl FieldType for MultiCurrency {
     fn outlet(&self, outlet: Outlet) -> OutletRule {
         match outlet {
             Outlet::Log | Outlet::EventPayload => OutletRule::Omit,
-            Outlet::SiteRead | Outlet::SiteSubmit => OutletRule::Reject,
             _ => OutletRule::Value,
         }
     }
@@ -411,7 +410,6 @@ impl FieldType for Resource {
     fn outlet(&self, outlet: Outlet) -> OutletRule {
         match outlet {
             Outlet::Log | Outlet::EventPayload => OutletRule::Omit,
-            Outlet::SiteRead | Outlet::SiteSubmit => OutletRule::Reject,
             _ => OutletRule::Value,
         }
     }

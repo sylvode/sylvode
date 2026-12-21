@@ -291,6 +291,147 @@ export function FieldInput(props: FieldInputProps): JSX.Element {
             onChange={(checked: boolean) => props.onChange(checked)}
           />
         </Show>
+        <Show when={kind() === "structured_v2"}>
+          {(() => {
+            const current = () => object(props.value);
+            const patchObj = (partial: Record<string, unknown>) => {
+              const next = { ...current(), ...partial };
+              props.onChange(next);
+            };
+            return (
+              <fieldset class="m-0 flex flex-col gap-2 rounded-xl border border-line bg-nav/20 p-3">
+                <legend class="px-1 text-small font-medium text-text">
+                  {props.field.label}
+                  <Show when={required()}>
+                    <span class="ms-0.5 text-danger">*</span>
+                  </Show>
+                </legend>
+                <Show when={props.field.type === "quantity"}>
+                  <div class="grid grid-cols-2 gap-2">
+                    <Input
+                      label="Value"
+                      inputmode="decimal"
+                      disabled={props.disabled}
+                      value={asString(current().decimal)}
+                      onChange={(v) => patchObj({ decimal: v })}
+                    />
+                    <Input
+                      label="Unit"
+                      disabled={props.disabled}
+                      value={asString(current().unit)}
+                      onChange={(v) => patchObj({ unit: v })}
+                    />
+                  </div>
+                </Show>
+                <Show when={props.field.type === "date_range"}>
+                  <div class="grid grid-cols-2 gap-2">
+                    <Input
+                      label="Start"
+                      type="date"
+                      disabled={props.disabled}
+                      value={asString(current().start)}
+                      onChange={(v) => patchObj({ start: v })}
+                    />
+                    <Input
+                      label="End (excluded)"
+                      type="date"
+                      disabled={props.disabled}
+                      value={asString(current().end)}
+                      onChange={(v) => patchObj({ end: v })}
+                    />
+                  </div>
+                </Show>
+                <Show when={props.field.type === "datetime_range"}>
+                  <div class="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                    <Input
+                      label="Start (RFC 3339)"
+                      disabled={props.disabled}
+                      value={asString(current().start)}
+                      onChange={(v) => patchObj({ start: v })}
+                    />
+                    <Input
+                      label="End (RFC 3339)"
+                      disabled={props.disabled}
+                      value={asString(current().end)}
+                      onChange={(v) => patchObj({ end: v })}
+                    />
+                    <Input
+                      label="Time Zone"
+                      disabled={props.disabled}
+                      value={asString(current().zone || "UTC")}
+                      onChange={(v) => patchObj({ zone: v })}
+                    />
+                  </div>
+                </Show>
+                <Show when={props.field.type === "duration"}>
+                  <Input
+                    label="Duration (ms)"
+                    inputmode="numeric"
+                    disabled={props.disabled}
+                    value={asString(current().ms)}
+                    onChange={(v) => patchObj({ ms: v })}
+                  />
+                </Show>
+                <Show when={props.field.type === "percentage"}>
+                  <Input
+                    label="Ratio (e.g. 0.125 = 12.50%)"
+                    inputmode="decimal"
+                    disabled={props.disabled}
+                    value={asString(current().ratio)}
+                    onChange={(v) => patchObj({ ratio: v })}
+                  />
+                </Show>
+                <Show when={props.field.type === "multi_currency"}>
+                  <div class="grid grid-cols-2 gap-2">
+                    <Input
+                      label="Amount"
+                      inputmode="decimal"
+                      disabled={props.disabled}
+                      value={asString(current().decimal)}
+                      onChange={(v) => patchObj({ decimal: v })}
+                    />
+                    <Input
+                      label="Currency (ISO-4217)"
+                      disabled={props.disabled}
+                      value={asString(current().currency)}
+                      onChange={(v) => patchObj({ currency: v.toUpperCase() })}
+                    />
+                  </div>
+                </Show>
+                <Show
+                  when={
+                    props.field.type === "coded_value" ||
+                    props.field.type === "numeric_range" ||
+                    props.field.type === "tree_select" ||
+                    props.field.type === "resource"
+                  }
+                >
+                  <Input
+                    label={props.field.label}
+                    disabled={props.disabled}
+                    value={Object.keys(current()).length ? JSON.stringify(current()) : ""}
+                    onChange={(raw) => {
+                      try {
+                        const parsed = JSON.parse(raw);
+                        if (parsed && typeof parsed === "object") props.onChange(parsed);
+                      } catch {
+                        // Keep raw draft until valid JSON object is provided.
+                      }
+                    }}
+                  />
+                </Show>
+                <Show when={description()}>
+                  <p class="m-0 text-meta text-secondary">{description()}</p>
+                </Show>
+                <Show when={props.error}>
+                  <p class="m-0 text-small text-danger" role="alert">
+                    {props.error}
+                  </p>
+                </Show>
+              </fieldset>
+            );
+          })()}
+        </Show>
       </div>
     </Show>
   );

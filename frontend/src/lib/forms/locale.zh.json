@@ -518,7 +518,33 @@
 					"unknown": "{field} 已变更"
 				},
 				"importNotMappable": "密文字段不能导入。"
-			}
+			},
+			"fieldGroupBasic": "基础字段",
+			"fieldGroupMeasurement": "计量与区间",
+			"fieldGroupTemporal": "日期与时长",
+			"fieldGroupCatalog": "字典与引用",
+			"fieldGroupFinance": "金额与多币种",
+			"fieldGroupResourceSpatial": "资源、空间与关联",
+			"fieldGroupSystem": "系统与计算",
+			"fieldTypeQuantity": "带单位计量",
+			"fieldTypeDateRange": "自然日区间",
+			"fieldTypeDatetimeRange": "带时区时间区间",
+			"fieldTypeDuration": "经过时长",
+			"fieldTypeCodedValue": "标准编码",
+			"fieldTypeNumericRange": "数值范围与比较符",
+			"fieldTypePercentage": "百分比",
+			"fieldTypeMultiCurrency": "多币金额",
+			"fieldTypeTreeSelect": "层级选择",
+			"fieldTypeResource": "可分配资源",
+			"fieldTypeGeometry": "地理几何",
+			"fieldTypeExternalReference": "外部对象引用",
+			"dateRangeCheckoutExcluded": "左闭右开 [)：退房/结束日不占用",
+			"codedValueDeprecated": "已停用",
+			"geometryLocalOnly": "仅本地校验 GeoJSON — 默认不向外部地图服务发送坐标",
+			"unknownFieldReadOnly": "未知字段类型（只读保护）",
+			"industryWorkbenchTitle": "行业工作台",
+			"industryPreviewAction": "试算行业动作",
+			"industrySubmitAction": "提交绑定请求"
 		}
 	}
 }

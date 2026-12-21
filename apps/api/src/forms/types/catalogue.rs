@@ -197,7 +197,7 @@ impl FieldType for CodedValue {
     fn outlet(&self, outlet: Outlet) -> OutletRule {
         match outlet {
             Outlet::Log | Outlet::EventPayload => OutletRule::Omit,
-            Outlet::TitleTemplate | Outlet::SiteRead | Outlet::SiteSubmit => OutletRule::Reject,
+            Outlet::TitleTemplate => OutletRule::Reject,
             _ => OutletRule::Value,
         }
     }
@@ -386,7 +386,6 @@ impl FieldType for TreeSelect {
     fn outlet(&self, outlet: Outlet) -> OutletRule {
         match outlet {
             Outlet::Log | Outlet::EventPayload => OutletRule::Omit,
-            Outlet::SiteRead | Outlet::SiteSubmit => OutletRule::Reject,
             _ => OutletRule::Value,
         }
     }
