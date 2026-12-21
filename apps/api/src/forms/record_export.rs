@@ -61,6 +61,8 @@ pub struct ExportRecordsResponse {
     pub rows: Vec<ExportRecordRowResponse>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub csv: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub typed_json: Option<Value>,
 }
 
 #[derive(Debug, Serialize, Deserialize, Clone)]

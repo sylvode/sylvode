@@ -80,8 +80,9 @@ work_ids = (
 )
 assert len(work_ids) == 97
 
-migrations = sorted((root / "apps/api/migrations").glob("[0-9][0-9][0-9][0-9]_*.sql"))
+migrations = sorted((root / "migrations").glob("[0-9][0-9][0-9][0-9]_*.sql"))
 migration_head = migrations[-1].name if migrations else None
+assert migration_head is not None and len(migrations) >= 190, f"expected >=190 migrations, found {len(migrations)}"
 
 lockfiles = {}
 for rel in ("Cargo.lock", "frontend/bun.lock", "site/bun.lock"):
@@ -163,7 +164,10 @@ run_case() {
   c_start="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
   log_file="$OUT_DIR/${case_id}.log"
   set +e
-  "$@" >"$log_file" 2>&1
+  (
+    set -euo pipefail
+    "$@"
+  ) >"$log_file" 2>&1
   local rc=$?
   set -e
   c_end="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
@@ -204,13 +208,13 @@ print(f"[{node}] {cid}: {st}")
 PY
 }
 
-# Helper for ephemeral PG18 container (via podman)
+# Helper for ephemeral PG18 container (via podman); executes inside run_case subshell so EXIT trap is safe.
 run_pg18_migrations_and_dr() {
   local mode="$1"
   command -v podman >/dev/null 2>&1 || { echo "BLOCKED: podman not available for ephemeral PG18"; return 77; }
   local cname="sv-verify-${NODE_ID}-$$"
   local port=$((54500 + (RANDOM % 400)))
-  trap 'podman rm -f "$cname" >/dev/null 2>&1 || true' RETURN
+  trap "podman rm -f '$cname' >/dev/null 2>&1 || true" EXIT
   podman run -d --name "$cname" -e POSTGRES_PASSWORD=svtest -e POSTGRES_DB=sylvode -p "127.0.0.1:${port}:5432" docker.io/library/postgres:18 >/dev/null
   local ok=0
   for _ in $(seq 1 40); do
@@ -221,20 +225,49 @@ run_pg18_migrations_and_dr() {
     sleep 0.5
   done
   [[ "$ok" -eq 1 ]] || { echo "FAIL: PG18 did not become ready"; return 1; }
-  for f in apps/api/migrations/[0-9][0-9][0-9][0-9]_*.sql; do
+  shopt -s nullglob
+  local files=(migrations/[0-9][0-9][0-9][0-9]_*.sql)
+  shopt -u nullglob
+  [[ "${#files[@]}" -ge 190 ]] || { echo "FAIL: expected >=190 migration files, got ${#files[@]}"; return 1; }
+  for f in "${files[@]}"; do
     podman exec -i "$cname" psql -U postgres -d sylvode -1 -v ON_ERROR_STOP=1 < "$f" >/dev/null
   done
-  # Verify key tables and canonical sv_form_unique_key semantics
-  podman exec "$cname" psql -U postgres -d sylvode -v ON_ERROR_STOP=1 -c "
+  echo "Applied ${#files[@]} migrations cleanly (head=${files[${#files[@]}-1]})"
+  # Verify key tables and canonical 3-arg sv_form_unique_key semantics (fail-closed)
+  local table_count unique_checks
+  table_count="$(podman exec "$cname" psql -U postgres -d sylvode -tAc "
     SELECT count(*) FROM information_schema.tables
     WHERE table_schema='public' AND (table_name LIKE 'form_typed_%' OR table_name LIKE 'industry_%');
-    SELECT sv_form_unique_key('coded_value', '{\"system\":\"s\",\"version\":\"1\",\"code\":\"C1\",\"display\":\"A\"}'::jsonb)
-         = sv_form_unique_key('coded_value', '{\"system\":\"s\",\"version\":\"1\",\"code\":\"C1\",\"display\":\"B\"}'::jsonb) AS coded_ignores_label,
-           sv_form_unique_key('external_reference', '{\"connection\":\"erp\",\"kind\":\"ticket\",\"external_id\":\"00017\"}'::jsonb)
-        <> sv_form_unique_key('external_reference', '{\"connection\":\"erp\",\"kind\":\"ticket\",\"external_id\":\"17\"}'::jsonb) AS ext_keeps_zeros;
-  "
+  ")"
+  echo "typed+industry table count=$table_count"
+  [[ "$table_count" -ge 14 ]] || { echo "FAIL: expected >=14 typed+industry tables, got $table_count"; return 1; }
+  unique_checks="$(podman exec "$cname" psql -U postgres -d sylvode -tAc "
+    SELECT (
+      sv_form_unique_key(
+        '00000000-0000-0000-0000-000000000001'::uuid,
+        '{\"c\":{\"system\":\"s\",\"version\":\"1\",\"code\":\"C1\",\"display\":\"A\"}}'::jsonb,
+        '[{\"key\":\"c\",\"type\":\"coded_value\"}]'::jsonb
+      ) = sv_form_unique_key(
+        '00000000-0000-0000-0000-000000000002'::uuid,
+        '{\"c\":{\"system\":\"s\",\"version\":\"1\",\"code\":\"C1\",\"display\":\"B\"}}'::jsonb,
+        '[{\"key\":\"c\",\"type\":\"coded_value\"}]'::jsonb
+      )
+    ) || '|' || (
+      sv_form_unique_key(
+        '00000000-0000-0000-0000-000000000001'::uuid,
+        '{\"e\":{\"connection\":\"erp\",\"kind\":\"ticket\",\"external_id\":\"00017\"}}'::jsonb,
+        '[{\"key\":\"e\",\"type\":\"external_reference\"}]'::jsonb
+      ) <> sv_form_unique_key(
+        '00000000-0000-0000-0000-000000000002'::uuid,
+        '{\"e\":{\"connection\":\"erp\",\"kind\":\"ticket\",\"external_id\":\"17\"}}'::jsonb,
+        '[{\"key\":\"e\",\"type\":\"external_reference\"}]'::jsonb
+      )
+    );
+  ")"
+  echo "sv_form_unique_key checks=$unique_checks"
+  [[ "$unique_checks" == "t|t" ]] || { echo "FAIL: sv_form_unique_key check failed ($unique_checks)"; return 1; }
   if [[ "$mode" == "dr" ]]; then
-    # Backup and restore into an isolated second database and verify identical table/row parity
+    # Backup and restore into an isolated second database and verify identical table parity
     podman exec "$cname" createdb -U postgres sylvode_restore
     podman exec "$cname" pg_dump -U postgres sylvode | podman exec -i "$cname" psql -U postgres -d sylvode_restore -v ON_ERROR_STOP=1 >/dev/null
     local c1 c2
@@ -265,7 +298,7 @@ case "$NODE_ID" in
     run_case "N03.api_catalogue_and_scopes" "bot" "rest" "catalogue & scoped_bot_body_ids pass" bash -c 'nice -n 15 cargo test -p api --jobs 6 --lib catalogue -- --test-threads=4 && nice -n 15 cargo test -p api --jobs 6 --lib scoped_bot_body_ids -- --test-threads=4'
     ;;
   N04)
-    run_case "N04.frontend_v2_tests" "editor" "web" "display, roundtrip, industry, flow, i18n tests pass" bash -c 'cd frontend && nice -n 15 bun tests/forms-field-display.test.ts && nice -n 15 bun tests/record-values-roundtrip.test.ts && nice -n 15 bun tests/forms-v2-industry.test.ts && nice -n 15 bun tests/flow-convert-wizard.test.ts && nice -n 15 bun tests/i18n-parity.test.ts'
+    run_case "N04.frontend_all_tests" "editor" "web" "all frontend unit & contract tests (242 files) pass" bash -c 'cd frontend && nice -n 15 bun run test'
     run_case "N04.frontend_lint" "editor" "web" "prettier+eslint clean" bash -c 'cd frontend && nice -n 15 bun run lint'
     run_case "N04.site_v2_tests" "visitor" "site" "site v2 tests + biome clean" bash -c 'cd site && nice -n 15 bun run lint && nice -n 15 bun test'
     run_case "N04.api_site_projection" "visitor" "site" "api site projection tests pass" nice -n 15 cargo test -p api --jobs 6 --lib site::projection -- --test-threads=4

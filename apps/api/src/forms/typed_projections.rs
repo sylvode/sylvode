@@ -188,40 +188,42 @@ pub async fn load_scoped_catalog_resolver<C: ConnectionTrait>(
         resolver.resources.insert((pool, rid), (kind, label, revision, active));
     }
 
-    // 4. External reference verified snapshots from plugin_provider_cache (if rows exist).
+    // 4. External reference verified snapshots from plugin_provider_cache (real schema: query_hash, payload).
     let ext_rows = db
         .query_all(Statement::from_sql_and_values(
             DbBackend::Postgres,
             r#"
-            SELECT provider_key, cache_key, payload,
+            SELECT provider_key, query_hash, payload,
                    to_char(expires_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') AS exp
             FROM plugin_provider_cache
             WHERE workspace_id = $1
-              AND (project_id IS NULL OR project_id = $2)
               AND expires_at > now()
             "#,
-            vec![workspace_id.into(), project_id.into()],
+            vec![workspace_id.into()],
         ))
-        .await;
-    if let Ok(rows) = ext_rows {
-        for er in rows {
-            let connection: String = er.try_get("", "provider_key")?;
-            let cache_key: String = er.try_get("", "cache_key")?;
-            let payload: Value = er.try_get("", "payload")?;
-            let exp: Option<String> = er.try_get("", "exp")?;
-            if let Some((kind, ext_id)) = cache_key.split_once(':') {
-                let label = payload
-                    .get("label")
-                    .and_then(Value::as_str)
-                    .unwrap_or(ext_id)
-                    .to_string();
-                let revision = payload.get("revision").and_then(Value::as_str).map(str::to_string);
-                let verified = payload.get("verified").and_then(Value::as_bool).unwrap_or(true);
-                let entry: ExternalFixtureEntry = (label, revision, verified, exp);
-                resolver
-                    .externals
-                    .insert((connection, kind.to_string(), ext_id.to_string()), entry);
-            }
+        .await?;
+    for er in ext_rows {
+        let connection: String = er.try_get("", "provider_key")?;
+        let query_hash: String = er.try_get("", "query_hash")?;
+        let payload: Value = er.try_get("", "payload")?;
+        let exp: Option<String> = er.try_get("", "exp")?;
+        let pair = payload
+            .get("kind")
+            .and_then(Value::as_str)
+            .zip(payload.get("external_id").and_then(Value::as_str))
+            .or_else(|| query_hash.split_once(':'));
+        if let Some((kind, ext_id)) = pair {
+            let label = payload
+                .get("label")
+                .and_then(Value::as_str)
+                .unwrap_or(ext_id)
+                .to_string();
+            let revision = payload.get("revision").and_then(Value::as_str).map(str::to_string);
+            let verified = payload.get("verified").and_then(Value::as_bool).unwrap_or(true);
+            let entry: ExternalFixtureEntry = (label, revision, verified, exp);
+            resolver
+                .externals
+                .insert((connection, kind.to_string(), ext_id.to_string()), entry);
         }
     }
 

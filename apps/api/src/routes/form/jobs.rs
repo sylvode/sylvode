@@ -12,11 +12,11 @@ use super::{
     SaveImportMappingTemplateRequest, State, Statement, Timestamp, TransactionTrait, Uuid, Value, ViewResponse,
     WorkingFilter, Writer, ZipEntry, add_form_job_worker_context, append_record_filter_expression_sql,
     append_record_scope_sql, apply_defaults, attachment_package_artifact_key, attachment_package_job_result_string,
-    build_records_csv_localized, build_stored_zip, calculate_values, caller, create_export_job_input,
-    create_import_job_input, create_record_for_form, denied_read_field_keys, ensure_field_write_policy_allows,
-    ensure_json_object, ensure_read_only_untouched, ensure_view_readable, export_columns_for_reader,
-    export_columns_from_config, export_field_text, export_id_sql, export_ids_in_scope, export_locale,
-    export_record_ids, export_records_format, export_records_include_archived, export_records_limit,
+    build_records_csv_localized, build_stored_zip, build_typed_json_export, calculate_values, caller,
+    create_export_job_input, create_import_job_input, create_record_for_form, denied_read_field_keys,
+    ensure_field_write_policy_allows, ensure_json_object, ensure_read_only_untouched, ensure_view_readable,
+    export_columns_for_reader, export_columns_from_config, export_field_text, export_id_sql, export_ids_in_scope,
+    export_locale, export_record_ids, export_records_format, export_records_include_archived, export_records_limit,
     export_records_query_from_job, export_records_scope, export_rows_for_reader, export_title_header, field_outlet,
     field_type, find_attachment_package_job, find_export_job, find_form, find_import_job, find_import_mapping_template,
     find_import_mapping_template_with_conn, find_schema_field, find_view, form_job_requester, form_job_worker_context,
@@ -378,8 +378,32 @@ async fn export_records_for_form(
     let rows = export_rows_for_reader(rows, &allowed, &columns);
     let format = export_records_format(query.format.as_deref())?;
     let csv = (format == "csv").then(|| build_records_csv_localized(&columns, &rows, export_title_header(locale)));
-    let extension = if format == "json" { "json" } else { "csv" };
+    let extension = if format == "json" || format == "typed_json" {
+        "json"
+    } else {
+        "csv"
+    };
     let row_count = rows.len();
+    let truncated = i64::try_from(row_count).unwrap_or(i64::MAX) >= row_limit;
+    let typed_json = (format == "typed_json").then(|| {
+        let allowed_keys: BTreeSet<String> = columns.iter().map(|c| c.key.clone()).collect();
+        let redacted_or_omitted = !denied_read_fields.is_empty() || allowed_keys.len() < fields.len();
+        let raw_rows: Vec<(Uuid, Value)> = records
+            .iter()
+            .filter(|rec| allowed.contains(&rec.id))
+            .map(|rec| (rec.id, read_policy.values(rec.values.clone())))
+            .collect();
+        build_typed_json_export(
+            form.id,
+            form.schema_version,
+            &form.schema,
+            export_scope,
+            truncated,
+            redacted_or_omitted,
+            &allowed_keys,
+            &raw_rows,
+        )
+    });
 
     Ok(ExportRecordsResponse {
         form_id: form.id,
@@ -391,11 +415,12 @@ async fn export_records_for_form(
             include_archived,
             row_limit,
             row_count,
-            truncated: i64::try_from(row_count).unwrap_or(i64::MAX) >= row_limit,
+            truncated,
         },
         columns,
         rows,
         csv,
+        typed_json,
     })
 }
 

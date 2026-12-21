@@ -150,6 +150,13 @@ test.describe('Universal forms / contract v2 industry fields', () => {
 			expect(exportRes.ok()).toBe(true);
 			const exportBody = await exportRes.json();
 			expect(exportBody.code).toBe(0);
+			expect(exportBody.data.typed_json.format).toBe('typed_json');
+			expect(exportBody.data.typed_json.roundtrip).toBe(true);
+			expect(exportBody.data.typed_json.rows[0].input.mass).toEqual({
+				decimal: '500',
+				unit: 'g'
+			});
+			expect(exportBody.data.typed_json.rows[0].snapshot.mass.base_decimal).toBe('0.500000');
 
 			// 5. Load form in browser UI and confirm rendered formatted v2 values
 			await page.goto(formsPath(world, form.id));
