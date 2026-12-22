@@ -123,7 +123,7 @@ sylvode_resolve_env_into SYLVODE_FRONTEND_DOCKERFILE "$ENV_FILE" SYLVODE_FRONTEN
 SYLVODE_RUNNER_PORT=$(sylvode_configured_env_value "$ENV_FILE" SYLVODE_RUNNER_PORT)
 SYLVODE_RUNNER_PORT=${SYLVODE_RUNNER_PORT:-9090}
 SYLVODE_RUNNER_IMAGE=$(sylvode_configured_env_value "$ENV_FILE" SYLVODE_RUNNER_IMAGE)
-SYLVODE_RUNNER_IMAGE=${SYLVODE_RUNNER_IMAGE:-ghcr.io/openprx/sylvode-runner:latest}
+SYLVODE_RUNNER_IMAGE=${SYLVODE_RUNNER_IMAGE:-ghcr.io/sylvode/sylvode-runner:latest}
 SYLVODE_RUNNER_CONFIG=$(sylvode_configured_env_value "$ENV_FILE" SYLVODE_RUNNER_CONFIG)
 SYLVODE_RUNNER_CONFIG=${SYLVODE_RUNNER_CONFIG:-./config/sylvode-runner.example.toml}
 # Ports reach generated TOML and compose port mappings, so anything but a port number is refused

@@ -61,7 +61,7 @@ export function visibleValues(state: SecretsState): SecretValues | null {
 	return state.phase === 'shown' ? state.values : null;
 }
 
-/** The text "Copy all as JSON" puts on the clipboard (the shape a prx-waf Sylvode channel takes). */
+/** The text "Copy all as JSON" puts on the clipboard (the shape a Sylvode WAF channel takes). */
 export function credentialsJson(values: SecretValues, fallbackUrl: string): string {
 	return JSON.stringify(
 		{

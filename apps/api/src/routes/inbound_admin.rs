@@ -1182,7 +1182,7 @@ mod tests {
 
     #[test]
     fn names_rates_and_allowlist_are_bounded() {
-        assert!(valid_name("  prx-waf edge-01 ").is_ok_and(|name| name == "prx-waf edge-01"));
+        assert!(valid_name("  waf edge-01 ").is_ok_and(|name| name == "waf edge-01"));
         assert!(valid_name("   ").is_err());
         assert!(valid_name(&"n".repeat(101)).is_err());
         assert!(valid_rates(Some(1), Some(1)).is_ok());

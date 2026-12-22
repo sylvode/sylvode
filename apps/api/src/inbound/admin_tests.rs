@@ -182,7 +182,7 @@ async fn an_admin_creates_a_source_and_the_secrets_appear_only_in_that_answer() 
         .as_admin(
             Method::POST,
             &w.sources_uri(),
-            Some(&json!({ "name": "prx-waf edge-02", "rate_per_minute": 50 })),
+            Some(&json!({ "name": "waf edge-02", "rate_per_minute": 50 })),
         )
         .await;
     assert_eq!(created["code"], 0, "{created}");
@@ -1081,7 +1081,7 @@ async fn the_rule_test_forecasts_the_outcome_and_creates_nothing() {
     assert_eq!(data["notify_recipients"], 1);
     assert_eq!(
         data["title"],
-        "[HIGH] prx-waf edge-01 · waf.attack_detected · shop.example.com"
+        "[HIGH] waf edge-01 · waf.attack_detected · shop.example.com"
     );
     assert_eq!(data["caps"]["max_tasks_per_hour"], 6);
     assert_eq!(data["caps"]["active_for_rule"], 0);
@@ -1196,7 +1196,7 @@ async fn the_alert_of_a_work_item_is_readable_by_members_and_no_one_else() {
     assert_eq!(status, StatusCode::OK, "{answer}");
     let data = &answer["data"];
     assert_eq!(data["issue_id"], json!(issue));
-    assert_eq!(data["source"]["name"], "prx-waf edge-01");
+    assert_eq!(data["source"]["name"], "waf edge-01");
     assert_eq!(data["source"]["id"], json!(w.source_id));
     assert_eq!(data["kind"], "waf.attack_detected");
     assert_eq!(data["severity"], "critical", "the highest severity seen");

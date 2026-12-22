@@ -495,7 +495,7 @@ enabled = false
 # The public plugin index (contract M15) lists plugins that a workspace administrator may import.
 # index_sources are set here by the operator only; a workspace owner may hide a source but cannot
 # add one. Each entry is `{ id, url }`: id matches `^[a-z][a-z0-9-]{0,31}$`, url is https. Without
-# the key the official source (the `openprx/sylvode-plugins` repository) is used; `[]` turns the
+# the key the official source (the `sylvode/plugins` repository) is used; `[]` turns the
 # public index off. At most 8 sources. One API process at a time fetches a source; the fetch goes
 # through the `[outbound]` address policy (an intranet source needs `[outbound]` to allow it), takes
 # at most 15 s, follows no redirect and reads at most 8 MiB. A failed refresh keeps the last good copy.
@@ -506,7 +506,7 @@ enabled = false
 [packages]
 # builtin_public_key = "replace_with_base64url_public_key"
 # builtin_dir = "/etc/sylvode/packages"
-# index_sources = [{ id = "official", url = "https://raw.githubusercontent.com/openprx/sylvode-plugins/main/index.json" }]
+# index_sources = [{ id = "official", url = "https://raw.githubusercontent.com/sylvode/plugins/main/index.json" }]
 # index_refresh_secs = 3600
 # index_download_hosts = []
 

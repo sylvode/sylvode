@@ -251,7 +251,7 @@ jobs:
       contents: read
       packages: write
     env:
-      IMAGE: ghcr.io/openprx/sylvode-runner
+      IMAGE: ghcr.io/sylvode/sylvode-runner
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -306,11 +306,11 @@ jobs:
         run: |
           set -euo pipefail
           version="${RELEASE_TAG#v}"
-          src="ghcr.io/openprx/sylvode-runner"
+          src="ghcr.io/sylvode/sylvode-runner"
           docker buildx imagetools create \
-            -t "ghcr.io/openprx/sylvode-runner:$version" -t ghcr.io/openprx/sylvode-runner:latest \
+            -t "ghcr.io/sylvode/sylvode-runner:$version" -t ghcr.io/sylvode/sylvode-runner:latest \
             "$src:$version-linux-amd64" "$src:$version-linux-arm64"
-          docker buildx imagetools inspect "ghcr.io/openprx/sylvode-runner:$version"
+          docker buildx imagetools inspect "ghcr.io/sylvode/sylvode-runner:$version"
 
   # Publishes only when the version check and every build and package job succeeded; a failed
   # or cancelled leg leaves no release behind.
@@ -404,11 +404,11 @@ jobs:
             as `api`: the API spawns it for every Flow collaborative write.
             Each `sylvode-runner-<platform>.tar.gz` contains the `sylvode-runner` executable; there is
             no Windows build of the runner.
-            The runner container image is `ghcr.io/openprx/sylvode-runner:<version>`
+            The runner container image is `ghcr.io/sylvode/sylvode-runner:<version>`
             (the release tag without the `v`; also `latest`), for linux/amd64 and linux/arm64.
 
             Before upgrading, read the "Breaking and behaviour changes" section of
-            [CHANGELOG.md](https://github.com/openprx/sylvode/blob/${{ env.RELEASE_TAG }}/CHANGELOG.md)
+            [CHANGELOG.md](https://github.com/sylvode/sylvode/blob/${{ env.RELEASE_TAG }}/CHANGELOG.md)
             for this release.
 
-            See [README.md](https://github.com/openprx/sylvode#readme) for setup instructions.
+            See [README.md](https://github.com/sylvode/sylvode#readme) for setup instructions.

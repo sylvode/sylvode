@@ -16,8 +16,8 @@ const PUBLIC_KEY_TEXT_LEN: usize = 43;
 
 /// Id of the index source a configuration without `index_sources` carries.
 pub const OFFICIAL_INDEX_SOURCE_ID: &str = "official";
-/// URL of the official index (the `openprx/sylvode-plugins` repository).
-pub const OFFICIAL_INDEX_SOURCE_URL: &str = "https://raw.githubusercontent.com/openprx/sylvode-plugins/main/index.json";
+/// URL of the official index (the `sylvode/plugins` repository).
+pub const OFFICIAL_INDEX_SOURCE_URL: &str = "https://raw.githubusercontent.com/sylvode/plugins/main/index.json";
 /// Most index sources one instance may configure.
 pub const MAX_INDEX_SOURCES: usize = 8;
 /// Most exact hosts of `index_download_hosts`.

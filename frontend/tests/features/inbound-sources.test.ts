@@ -63,7 +63,7 @@ const sourceJson = {
 	id: 's1',
 	workspace_id: 'w1',
 	project_id: 'p1',
-	name: 'prx-waf edge-01',
+	name: 'waf edge-01',
 	token_prefix: 'svi_1a2b3c4d',
 	require_signature: true,
 	has_signing_secret: true,
@@ -202,13 +202,13 @@ suite.check('allow-list: lines trimmed, blanks dropped, at most 64', () => {
 suite.check('create states every field and never sends a format', () => {
 	const body = createBody({
 		...defaultDraft(),
-		name: '  prx-waf edge-01 ',
+		name: '  waf edge-01 ',
 		allowlist: '192.0.2.1'
 	});
 	assertDeepEqual(
 		body,
 		{
-			name: 'prx-waf edge-01',
+			name: 'waf edge-01',
 			require_signature: true,
 			rate_per_minute: 120,
 			daily_cap: 20000,
@@ -338,7 +338,7 @@ const ENDPOINT = 'https://sv.example/api/v1/inbound/events';
 const shownState = () => showSecrets({ endpoint: ENDPOINT, token: TOKEN, signingSecret: SECRET });
 const secretProps = (secrets: ReturnType<typeof shownState>) => ({
 	secrets,
-	sourceName: 'prx-waf edge-01',
+	sourceName: 'waf edge-01',
 	requireSignature: true,
 	onstored: () => {},
 	ondone: () => {}

@@ -112,7 +112,7 @@ impl World {
             &db,
             "INSERT INTO inbound_sources (id, workspace_id, project_id, name, token_hash, token_prefix, \
              signing_secret, require_signature, acting_user_id, created_by) \
-             VALUES ($1, $2, $3, 'prx-waf edge-01', $4, $5, $6, true, $7, $7)",
+             VALUES ($1, $2, $3, 'waf edge-01', $4, $5, $6, true, $7, $7)",
             vec![
                 source_id.into(),
                 tenant.workspace_id.into(),
@@ -362,7 +362,7 @@ async fn a_signed_high_event_opens_one_alert_one_task_and_one_notification() {
     .unwrap();
     assert_eq!(
         item.title,
-        "[HIGH] prx-waf edge-01 · waf.attack_detected · shop.example.com"
+        "[HIGH] waf edge-01 · waf.attack_detected · shop.example.com"
     );
     assert_eq!(item.priority, "high");
     assert_eq!(item.assignee_id, Some(w.bot));
@@ -1329,7 +1329,7 @@ async fn the_event_text_never_reaches_the_title_and_cannot_close_the_fence() {
     .await
     .unwrap()
     .unwrap();
-    assert_eq!(item.title, "[HIGH] prx-waf edge-01 · waf.attack_detected");
+    assert_eq!(item.title, "[HIGH] waf edge-01 · waf.attack_detected");
     let fence_line = item
         .description
         .lines()

@@ -1,6 +1,6 @@
 # Sylvode runner
 
-`sylvode-runner` receives bot tasks from a [Sylvode](https://github.com/openprx/sylvode)
+`sylvode-runner` receives bot tasks from a [Sylvode](https://github.com/sylvode/sylvode)
 deployment and hands each one to exactly one configured **agent**. There are five agent types.
 Only one of them, `runner`, runs a CLI agent itself; the other four hand the task over to
 something else and are done.
@@ -94,15 +94,15 @@ on macOS):
 
 ```bash
 # Install binaries into ~/.local/bin
-curl -fsSL https://raw.githubusercontent.com/openprx/sylvode/main/scripts/install-runner.sh | \
+curl -fsSL https://raw.githubusercontent.com/sylvode/sylvode/main/scripts/install-runner.sh | \
   bash -s -- --with-mcp
 
 # Install and register as a user service (auto-start + auto-restart)
-curl -fsSL https://raw.githubusercontent.com/openprx/sylvode/main/scripts/install-runner.sh | \
+curl -fsSL https://raw.githubusercontent.com/sylvode/sylvode/main/scripts/install-runner.sh | \
   bash -s -- --with-mcp --config ~/.config/sylvode-runner/config.toml
 
 # First-time setup: install binaries and generate a 0600 starter config
-curl -fsSL https://raw.githubusercontent.com/openprx/sylvode/main/scripts/install-runner.sh | \
+curl -fsSL https://raw.githubusercontent.com/sylvode/sylvode/main/scripts/install-runner.sh | \
   bash -s -- --with-mcp --init-config ~/.config/sylvode-runner/config.toml
 ```
 
@@ -131,7 +131,7 @@ on), and the Sylvode MCP server executable `mcp-server` from the Sylvode server 
 ```bash
 docker run --init --stop-timeout 45 -p 9090:9090 \
   -v /srv/sylvode-runner/config.toml:/etc/sylvode-runner/config.toml:ro \
-  ghcr.io/openprx/sylvode-runner:<sylvode version>
+  ghcr.io/sylvode/sylvode-runner:<sylvode version>
 ```
 
 The image runs `/app/sylvode-runner /etc/sylvode-runner/config.toml` as the non-root user

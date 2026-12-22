@@ -2845,7 +2845,7 @@ First public release of the MCP server binaries.
   HTTP, stdio (including Content-Length framing) and SSE.
 - Workspace bot tokens (`opr_` prefix) and their management endpoints.
 
-[Unreleased]: https://github.com/openprx/sylvode/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/sylvode/sylvode/compare/v0.5.0...HEAD
 [0.5.0]: https://github.com/openprx/sylvode/compare/v0.2.539...v0.5.0
 [0.2.539]: https://github.com/openprx/sylvode/compare/v0.2.21...v0.2.539
 [0.2.21]: https://github.com/openprx/sylvode/compare/v0.2.8...v0.2.21
