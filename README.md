@@ -51,7 +51,7 @@ On a Linux host with Docker (with the Compose plugin) and the Rust toolchain nam
 `rust-toolchain.toml`:
 
 ```bash
-git clone https://github.com/openprx/sylvode.git
+git clone https://github.com/sylvode/sylvode.git
 cd sylvode
 bash scripts/start.sh
 ```

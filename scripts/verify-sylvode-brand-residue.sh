@@ -29,7 +29,7 @@ failure, listed with file:line.
 Repositories:
   This checkout is always scanned as `sylvode`. Add the sibling checkouts with --repo, or with
   SYLVODE_BRAND_RESIDUE_REPOS="name=path,name=path". The expected set for a release is:
-    sylvode         this repository (openprx/sylvode)
+    sylvode         this repository (sylvode/sylvode)
     openpr-webhook  the Sylvode Webhook repository
     docs            the documentation site
     site            the website
@@ -43,7 +43,7 @@ Where it runs:
   locally with --release, which also fails when any of the five expected repositories is absent:
     scripts/verify-sylvode-brand-residue.sh --json --strict --release \
       --repo openpr-webhook=../openpr-webhook --repo docs=../docs \
-      --repo site=../openprx-site --repo .github=../openprx-github
+      --repo site=../sylvode.org --repo .github=../.github
 
 Options:
   --json              Required; the report is JSON on stdout.

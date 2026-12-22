@@ -164,7 +164,7 @@ services:
   # `docker compose --profile connectors build runner`. A local build is tagged with the image name
   # below, the name releases publish under: compose builds it when no image of that name is
   # present, and `docker compose pull runner` fetches a published one instead. To run a specific
-  # published release, pin it, for example SYLVODE_RUNNER_IMAGE=ghcr.io/openprx/sylvode-runner:<sylvode version>
+  # published release, pin it, for example SYLVODE_RUNNER_IMAGE=ghcr.io/sylvode/sylvode-runner:<sylvode version>
   # (the image tag is the Sylvode release version). Pin a version tag rather than :latest in
   # production. SYLVODE_RUNNER_IMAGE / SYLVODE_RUNNER_CONFIG / SYLVODE_RUNNER_PORT override the
   # defaults.
@@ -174,7 +174,7 @@ services:
     build:
       context: .
       dockerfile: apps/runner/Dockerfile
-    image: ${SYLVODE_RUNNER_IMAGE:-ghcr.io/openprx/sylvode-runner:latest}
+    image: ${SYLVODE_RUNNER_IMAGE:-ghcr.io/sylvode/sylvode-runner:latest}
     volumes:
       - ${SYLVODE_RUNNER_CONFIG:-./config/sylvode-runner.example.toml}:/etc/sylvode-runner/config.toml:ro
     command: ["/app/sylvode-runner", "/etc/sylvode-runner/config.toml"]

@@ -489,7 +489,7 @@ def self_test(name: str, source: Path, allowlist: Path) -> tuple[dict, int]:
             subprocess.run(["git", "-C", str(copy), "add", "-A"], capture_output=True, env=env, check=False)
             controls.append({"control": f"injected_{control}_is_red", "expected_exit": 1, "exit": exit_code, "reported": reported})
 
-        target.write_text(original + "\nOpenPRX openprx/sylvode-plugins openProject openPrintForm\n", encoding="utf-8")
+        target.write_text(original + "\nopenProject openPrintForm\n", encoding="utf-8")
         kept_report, kept_exit = run_scan([(name, copy)], allowlist, strict=True, release=False)
         target.write_text(original, encoding="utf-8")
         controls.append({"control": "kept_names_are_clean", "expected_exit": 0, "exit": kept_exit,

@@ -417,7 +417,7 @@ const rowProps = (over: Record<string, unknown> = {}) => ({
 	rule,
 	index: 1,
 	count: 3,
-	sourceName: 'prx-waf edge-01',
+	sourceName: 'waf edge-01',
 	botName: 'triage-bot',
 	warnBotNotConnected: false,
 	warnNoRecipients: false,
@@ -431,10 +431,7 @@ const rowProps = (over: Record<string, unknown> = {}) => ({
 
 await suite.checkAsync('rule row: two lines, chip, warnings only when they apply', async () => {
 	const html = await renderToHtml(RuleRow, rowProps());
-	assert(
-		html.includes('WAF high to triage') && html.includes('prx-waf edge-01'),
-		'name and source'
-	);
+	assert(html.includes('WAF high to triage') && html.includes('waf edge-01'), 'name and source');
 	assert(html.includes('waf.attack_detected, waf.*'), 'kinds');
 	assert(html.includes('inbound.rules.actionBot'), 'hand to bot');
 	assert(
