@@ -32,7 +32,7 @@ const sourceJson = {
 	id: 's1',
 	workspace_id: 'w1',
 	project_id: 'p1',
-	name: 'prx-waf edge-01',
+	name: 'waf edge-01',
 	format: 'native_v1',
 	token_prefix: 'svi_1a2b3c4d',
 	require_signature: true,
@@ -125,7 +125,7 @@ const testJson = {
 		max_alerts_per_rule_per_hour: 20
 	},
 	notify_recipients: 1,
-	title: '[HIGH] prx-waf · waf.attack_detected · h'
+	title: '[HIGH] waf · waf.attack_detected · h'
 };
 
 suite.check('a source: documented shape, with the suspension verdict and the acting name', () => {

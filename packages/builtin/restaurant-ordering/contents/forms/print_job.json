@@ -61,6 +61,20 @@
         "label": "Retry Count",
         "type": "integer",
         "required": false
+      },
+      {
+        "field_id": "fld_print_job_dispatch_ref",
+        "key": "dispatch_ref",
+        "label": "Kitchen dispatch receipt",
+        "type": "external_reference",
+        "external_reference": {
+          "v": 1,
+          "connection": "kitchen_printer",
+          "kinds": [
+            "print_job"
+          ],
+          "resolution": "verified"
+        }
       }
     ]
   },
@@ -75,7 +89,8 @@
           "status",
           "printer",
           "payload",
-          "retry_count"
+          "retry_count",
+          "dispatch_ref"
         ]
       }
     ]

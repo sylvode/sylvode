@@ -21,6 +21,22 @@ export function writeValue(
   previous: unknown,
   updating: boolean,
 ): unknown {
+  if (
+    field.type === "multi_currency" &&
+    value &&
+    typeof value === "object" &&
+    !Array.isArray(value)
+  ) {
+    const obj = value as Record<string, unknown>;
+    const out: Record<string, unknown> = {
+      decimal: obj.decimal,
+      currency: obj.currency,
+    };
+    if (typeof obj.quote_id === "string" && obj.quote_id.trim()) out.quote_id = obj.quote_id.trim();
+    if (typeof obj.posted_at === "string" && obj.posted_at.trim())
+      out.posted_at = obj.posted_at.trim();
+    return out;
+  }
   if (field.type !== "relation") return updating && value === undefined ? null : value;
   const next = relationIds(value);
   if (field.cardinality !== "many") return next[0] ?? null;
@@ -70,6 +86,48 @@ export function fieldText(type: string, value: unknown, locale = "en"): string {
       .map((part) => obj[part])
       .filter((part) => typeof part === "string" && part)
       .join(", ");
+  if (type === "quantity" && typeof obj.decimal === "string") {
+    return `${obj.decimal} ${String(obj.unit ?? "")}`.trim();
+  }
+  if (type === "date_range" && typeof obj.start === "string" && typeof obj.end === "string") {
+    return `${obj.start} → ${obj.end} [)`;
+  }
+  if (type === "datetime_range" && typeof obj.start === "string" && typeof obj.end === "string") {
+    const zone = typeof obj.zone === "string" ? ` [${obj.zone}]` : "";
+    return `${obj.start} → ${obj.end}${zone}`;
+  }
+  if (type === "duration" && obj.ms !== undefined) {
+    const ms = BigInt(String(obj.ms));
+    const h = ms / 3_600_000n;
+    const m = (ms % 3_600_000n) / 60_000n;
+    const s = (ms % 60_000n) / 1_000n;
+    return `${h}h ${m}m ${s}s`;
+  }
+  if (type === "coded_value" && typeof obj.code === "string") {
+    return typeof obj.display === "string" && obj.display
+      ? `${obj.code} — ${obj.display}`
+      : obj.code;
+  }
+  if (type === "numeric_range" && (obj.lower !== undefined || obj.upper !== undefined)) {
+    const unit = typeof obj.unit === "string" ? ` ${obj.unit}` : "";
+    if (obj.lower == null && obj.upper != null) {
+      return `${obj.upper_inc ? "≤" : "<"} ${String(obj.upper)}${unit}`;
+    }
+    if (obj.lower != null && obj.upper == null) {
+      return `${obj.lower_inc ? "≥" : ">"} ${String(obj.lower)}${unit}`;
+    }
+    return `${obj.lower_inc ? "[" : "("}${String(obj.lower ?? "-∞")}, ${String(obj.upper ?? "+∞")}${obj.upper_inc ? "]" : ")"}${unit}`;
+  }
+  if (type === "percentage" && typeof obj.ratio === "string") {
+    const n = Number(obj.ratio);
+    return Number.isFinite(n) ? `${(n * 100).toFixed(2)}%` : obj.ratio;
+  }
+  if (type === "tree_select" && Array.isArray(obj.ids)) {
+    return obj.ids.map(String).join(", ");
+  }
+  if (type === "resource" && typeof obj.resource_id === "string") {
+    return typeof obj.label === "string" && obj.label ? obj.label : obj.resource_id;
+  }
   if (type === "relation")
     return String(obj.title ?? obj.id ?? (typeof value === "string" ? value : ""));
   if (type === "owner") return String(obj.id ?? "");

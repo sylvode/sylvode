@@ -71,6 +71,62 @@
         "label": "Attachment",
         "type": "attachment",
         "required": false
+      },
+      {
+        "field_id": "fld_repair_order_fault_code",
+        "key": "fault_code",
+        "label": "Fault code",
+        "type": "coded_value",
+        "coded_value": {
+          "v": 1,
+          "systems": [
+            "equipment_fault"
+          ],
+          "versions": [
+            "1"
+          ],
+          "binding": "required"
+        }
+      },
+      {
+        "field_id": "fld_repair_order_machine",
+        "key": "machine",
+        "label": "Machine resource",
+        "type": "resource",
+        "resource": {
+          "v": 1,
+          "pool": "machines",
+          "kinds": [
+            "machine"
+          ],
+          "booking": "optional"
+        }
+      },
+      {
+        "field_id": "fld_repair_order_repair_window",
+        "key": "repair_window",
+        "label": "Repair window",
+        "type": "datetime_range",
+        "datetime_range": {
+          "v": 1,
+          "bounds": "[)",
+          "zones": [
+            "UTC"
+          ],
+          "precision": "ms"
+        }
+      },
+      {
+        "field_id": "fld_repair_order_downtime",
+        "key": "downtime",
+        "label": "Downtime duration",
+        "type": "duration",
+        "duration": {
+          "v": 1,
+          "allow_negative": false,
+          "max_ms": "31536000000",
+          "display_unit": "min"
+        }
       }
     ]
   },
@@ -87,7 +143,11 @@
           "reported_at",
           "repair_owner",
           "repair_result",
-          "attachment"
+          "attachment",
+          "fault_code",
+          "machine",
+          "repair_window",
+          "downtime"
         ]
       }
     ]

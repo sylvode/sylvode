@@ -30,7 +30,7 @@ function wire(overrides: Record<string, unknown> = {}): Record<string, unknown> 
 	return {
 		issue_id: 'i1',
 		alert_id: 'a1',
-		source: { id: 's1', name: 'prx-waf edge-01' },
+		source: { id: 's1', name: 'waf edge-01' },
 		kind: 'waf.attack_detected',
 		severity: 'high',
 		occurrences: 3,
@@ -147,7 +147,7 @@ await suite.checkAsync('shown state prints the facts without a task', async () =
 	const html = await renderToHtml(AlertPanelView, { ...base, alert: alert() });
 	assert(html.includes('inbound.severity.high'), 'severity word');
 	assert(html.includes('alertPanel.open'), 'open chip');
-	assert(html.includes('prx-waf edge-01'), 'source');
+	assert(html.includes('waf edge-01'), 'source');
 	assert(html.includes('waf.attack_detected'), 'kind');
 	assert(html.includes('WAF high to triage'), 'rule');
 	assert(html.includes('alertPanel.taskNone'), 'no task');

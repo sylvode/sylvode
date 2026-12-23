@@ -1,0 +1,110 @@
+{
+  "schema": "sv.industry.v1",
+  "profile": "commerce",
+  "profile_version": "2.0.0",
+  "fields": [
+    {
+      "bind": "variant",
+      "key": "measured_qty",
+      "type": "quantity",
+      "requires": {
+        "dimension": "mass",
+        "unit_set": "mass@1"
+      }
+    },
+    {
+      "bind": "order_line",
+      "key": "measured_qty",
+      "type": "quantity",
+      "requires": {
+        "dimension": "mass",
+        "unit_set": "mass@1"
+      }
+    },
+    {
+      "bind": "order",
+      "key": "settlement",
+      "type": "multi_currency",
+      "requires": {
+        "base_currency": "GEL"
+      }
+    },
+    {
+      "bind": "order",
+      "key": "delivery_zone",
+      "type": "geometry",
+      "requires": {
+        "srid": 4326
+      }
+    },
+    {
+      "bind": "shipment_event",
+      "key": "shipment_ref",
+      "type": "external_reference",
+      "requires": {
+        "connection": "carrier_gateway",
+        "kinds": [
+          "shipment"
+        ]
+      }
+    }
+  ],
+  "services": [
+    {
+      "id": "units_packaging",
+      "version": "1.0.0",
+      "action": "convert_packaging"
+    },
+    {
+      "id": "finance_ledger",
+      "version": "1.0.0",
+      "action": "post_entry"
+    },
+    {
+      "id": "inventory_lots",
+      "version": "1.0.0",
+      "action": "reserve_stock"
+    },
+    {
+      "id": "payment_print",
+      "version": "1.0.0",
+      "action": "reconcile_payment"
+    },
+    {
+      "id": "spatial_bounds",
+      "version": "1.0.0",
+      "action": "check_delivery_zone"
+    }
+  ],
+  "dependencies": [
+    {
+      "kind": "unit_set",
+      "id": "mass",
+      "revision": "1"
+    },
+    {
+      "kind": "fx_book",
+      "id": "default",
+      "revision": "1"
+    },
+    {
+      "kind": "connector",
+      "id": "carrier_gateway",
+      "revision": "1"
+    }
+  ],
+  "public_fields": [
+    "product.title",
+    "product.price",
+    "variant.title",
+    "variant.price"
+  ],
+  "migrations": [
+    {
+      "bind": "order",
+      "target_field": "settlement",
+      "mode": "exclusive_switch",
+      "note": "Mutually exclusive switch from legacy link/cancel/expire stock effects to inventory_lots to prevent double deduction; payment field stays read-only."
+    }
+  ]
+}

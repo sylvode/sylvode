@@ -1,0 +1,1381 @@
+{
+  "status": "proposed",
+  "source_commit": "2f18d9594e56c73df7349f6583ca763826e2f88e",
+  "contract": 2,
+  "fixtures": {
+    "as_of": "2026-12-20T12:00:00Z",
+    "workspace": {
+      "currency_mode": "dynamic",
+      "base_currency": "GEL",
+      "default_timezone": "Asia/Tbilisi"
+    },
+    "unit_sets": [
+      {
+        "id": "mass@1",
+        "dimension": "mass",
+        "base_unit": "kg",
+        "factors": {
+          "g": [
+            1,
+            1000
+          ],
+          "kg": [
+            1,
+            1
+          ]
+        }
+      },
+      {
+        "id": "volume@1",
+        "dimension": "volume",
+        "base_unit": "L",
+        "factors": {
+          "L": [
+            1,
+            1
+          ]
+        }
+      }
+    ],
+    "codes": [
+      {
+        "system": "urn:sv:fixture:fault",
+        "version": "2026.1",
+        "code": "B01",
+        "display": "轴承异常",
+        "active": true
+      },
+      {
+        "system": "urn:sv:fixture:fault",
+        "version": "2026.1",
+        "code": "X99",
+        "display": "停用示例",
+        "active": false
+      }
+    ],
+    "quotes": [
+      {
+        "id": "q17",
+        "source": "fixture",
+        "from_currency": "USD",
+        "to_currency": "GEL",
+        "rate": "2.700000000000",
+        "effective_at": "2026-12-20T00:00:00Z"
+      },
+      {
+        "id": "q18",
+        "source": "fixture",
+        "from_currency": "USD",
+        "to_currency": "GEL",
+        "rate": "3.000000000000",
+        "effective_at": "2026-12-21T00:00:00Z"
+      }
+    ],
+    "trees": [
+      {
+        "tree": "org",
+        "version": "r7",
+        "nodes": [
+          {
+            "id": "root",
+            "parent": null,
+            "label": "总部"
+          },
+          {
+            "id": "d1",
+            "parent": "root",
+            "label": "制造部"
+          },
+          {
+            "id": "d2",
+            "parent": "d1",
+            "label": "质检组"
+          }
+        ]
+      }
+    ],
+    "resources": [
+      {
+        "pool": "rooms",
+        "resource_id": "r101",
+        "kind": "room",
+        "label": "101 室",
+        "revision": "7",
+        "capacity": 1,
+        "active": true
+      },
+      {
+        "pool": "rooms",
+        "resource_id": "r102",
+        "kind": "room",
+        "label": "102 室",
+        "revision": "7",
+        "capacity": 1,
+        "active": false
+      }
+    ],
+    "external": [
+      {
+        "connection": "erp",
+        "kind": "ticket",
+        "external_id": "00017",
+        "revision": "3",
+        "label": "工单 17",
+        "verified": true,
+        "expires_at": "2026-12-20T13:00:00Z"
+      }
+    ]
+  },
+  "vectors": [
+    {
+      "id": "F01",
+      "t": "quantity",
+      "zh": "带单位计量",
+      "k": "mass",
+      "priority": "P0",
+      "definition": {
+        "field_id": "fld_mass",
+        "key": "mass",
+        "label": "带单位计量",
+        "type": "quantity",
+        "quantity": {
+          "v": 1,
+          "dimension": "mass",
+          "units": [
+            "g",
+            "kg"
+          ],
+          "base_unit": "kg",
+          "unit_set": "mass@1",
+          "scale": 6,
+          "allow_negative": false
+        }
+      },
+      "write": {
+        "decimal": "500",
+        "unit": "g"
+      },
+      "read": {
+        "type": "quantity",
+        "v": 1,
+        "decimal": "500",
+        "unit": "g",
+        "base_decimal": "0.500000",
+        "base_unit": "kg",
+        "unit_set": "mass@1"
+      },
+      "query_ops": [
+        "eq",
+        "lt",
+        "lte",
+        "gt",
+        "gte",
+        "between"
+      ],
+      "cases": [
+        {
+          "id": "F01-P",
+          "valid": true,
+          "input": {
+            "decimal": "500",
+            "unit": "g"
+          },
+          "expected": {
+            "type": "quantity",
+            "v": 1,
+            "decimal": "500",
+            "unit": "g",
+            "base_decimal": "0.500000",
+            "base_unit": "kg",
+            "unit_set": "mass@1"
+          }
+        },
+        {
+          "id": "F01-E1",
+          "valid": false,
+          "input": {
+            "decimal": "1",
+            "unit": "L"
+          },
+          "error_code": "unit_dimension_mismatch"
+        },
+        {
+          "id": "F01-E2",
+          "valid": false,
+          "input": {
+            "decimal": 0.1,
+            "unit": "kg"
+          },
+          "error_code": "decimal_string_required"
+        },
+        {
+          "id": "F01-E3",
+          "valid": false,
+          "input": {
+            "decimal": "0.0001",
+            "unit": "g"
+          },
+          "error_code": "precision_loss"
+        }
+      ]
+    },
+    {
+      "id": "F02",
+      "t": "date_range",
+      "zh": "自然日区间",
+      "k": "stay",
+      "priority": "P0",
+      "definition": {
+        "field_id": "fld_stay",
+        "key": "stay",
+        "label": "自然日区间",
+        "type": "date_range",
+        "date_range": {
+          "v": 1,
+          "bounds": "[)",
+          "max_days": 366,
+          "zone": "Asia/Tbilisi"
+        }
+      },
+      "write": {
+        "start": "2026-12-20",
+        "end": "2026-12-22"
+      },
+      "read": {
+        "type": "date_range",
+        "v": 1,
+        "start": "2026-12-20",
+        "end": "2026-12-22",
+        "days": 2
+      },
+      "query_ops": [
+        "eq",
+        "overlaps",
+        "contains",
+        "within",
+        "adjacent"
+      ],
+      "cases": [
+        {
+          "id": "F02-P",
+          "valid": true,
+          "input": {
+            "start": "2026-12-20",
+            "end": "2026-12-22"
+          },
+          "expected": {
+            "type": "date_range",
+            "v": 1,
+            "start": "2026-12-20",
+            "end": "2026-12-22",
+            "days": 2
+          }
+        },
+        {
+          "id": "F02-E1",
+          "valid": false,
+          "input": {
+            "start": "2026-12-20",
+            "end": "2026-12-20"
+          },
+          "error_code": "range_order"
+        },
+        {
+          "id": "F02-E2",
+          "valid": false,
+          "input": {
+            "start": "2026-02-29",
+            "end": "2026-03-01"
+          },
+          "error_code": "date_invalid"
+        }
+      ]
+    },
+    {
+      "id": "F03",
+      "t": "datetime_range",
+      "zh": "带时区时间区间",
+      "k": "slot",
+      "priority": "P0",
+      "definition": {
+        "field_id": "fld_slot",
+        "key": "slot",
+        "label": "带时区时间区间",
+        "type": "datetime_range",
+        "datetime_range": {
+          "v": 1,
+          "bounds": "[)",
+          "zones": [
+            "America/New_York"
+          ],
+          "precision": "ms"
+        }
+      },
+      "write": {
+        "start": "2026-03-08T01:30:00-05:00",
+        "end": "2026-03-08T03:30:00-04:00",
+        "zone": "America/New_York"
+      },
+      "read": {
+        "type": "datetime_range",
+        "v": 1,
+        "start": "2026-03-08T01:30:00-05:00",
+        "end": "2026-03-08T03:30:00-04:00",
+        "zone": "America/New_York",
+        "start_utc": "2026-03-08T06:30:00.000Z",
+        "end_utc": "2026-03-08T07:30:00.000Z",
+        "elapsed_ms": "3600000"
+      },
+      "query_ops": [
+        "eq",
+        "overlaps",
+        "contains",
+        "within",
+        "adjacent"
+      ],
+      "cases": [
+        {
+          "id": "F03-P",
+          "valid": true,
+          "input": {
+            "start": "2026-03-08T01:30:00-05:00",
+            "end": "2026-03-08T03:30:00-04:00",
+            "zone": "America/New_York"
+          },
+          "expected": {
+            "type": "datetime_range",
+            "v": 1,
+            "start": "2026-03-08T01:30:00-05:00",
+            "end": "2026-03-08T03:30:00-04:00",
+            "zone": "America/New_York",
+            "start_utc": "2026-03-08T06:30:00.000Z",
+            "end_utc": "2026-03-08T07:30:00.000Z",
+            "elapsed_ms": "3600000"
+          }
+        },
+        {
+          "id": "F03-E1",
+          "valid": false,
+          "input": {
+            "start": "2026-03-08T02:30:00-05:00",
+            "end": "2026-03-08T03:30:00-04:00",
+            "zone": "America/New_York"
+          },
+          "error_code": "local_time_invalid"
+        },
+        {
+          "id": "F03-E2",
+          "valid": false,
+          "input": {
+            "start": "2026-03-08T01:30:00",
+            "end": "2026-03-08T03:30:00-04:00",
+            "zone": "America/New_York"
+          },
+          "error_code": "offset_required"
+        }
+      ]
+    },
+    {
+      "id": "F04",
+      "t": "duration",
+      "zh": "经过时长",
+      "k": "downtime",
+      "priority": "P0",
+      "definition": {
+        "field_id": "fld_downtime",
+        "key": "downtime",
+        "label": "经过时长",
+        "type": "duration",
+        "duration": {
+          "v": 1,
+          "allow_negative": false,
+          "max_ms": "31536000000",
+          "display_unit": "min"
+        }
+      },
+      "write": {
+        "ms": "5400000"
+      },
+      "read": {
+        "type": "duration",
+        "v": 1,
+        "ms": "5400000"
+      },
+      "query_ops": [
+        "eq",
+        "lt",
+        "lte",
+        "gt",
+        "gte",
+        "between"
+      ],
+      "cases": [
+        {
+          "id": "F04-P",
+          "valid": true,
+          "input": {
+            "ms": "5400000"
+          },
+          "expected": {
+            "type": "duration",
+            "v": 1,
+            "ms": "5400000"
+          }
+        },
+        {
+          "id": "F04-E1",
+          "valid": false,
+          "input": {
+            "ms": "-1"
+          },
+          "error_code": "duration_bounds"
+        },
+        {
+          "id": "F04-E2",
+          "valid": false,
+          "input": {
+            "ms": "1.5"
+          },
+          "error_code": "duration_integer_required"
+        }
+      ]
+    },
+    {
+      "id": "F05",
+      "t": "coded_value",
+      "zh": "标准编码",
+      "k": "fault",
+      "priority": "P0",
+      "definition": {
+        "field_id": "fld_fault",
+        "key": "fault",
+        "label": "标准编码",
+        "type": "coded_value",
+        "coded_value": {
+          "v": 1,
+          "systems": [
+            "urn:sv:fixture:fault"
+          ],
+          "versions": [
+            "2026.1"
+          ],
+          "binding": "required"
+        }
+      },
+      "write": {
+        "system": "urn:sv:fixture:fault",
+        "version": "2026.1",
+        "code": "B01"
+      },
+      "read": {
+        "type": "coded_value",
+        "v": 1,
+        "system": "urn:sv:fixture:fault",
+        "version": "2026.1",
+        "code": "B01",
+        "display": "轴承异常"
+      },
+      "query_ops": [
+        "eq",
+        "in",
+        "system_is"
+      ],
+      "cases": [
+        {
+          "id": "F05-P",
+          "valid": true,
+          "input": {
+            "system": "urn:sv:fixture:fault",
+            "version": "2026.1",
+            "code": "B01"
+          },
+          "expected": {
+            "type": "coded_value",
+            "v": 1,
+            "system": "urn:sv:fixture:fault",
+            "version": "2026.1",
+            "code": "B01",
+            "display": "轴承异常"
+          }
+        },
+        {
+          "id": "F05-E1",
+          "valid": false,
+          "input": {
+            "system": "urn:sv:fixture:fault",
+            "version": "2026.1",
+            "code": "X99"
+          },
+          "error_code": "code_inactive"
+        },
+        {
+          "id": "F05-E2",
+          "valid": false,
+          "input": {
+            "system": "urn:sv:fixture:fault",
+            "version": "2025",
+            "code": "B01"
+          },
+          "error_code": "dictionary_version_invalid"
+        }
+      ]
+    },
+    {
+      "id": "F06",
+      "t": "numeric_range",
+      "zh": "数值范围与比较符",
+      "k": "limit_mass",
+      "priority": "P1",
+      "definition": {
+        "field_id": "fld_limit_mass",
+        "key": "limit_mass",
+        "label": "数值范围与比较符",
+        "type": "numeric_range",
+        "numeric_range": {
+          "v": 1,
+          "dimension": "mass",
+          "base_unit": "kg",
+          "unit_set": "mass@1",
+          "units": [
+            "g",
+            "kg"
+          ],
+          "scale": 6,
+          "allow_unbounded": true
+        }
+      },
+      "write": {
+        "lower": null,
+        "upper": "5",
+        "lower_inc": false,
+        "upper_inc": false,
+        "unit": "kg"
+      },
+      "read": {
+        "type": "numeric_range",
+        "v": 1,
+        "lower": null,
+        "upper": "5",
+        "lower_inc": false,
+        "upper_inc": false,
+        "unit": "kg",
+        "base_lower": null,
+        "base_upper": "5.000000",
+        "base_unit": "kg",
+        "unit_set": "mass@1"
+      },
+      "query_ops": [
+        "eq",
+        "contains",
+        "overlaps",
+        "within"
+      ],
+      "cases": [
+        {
+          "id": "F06-P",
+          "valid": true,
+          "input": {
+            "lower": null,
+            "upper": "5",
+            "lower_inc": false,
+            "upper_inc": false,
+            "unit": "kg"
+          },
+          "expected": {
+            "type": "numeric_range",
+            "v": 1,
+            "lower": null,
+            "upper": "5",
+            "lower_inc": false,
+            "upper_inc": false,
+            "unit": "kg",
+            "base_lower": null,
+            "base_upper": "5.000000",
+            "base_unit": "kg",
+            "unit_set": "mass@1"
+          }
+        },
+        {
+          "id": "F06-E1",
+          "valid": false,
+          "input": {
+            "lower": "5",
+            "upper": "5",
+            "lower_inc": true,
+            "upper_inc": false,
+            "unit": "kg"
+          },
+          "error_code": "range_empty"
+        },
+        {
+          "id": "F06-E2",
+          "valid": false,
+          "input": {
+            "lower": null,
+            "upper": null,
+            "lower_inc": false,
+            "upper_inc": false,
+            "unit": "kg"
+          },
+          "error_code": "range_unbounded"
+        }
+      ]
+    },
+    {
+      "id": "F07",
+      "t": "percentage",
+      "zh": "百分比",
+      "k": "yield_ratio",
+      "priority": "P1",
+      "definition": {
+        "field_id": "fld_yield_ratio",
+        "key": "yield_ratio",
+        "label": "百分比",
+        "type": "percentage",
+        "percentage": {
+          "v": 1,
+          "min_ratio": "0",
+          "max_ratio": "1",
+          "scale": 6,
+          "display_decimals": 2
+        }
+      },
+      "write": {
+        "ratio": "0.125"
+      },
+      "read": {
+        "type": "percentage",
+        "v": 1,
+        "ratio": "0.125000"
+      },
+      "query_ops": [
+        "eq",
+        "lt",
+        "lte",
+        "gt",
+        "gte",
+        "between"
+      ],
+      "cases": [
+        {
+          "id": "F07-P",
+          "valid": true,
+          "input": {
+            "ratio": "0.125"
+          },
+          "expected": {
+            "type": "percentage",
+            "v": 1,
+            "ratio": "0.125000"
+          }
+        },
+        {
+          "id": "F07-E1",
+          "valid": false,
+          "input": {
+            "ratio": "12.5"
+          },
+          "error_code": "ratio_bounds"
+        },
+        {
+          "id": "F07-E2",
+          "valid": false,
+          "input": {
+            "ratio": "12.5%"
+          },
+          "error_code": "decimal_invalid"
+        }
+      ]
+    },
+    {
+      "id": "F08",
+      "t": "multi_currency",
+      "zh": "多币金额与快照",
+      "k": "expense",
+      "priority": "P1",
+      "definition": {
+        "field_id": "fld_expense",
+        "key": "expense",
+        "label": "多币金额与快照",
+        "type": "multi_currency",
+        "multi_currency": {
+          "v": 1,
+          "currencies": [
+            "USD",
+            "GEL"
+          ],
+          "base_currency": "GEL",
+          "rate_policy": "posted_at",
+          "allow_negative": false
+        }
+      },
+      "write": {
+        "decimal": "10.01",
+        "currency": "USD",
+        "posted_at": "2026-12-20T12:00:00Z",
+        "quote_id": "q17"
+      },
+      "read": {
+        "type": "multi_currency",
+        "v": 1,
+        "decimal": "10.01",
+        "currency": "USD",
+        "posted_at": "2026-12-20T12:00:00Z",
+        "quote_id": "q17",
+        "base_currency": "GEL",
+        "base_decimal": "27.03",
+        "rate": "2.700000000000",
+        "direction": "USD/GEL",
+        "source": "fixture",
+        "effective_at": "2026-12-20T00:00:00Z",
+        "rounding": "half_up"
+      },
+      "query_ops": [
+        "currency_is",
+        "eq",
+        "lt",
+        "lte",
+        "gt",
+        "gte"
+      ],
+      "cases": [
+        {
+          "id": "F08-P",
+          "valid": true,
+          "input": {
+            "decimal": "10.01",
+            "currency": "USD",
+            "posted_at": "2026-12-20T12:00:00Z",
+            "quote_id": "q17"
+          },
+          "expected": {
+            "type": "multi_currency",
+            "v": 1,
+            "decimal": "10.01",
+            "currency": "USD",
+            "posted_at": "2026-12-20T12:00:00Z",
+            "quote_id": "q17",
+            "base_currency": "GEL",
+            "base_decimal": "27.03",
+            "rate": "2.700000000000",
+            "direction": "USD/GEL",
+            "source": "fixture",
+            "effective_at": "2026-12-20T00:00:00Z",
+            "rounding": "half_up"
+          }
+        },
+        {
+          "id": "F08-E1",
+          "valid": false,
+          "input": {
+            "decimal": "10.01",
+            "currency": "USD",
+            "posted_at": "2026-12-20T12:00:00Z",
+            "quote_id": "q17",
+            "rate": "1"
+          },
+          "error_code": "server_field_forbidden"
+        },
+        {
+          "id": "F08-E2",
+          "valid": false,
+          "input": {
+            "decimal": "10.01",
+            "currency": "USD",
+            "posted_at": "2026-12-20T12:00:00Z",
+            "quote_id": "missing"
+          },
+          "error_code": "quote_unavailable"
+        }
+      ]
+    },
+    {
+      "id": "F09",
+      "t": "tree_select",
+      "zh": "层级选择",
+      "k": "dept",
+      "priority": "P1",
+      "definition": {
+        "field_id": "fld_dept",
+        "key": "dept",
+        "label": "层级选择",
+        "type": "tree_select",
+        "tree_select": {
+          "v": 1,
+          "tree": "org",
+          "version": "r7",
+          "multiple": true,
+          "leaf_only": true,
+          "max_items": 8
+        }
+      },
+      "write": {
+        "tree": "org",
+        "version": "r7",
+        "ids": [
+          "d2"
+        ]
+      },
+      "read": {
+        "type": "tree_select",
+        "v": 1,
+        "tree": "org",
+        "version": "r7",
+        "ids": [
+          "d2"
+        ],
+        "paths": [
+          [
+            "root",
+            "d1",
+            "d2"
+          ]
+        ],
+        "labels": [
+          "质检组"
+        ]
+      },
+      "query_ops": [
+        "has_any",
+        "has_all",
+        "descendant_of"
+      ],
+      "cases": [
+        {
+          "id": "F09-P",
+          "valid": true,
+          "input": {
+            "tree": "org",
+            "version": "r7",
+            "ids": [
+              "d2"
+            ]
+          },
+          "expected": {
+            "type": "tree_select",
+            "v": 1,
+            "tree": "org",
+            "version": "r7",
+            "ids": [
+              "d2"
+            ],
+            "paths": [
+              [
+                "root",
+                "d1",
+                "d2"
+              ]
+            ],
+            "labels": [
+              "质检组"
+            ]
+          }
+        },
+        {
+          "id": "F09-E1",
+          "valid": false,
+          "input": {
+            "tree": "org",
+            "version": "r7",
+            "ids": [
+              "d1"
+            ]
+          },
+          "error_code": "node_not_leaf"
+        },
+        {
+          "id": "F09-E2",
+          "valid": false,
+          "input": {
+            "tree": "org",
+            "version": "r7",
+            "ids": [
+              "d2",
+              "d2"
+            ]
+          },
+          "error_code": "node_duplicate"
+        }
+      ]
+    },
+    {
+      "id": "F10",
+      "t": "resource",
+      "zh": "可分配资源",
+      "k": "room",
+      "priority": "P1",
+      "definition": {
+        "field_id": "fld_room",
+        "key": "room",
+        "label": "可分配资源",
+        "type": "resource",
+        "resource": {
+          "v": 1,
+          "pool": "rooms",
+          "kinds": [
+            "room"
+          ],
+          "booking": "optional"
+        }
+      },
+      "write": {
+        "pool": "rooms",
+        "resource_id": "r101"
+      },
+      "read": {
+        "type": "resource",
+        "v": 1,
+        "pool": "rooms",
+        "resource_id": "r101",
+        "kind": "room",
+        "label": "101 室",
+        "revision": "7"
+      },
+      "query_ops": [
+        "eq",
+        "in",
+        "pool_is"
+      ],
+      "cases": [
+        {
+          "id": "F10-P",
+          "valid": true,
+          "input": {
+            "pool": "rooms",
+            "resource_id": "r101"
+          },
+          "expected": {
+            "type": "resource",
+            "v": 1,
+            "pool": "rooms",
+            "resource_id": "r101",
+            "kind": "room",
+            "label": "101 室",
+            "revision": "7"
+          }
+        },
+        {
+          "id": "F10-E1",
+          "valid": false,
+          "input": {
+            "pool": "rooms",
+            "resource_id": "r102"
+          },
+          "error_code": "resource_inactive"
+        },
+        {
+          "id": "F10-E2",
+          "valid": false,
+          "input": {
+            "pool": "other",
+            "resource_id": "r101"
+          },
+          "error_code": "reference_unavailable"
+        }
+      ]
+    },
+    {
+      "id": "F11",
+      "t": "geometry",
+      "zh": "地理几何",
+      "k": "zone_area",
+      "priority": "P2",
+      "definition": {
+        "field_id": "fld_zone_area",
+        "key": "zone_area",
+        "label": "地理几何",
+        "type": "geometry",
+        "geometry": {
+          "v": 1,
+          "srid": 4326,
+          "shapes": [
+            "Polygon",
+            "MultiPolygon"
+          ],
+          "max_vertices": 5000
+        }
+      },
+      "write": {
+        "geojson": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                4,
+                0
+              ],
+              [
+                4,
+                4
+              ],
+              [
+                0,
+                4
+              ],
+              [
+                0,
+                0
+              ]
+            ],
+            [
+              [
+                1,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                2
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                1,
+                1
+              ]
+            ]
+          ]
+        }
+      },
+      "read": {
+        "type": "geometry",
+        "v": 1,
+        "geojson": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                4,
+                0
+              ],
+              [
+                4,
+                4
+              ],
+              [
+                0,
+                4
+              ],
+              [
+                0,
+                0
+              ]
+            ],
+            [
+              [
+                1,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                2
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                1,
+                1
+              ]
+            ]
+          ]
+        },
+        "bbox": [
+          0,
+          0,
+          4,
+          4
+        ]
+      },
+      "query_ops": [
+        "intersects",
+        "within",
+        "covers",
+        "bbox_intersects"
+      ],
+      "cases": [
+        {
+          "id": "F11-P",
+          "valid": true,
+          "input": {
+            "geojson": {
+              "type": "Polygon",
+              "coordinates": [
+                [
+                  [
+                    0,
+                    0
+                  ],
+                  [
+                    4,
+                    0
+                  ],
+                  [
+                    4,
+                    4
+                  ],
+                  [
+                    0,
+                    4
+                  ],
+                  [
+                    0,
+                    0
+                  ]
+                ],
+                [
+                  [
+                    1,
+                    1
+                  ],
+                  [
+                    1,
+                    2
+                  ],
+                  [
+                    2,
+                    2
+                  ],
+                  [
+                    2,
+                    1
+                  ],
+                  [
+                    1,
+                    1
+                  ]
+                ]
+              ]
+            }
+          },
+          "expected": {
+            "type": "geometry",
+            "v": 1,
+            "geojson": {
+              "type": "Polygon",
+              "coordinates": [
+                [
+                  [
+                    0,
+                    0
+                  ],
+                  [
+                    4,
+                    0
+                  ],
+                  [
+                    4,
+                    4
+                  ],
+                  [
+                    0,
+                    4
+                  ],
+                  [
+                    0,
+                    0
+                  ]
+                ],
+                [
+                  [
+                    1,
+                    1
+                  ],
+                  [
+                    1,
+                    2
+                  ],
+                  [
+                    2,
+                    2
+                  ],
+                  [
+                    2,
+                    1
+                  ],
+                  [
+                    1,
+                    1
+                  ]
+                ]
+              ]
+            },
+            "bbox": [
+              0,
+              0,
+              4,
+              4
+            ]
+          }
+        },
+        {
+          "id": "F11-E1",
+          "valid": false,
+          "input": {
+            "geojson": {
+              "type": "Polygon",
+              "coordinates": [
+                [
+                  [
+                    0,
+                    0
+                  ],
+                  [
+                    4,
+                    0
+                  ],
+                  [
+                    4,
+                    4
+                  ],
+                  [
+                    0,
+                    4
+                  ]
+                ]
+              ]
+            }
+          },
+          "error_code": "ring_not_closed"
+        },
+        {
+          "id": "F11-E2",
+          "valid": false,
+          "input": {
+            "geojson": {
+              "type": "Polygon",
+              "coordinates": [
+                [
+                  [
+                    0,
+                    0
+                  ],
+                  [
+                    4,
+                    4
+                  ],
+                  [
+                    0,
+                    4
+                  ],
+                  [
+                    4,
+                    0
+                  ],
+                  [
+                    0,
+                    0
+                  ]
+                ]
+              ]
+            }
+          },
+          "error_code": "geometry_invalid"
+        }
+      ]
+    },
+    {
+      "id": "F12",
+      "t": "external_reference",
+      "zh": "外部对象引用",
+      "k": "ticket",
+      "priority": "P1",
+      "definition": {
+        "field_id": "fld_ticket",
+        "key": "ticket",
+        "label": "外部对象引用",
+        "type": "external_reference",
+        "external_reference": {
+          "v": 1,
+          "connection": "erp",
+          "kinds": [
+            "ticket"
+          ],
+          "resolution": "verified"
+        }
+      },
+      "write": {
+        "connection": "erp",
+        "kind": "ticket",
+        "external_id": "00017",
+        "revision": "3"
+      },
+      "read": {
+        "type": "external_reference",
+        "v": 1,
+        "connection": "erp",
+        "kind": "ticket",
+        "external_id": "00017",
+        "revision": "3",
+        "label": "工单 17"
+      },
+      "query_ops": [
+        "eq",
+        "in",
+        "connection_is"
+      ],
+      "cases": [
+        {
+          "id": "F12-P",
+          "valid": true,
+          "input": {
+            "connection": "erp",
+            "kind": "ticket",
+            "external_id": "00017",
+            "revision": "3"
+          },
+          "expected": {
+            "type": "external_reference",
+            "v": 1,
+            "connection": "erp",
+            "kind": "ticket",
+            "external_id": "00017",
+            "revision": "3",
+            "label": "工单 17"
+          }
+        },
+        {
+          "id": "F12-E1",
+          "valid": false,
+          "input": {
+            "connection": "erp",
+            "kind": "ticket",
+            "external_id": "00017",
+            "revision": "3",
+            "url": "https://invalid.example"
+          },
+          "error_code": "unknown_member"
+        },
+        {
+          "id": "F12-E2",
+          "valid": false,
+          "input": {
+            "connection": "unbound",
+            "kind": "ticket",
+            "external_id": "00017",
+            "revision": "3"
+          },
+          "error_code": "reference_unavailable"
+        }
+      ]
+    }
+  ]
+}

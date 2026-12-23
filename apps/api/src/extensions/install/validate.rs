@@ -327,6 +327,7 @@ async fn check_binds(
                 "the form lacks fields the package requires or has them with another type",
             ));
         }
+        check_industry_bind_requirements(opened, name, &schema, out);
         out.binds.push(BindState {
             name: name.clone(),
             resolution: if matches!(resolution, Resolution::Create) {
@@ -341,6 +342,59 @@ async fn check_binds(
         out.resolutions.insert(name.clone(), resolution);
     }
     Ok(())
+}
+
+/// Checks every `contents/industry.json` field requirement targeting `bind_name` against the
+/// resolved form schema (both field type and required field-config keys/values).
+pub(super) fn check_industry_bind_requirements(opened: &Opened, bind_name: &str, schema: &Value, out: &mut Check) {
+    let Ok(Some(doc)) = opened.package.industry_contract_doc() else {
+        return;
+    };
+    let fields = schema.get("fields").and_then(Value::as_array);
+    for req in doc.fields.iter().filter(|f| f.bind == bind_name) {
+        let path = format!("/industry_contract/fields/{}.{}", req.bind, req.key);
+        let found = fields.and_then(|arr| {
+            arr.iter()
+                .find(|f| f.get("key").and_then(Value::as_str) == Some(&req.key))
+        });
+        let Some(field) = found else {
+            out.problems.push(Problem::new(
+                "industry_field_missing",
+                path,
+                format!("bind `{bind_name}` lacks required industry field `{}`", req.key),
+            ));
+            continue;
+        };
+        let actual_type = field.get("type").and_then(Value::as_str).unwrap_or("");
+        if actual_type != req.field_type {
+            out.problems.push(Problem::new(
+                "industry_field_type_mismatch",
+                path,
+                format!(
+                    "field `{}` has type `{actual_type}`, expected `{}`",
+                    req.key, req.field_type
+                ),
+            ));
+            continue;
+        }
+        if let Some(req_obj) = req.requires.as_object() {
+            let cfg_obj = field.get(&req.field_type).and_then(Value::as_object);
+            for (cfg_key, expected_val) in req_obj {
+                let actual_val = cfg_obj.and_then(|c| c.get(cfg_key)).or_else(|| field.get(cfg_key));
+                if actual_val != Some(expected_val) {
+                    out.problems.push(Problem::new(
+                        "industry_field_config_missing",
+                        format!("{path}/{cfg_key}"),
+                        format!(
+                            "field `{}` requires config `{cfg_key}={expected_val}`, found {}",
+                            req.key,
+                            actual_val.map_or_else(|| "null".to_string(), Value::to_string)
+                        ),
+                    ));
+                }
+            }
+        }
+    }
 }
 
 /// The fields a form schema lacks, and those it has with another type, against `requires_fields`.

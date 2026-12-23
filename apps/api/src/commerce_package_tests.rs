@@ -21,6 +21,13 @@ fn stage_package(dir: &Path) -> String {
             );
         }
     }
+    let industry_contract_file = source.join("contents/industry.json");
+    if industry_contract_file.is_file() {
+        files.insert(
+            "contents/industry.json".to_string(),
+            fs::read(industry_contract_file).unwrap(),
+        );
+    }
     let key = sv_package::keypair_from_pkcs8(&sv_package::generate_pkcs8().unwrap()).unwrap();
     fs::write(
         dir.join("commerce.svpkg"),

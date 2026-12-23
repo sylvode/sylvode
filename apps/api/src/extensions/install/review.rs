@@ -185,7 +185,19 @@ pub fn preview_digest(
             })
         })
         .collect();
-    let document = json!({
+    let industry_summary = opened.package.industry_contract_doc().ok().flatten().map(|doc| {
+        json!({
+            "schema": doc.schema,
+            "profile": doc.profile,
+            "profile_version": doc.profile_version,
+            "fields": doc.fields,
+            "services": doc.services,
+            "dependencies": doc.dependencies,
+            "public_fields": doc.public_fields,
+            "migrations": doc.migrations,
+        })
+    });
+    let mut document = json!({
         "domain": "sv.install_preview",
         "workspace_id": scope.workspace_id,
         "scope": {"kind": scope.kind, "project_id": scope.project_id},
@@ -208,6 +220,9 @@ pub fn preview_digest(
         "requests": requests,
         "project_settings": manifest.project.is_some().then_some("not_applied"),
     });
+    if let (Some(summary), Some(obj)) = (industry_summary, document.as_object_mut()) {
+        obj.insert("industry_contract".to_owned(), summary);
+    }
     jcs_digest(&document)
 }
 
@@ -265,6 +280,28 @@ pub fn preview(
         && let Some(target) = preview.as_object_mut()
     {
         target.insert("project_settings".to_owned(), json!("not_applied"));
+    }
+    if let Ok(Some(doc)) = opened.package.industry_contract_doc()
+        && let Some(target) = preview.as_object_mut()
+    {
+        let requires_human_approval = !doc.services.is_empty()
+            || !doc.dependencies.is_empty()
+            || !doc.public_fields.is_empty()
+            || !doc.migrations.is_empty();
+        target.insert(
+            "industry_contract".to_owned(),
+            json!({
+                "schema": doc.schema,
+                "profile": doc.profile,
+                "profile_version": doc.profile_version,
+                "fields": doc.fields,
+                "services": doc.services,
+                "dependencies": doc.dependencies,
+                "public_fields": doc.public_fields,
+                "migrations": doc.migrations,
+                "requires_human_approval": requires_human_approval,
+            }),
+        );
     }
     if let (Some(target), Some(extra)) = (preview.as_object_mut(), extras.as_object()) {
         for (key, value) in extra {

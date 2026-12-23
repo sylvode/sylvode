@@ -92,6 +92,7 @@ forms.records.read/children
 forms.records.read/events
 forms.records.read/links
 forms.records.read/list
+forms.records.read/query
 forms.records.read/recalculate_preview
 forms.records.read/signature_audit
 forms.records.read/validate

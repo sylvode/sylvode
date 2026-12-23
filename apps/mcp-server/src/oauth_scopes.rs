@@ -100,6 +100,16 @@ pub const WITHHELD_TOOLS: &[&str] = &[
     "form_records.child_archive",
     "form_records.child_restore",
     "form_records.aggregate",
+    "forms.field_types",
+    "forms.field_options",
+    "form_records.validate",
+    "form_records.query",
+    "industry.describe",
+    "industry.preview",
+    "industry.request",
+    "installations.preview",
+    "installations.request",
+    "installations.upgrade",
     "events.tail",
     "forms.validate_schema",
     "forms.validate_rules",
@@ -311,11 +321,11 @@ mod tests {
     #[test]
     fn the_first_release_exposes_exactly_these_totals() {
         assert_eq!(SCOPED_TOOLS.len(), 15);
-        assert_eq!(WITHHELD_TOOLS.len(), 170);
+        assert_eq!(WITHHELD_TOOLS.len(), 180);
         // The main registry and four search mode entry
         // tools are fully covered; the two extra names are Flow-only.
-        assert_eq!(crate::tools::get_all_tool_definitions().len(), 179);
-        assert_eq!(SCOPED_TOOLS.len() + WITHHELD_TOOLS.len(), 179 + 4 + 2);
+        assert_eq!(crate::tools::get_all_tool_definitions().len(), 189);
+        assert_eq!(SCOPED_TOOLS.len() + WITHHELD_TOOLS.len(), 189 + 4 + 2);
     }
 
     /// The five task tools are closed to every connected application, whatever its scopes, and

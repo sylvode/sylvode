@@ -39,7 +39,113 @@ export type FormFieldType =
 	| 'lookup'
 	| 'formula'
 	| 'ai_summary'
-	| 'secret';
+	| 'secret'
+	| 'quantity'
+	| 'date_range'
+	| 'datetime_range'
+	| 'duration'
+	| 'coded_value'
+	| 'numeric_range'
+	| 'percentage'
+	| 'multi_currency'
+	| 'tree_select'
+	| 'resource'
+	| 'geometry'
+	| 'external_reference';
+
+export interface QuantityFieldConfig {
+	v?: number;
+	dimension: string;
+	units: string[];
+	base_unit: string;
+	unit_set: string;
+	scale?: number;
+	allow_negative?: boolean;
+}
+
+export interface DateRangeFieldConfig {
+	v?: number;
+	bounds: '[)';
+	max_days?: number;
+	zone?: string;
+}
+
+export interface DateTimeRangeFieldConfig {
+	v?: number;
+	bounds: '[)';
+	zones?: string[];
+	precision?: 'ms' | 's';
+}
+
+export interface DurationFieldConfig {
+	v?: number;
+	allow_negative?: boolean;
+	max_ms?: string | number;
+	display_unit?: string;
+}
+
+export interface CodedValueFieldConfig {
+	v?: number;
+	systems: string[];
+	versions: string[];
+	binding?: 'required' | 'extensible';
+}
+
+export interface NumericRangeFieldConfig {
+	v?: number;
+	dimension: string;
+	base_unit: string;
+	unit_set: string;
+	units: string[];
+	scale?: number;
+	allow_unbounded?: boolean;
+}
+
+export interface PercentageFieldConfig {
+	v?: number;
+	min_ratio?: string;
+	max_ratio?: string;
+	scale?: number;
+	display_decimals?: number;
+}
+
+export interface MultiCurrencyFieldConfig {
+	v?: number;
+	currencies: string[];
+	base_currency: string;
+	rate_policy?: string;
+	allow_negative?: boolean;
+}
+
+export interface TreeSelectFieldConfig {
+	v?: number;
+	tree: string;
+	version: string;
+	multiple?: boolean;
+	leaf_only?: boolean;
+	max_items?: number;
+}
+
+export interface ResourceFieldConfig {
+	v?: number;
+	pool: string;
+	kinds: string[];
+	booking?: string;
+}
+
+export interface GeometryFieldConfig {
+	v?: number;
+	srid?: number;
+	shapes?: string[];
+	max_vertices?: number;
+}
+
+export interface ExternalReferenceFieldConfig {
+	v?: number;
+	connection: string;
+	kinds: string[];
+	resolution?: string;
+}
 
 export interface AmountFieldConfig {
 	currency?: string;
@@ -73,6 +179,18 @@ export interface FormField {
 	option_descriptions?: Record<string, string>;
 	option_groups?: Record<string, string>;
 	amount?: AmountFieldConfig;
+	quantity?: QuantityFieldConfig;
+	date_range?: DateRangeFieldConfig;
+	datetime_range?: DateTimeRangeFieldConfig;
+	duration?: DurationFieldConfig;
+	coded_value?: CodedValueFieldConfig;
+	numeric_range?: NumericRangeFieldConfig;
+	percentage?: PercentageFieldConfig;
+	multi_currency?: MultiCurrencyFieldConfig;
+	tree_select?: TreeSelectFieldConfig;
+	resource?: ResourceFieldConfig;
+	geometry?: GeometryFieldConfig;
+	external_reference?: ExternalReferenceFieldConfig;
 	placeholder?: string;
 	help_text?: string;
 	/** Changed by no caller; only defaults and server computations write it. */
@@ -1360,5 +1478,146 @@ export const formsApi = {
 		}
 	): Promise<ApiResult<FormRecordLink>> {
 		return apiClient.post<FormRecordLink>(`/api/v1/form-records/${recordId}/links`, data);
+	},
+
+	getFieldTypesV2(contract: 1 | 2 = 2): Promise<ApiResult<FieldTypeDocument>> {
+		return apiClient.get<FieldTypeDocument>(`/api/v1/field-types?contract=${contract}`);
+	},
+
+	getFieldOptions(
+		formId: string,
+		data: {
+			field_id: string;
+			q?: string;
+			parent_id?: string;
+			cursor?: number;
+			limit?: number;
+			context?: Record<string, unknown>;
+		}
+	): Promise<
+		ApiResult<{
+			items: Record<string, unknown>[];
+			next_cursor?: number | null;
+			source_revision?: string;
+			expires_at?: string | null;
+		}>
+	> {
+		return apiClient.post(`/api/v1/forms/${formId}/field-options`, data);
+	},
+
+	validateFormRecord(
+		formId: string,
+		data: {
+			mode?: 'create' | 'update';
+			record_id?: string;
+			values: Record<string, unknown>;
+			schema?: Record<string, unknown>;
+		}
+	): Promise<
+		ApiResult<{
+			valid: boolean;
+			normalized_values?: Record<string, unknown>;
+			errors?: Array<{
+				field_id?: string;
+				field_key?: string;
+				path?: string;
+				code: string;
+				message?: string;
+			}>;
+		}>
+	> {
+		return apiClient.post(`/api/v1/forms/${formId}/validate`, data);
+	},
+
+	queryFormRecords(
+		formId: string,
+		data: {
+			contract?: 2;
+			view_id?: string;
+			filter?: Record<string, unknown> | null;
+			record_ids?: string[];
+			sort?: Array<{ field_id?: string; field?: string; dir?: 'asc' | 'desc' }>;
+			group_by?: Array<{ field_id?: string; field?: string }>;
+			metrics?: Array<{
+				op: 'sum' | 'avg' | 'min' | 'max' | 'count';
+				field_id?: string;
+				field?: string;
+				alias?: string;
+			}>;
+			page?: number;
+			per_page?: number;
+			include_archived?: boolean;
+		}
+	): Promise<
+		ApiResult<{
+			items: Record<string, unknown>[];
+			page: number;
+			per_page: number;
+			total: number;
+			total_pages: number;
+			metrics?: Record<string, unknown>;
+			groups?: Record<string, unknown>[];
+		}>
+	> {
+		return apiClient.post(`/api/v1/forms/${formId}/records/query`, {
+			contract: 2,
+			...data
+		});
+	},
+
+	startProjectionBackfill(formId: string): Promise<ApiResult<Record<string, unknown>>> {
+		return apiClient.post(`/api/v1/forms/${formId}/projections/backfill`, {});
+	},
+
+	previewFormMigration(
+		formId: string,
+		data: Record<string, unknown>
+	): Promise<ApiResult<Record<string, unknown>>> {
+		return apiClient.post(`/api/v1/forms/${formId}/migrations/preview`, data);
+	},
+
+	describeIndustry(
+		projectId: string,
+		formId?: string
+	): Promise<ApiResult<Record<string, unknown>>> {
+		const q = formId ? `?form_id=${encodeURIComponent(formId)}` : '';
+		return apiClient.get(`/api/v1/projects/${projectId}/industry${q}`);
+	},
+
+	previewIndustryAction(
+		projectId: string,
+		data: {
+			profile: string;
+			action: string;
+			record_id?: string;
+			expected_revision?: string;
+			inputs?: Record<string, unknown>;
+		}
+	): Promise<ApiResult<Record<string, unknown>>> {
+		return apiClient.post(`/api/v1/projects/${projectId}/industry/preview`, data);
+	},
+
+	requestIndustryAction(
+		projectId: string,
+		data: {
+			profile: string;
+			action: string;
+			record_id?: string;
+			expected_revision?: string;
+			inputs?: Record<string, unknown>;
+			preview_digest: string;
+			idempotency_key: string;
+		}
+	): Promise<ApiResult<Record<string, unknown>>> {
+		return apiClient.post(`/api/v1/projects/${projectId}/industry/requests`, data);
+	},
+
+	getIndustryCommandStatus(
+		projectId: string,
+		idempotencyKey: string
+	): Promise<ApiResult<Record<string, unknown>>> {
+		return apiClient.get(
+			`/api/v1/projects/${projectId}/industry/commands/${encodeURIComponent(idempotencyKey)}`
+		);
 	}
 };

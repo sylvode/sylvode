@@ -13,7 +13,7 @@ const constants = await import('../../src/lib/forms/page-constants');
 const suite = new Suite('forms-page/page-constants');
 
 suite.check(
-	'fieldTypeOptions lists the 31 field types in designer order without duplicates',
+	'fieldTypeOptions lists the 43 designer field types in order without duplicates',
 	() => {
 		assertDeepEqual(
 			constants.fieldTypeOptions,
@@ -48,12 +48,24 @@ suite.check(
 				'lookup',
 				'formula',
 				'ai_summary',
-				'secret'
+				'secret',
+				'quantity',
+				'date_range',
+				'datetime_range',
+				'duration',
+				'coded_value',
+				'numeric_range',
+				'percentage',
+				'multi_currency',
+				'tree_select',
+				'resource',
+				'geometry',
+				'external_reference'
 			],
 			'field types'
 		);
-		assertEqual(constants.fieldTypeOptions.length, 31, 'count');
-		assertEqual(new Set(constants.fieldTypeOptions).size, 31, 'no duplicates');
+		assertEqual(constants.fieldTypeOptions.length, 43, 'count');
+		assertEqual(new Set(constants.fieldTypeOptions).size, 43, 'no duplicates');
 	}
 );
 
@@ -139,7 +151,7 @@ suite.check('recordPageSize is 20', () => {
 	assertEqual(constants.recordPageSize, 20, 'page size');
 });
 
-suite.check('SORTABLE_TYPES holds exactly the eleven sortable field types', () => {
+suite.check('SORTABLE_TYPES holds exactly the seventeen sortable field types', () => {
 	assertDeepEqual(
 		Array.from(constants.SORTABLE_TYPES).sort(),
 		[
@@ -147,9 +159,15 @@ suite.check('SORTABLE_TYPES holds exactly the eleven sortable field types', () =
 			'amount',
 			'boolean',
 			'date',
+			'date_range',
 			'datetime',
+			'datetime_range',
+			'duration',
 			'integer',
+			'multi_currency',
 			'number',
+			'percentage',
+			'quantity',
 			'rich_text',
 			'single_select',
 			'text',

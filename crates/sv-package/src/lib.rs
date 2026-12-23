@@ -7,6 +7,7 @@
 
 mod container;
 mod error;
+mod industry;
 mod manifest;
 mod sign;
 mod strict;
@@ -18,6 +19,11 @@ pub use container::{
     has_custom_frame, pack, unpack, validate_entry_path,
 };
 pub use error::{ErrorCode, PackageError, Result};
+pub use industry::{
+    INDUSTRY_CONTRACT_PATH, INDUSTRY_CONTRACT_SCHEMA, IndustryContract, IndustryContractDoc, IndustryDependency,
+    IndustryFieldReq, IndustryMigrationHint, IndustryServiceBinding, KNOWN_DEPENDENCY_KINDS, KNOWN_FIELD_TYPES_V2,
+    KNOWN_INDUSTRY_SERVICES, MAX_INDUSTRY_CONTRACT_BYTES, parse_and_validate_industry_doc, validate_contract_decl,
+};
 pub use manifest::{
     ActionEntry, Bind, CANONICAL_REGIONS, Compat, EgressRule, ISO4217_CURRENCIES, JobSubscription, Kind, LayoutEntry,
     MAX_CONFIG_SCHEMA_BYTES, MAX_CONFIG_SCHEMA_DEPTH, MAX_CONFIG_SCHEMA_NODES, MAX_DISPLAY_LOCALES, MAX_EGRESS_RULES,

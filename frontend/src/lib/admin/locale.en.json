@@ -2,7 +2,7 @@
 	"agentTypes": {
 		"runner": "Runner",
 		"openclaw": "OpenClaw",
-		"openprx": "OpenPRX",
+		"openprx": "PRX",
 		"webhook": "Webhook",
 		"custom": "Custom"
 	},

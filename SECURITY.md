@@ -21,7 +21,7 @@ Please do not open a public issue, pull request or discussion for a security pro
 
 Report it privately through GitHub's private vulnerability reporting: open the repository's
 **Security** tab and choose **Report a vulnerability**
-(<https://github.com/openprx/sylvode/security/advisories/new>).
+(<https://github.com/sylvode/sylvode/security/advisories/new>).
 
 You can also write to `soc@sylvode.org`. Do not put exploit details in any public channel while you wait for an answer.
 

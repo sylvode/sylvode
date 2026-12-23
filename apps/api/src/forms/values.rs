@@ -13,9 +13,31 @@ use serde_json::{Map, Value};
 
 use super::{
     rules::{FieldError, FieldErrors, Stage},
-    schema::{FormField, parse_fields},
-    types::{TypeError, field_type},
+    schema::{FormField, parse_fields, schema_min_contract},
+    types::{
+        TypeError,
+        catalog_ctx::{BuiltinOnlyResolver, FieldDependencyResolver},
+        field_type, normalize_with_resolver,
+    },
 };
+use crate::error::ApiError;
+
+/// Refuses an unnegotiated v1 client attempting to write to a schema requiring contract v2 (`C04`).
+pub fn ensure_contract_compatible(schema: &Value, negotiated_contract: u32) -> Result<(), ApiError> {
+    let required = schema_min_contract(schema);
+    if negotiated_contract < required {
+        return Err(ApiError::Coded {
+            status: 400,
+            code: "client_upgrade_required",
+            message: format!("form schema requires field contract v{required}; send X-SV-Field-Contract: {required}"),
+            details: Some(serde_json::json!({
+                "required_contract": required,
+                "client_contract": negotiated_contract,
+            })),
+        });
+    }
+    Ok(())
+}
 
 /// The outcome of normalizing a record write.
 ///
@@ -84,6 +106,16 @@ pub fn normalize_record_values_report(
     schema: &Value,
     values: Value,
     existing_values: Option<&Value>,
+) -> Result<NormalizedValues, FieldErrors> {
+    normalize_record_values_report_with_resolver(schema, values, existing_values, &BuiltinOnlyResolver)
+}
+
+/// Normalizes a record write using a tenant-scoped [`FieldDependencyResolver`] for all v2 types.
+pub fn normalize_record_values_report_with_resolver(
+    schema: &Value,
+    values: Value,
+    existing_values: Option<&Value>,
+    resolver: &dyn FieldDependencyResolver,
 ) -> Result<NormalizedValues, FieldErrors> {
     let Some(input) = values.as_object() else {
         return Err(whole_write_error("values must be a JSON object"));
@@ -171,8 +203,12 @@ pub fn normalize_record_values_report(
         let Some(raw_value) = raw else {
             continue;
         };
-        let value = match normalize_field_value(field, raw_value, existing_values.and_then(|item| item.get(&field.key)))
-        {
+        let value = match normalize_field_value_with_resolver(
+            field,
+            raw_value,
+            existing_values.and_then(|item| item.get(&field.key)),
+            resolver,
+        ) {
             Ok(value) => value,
             Err(error) => {
                 errors.push(FieldError::new(
@@ -214,6 +250,27 @@ pub(crate) fn normalize_field_value(
     raw: &Value,
     existing: Option<&Value>,
 ) -> Result<Value, TypeError> {
+    normalize_field_value_with_resolver(field, raw, existing, &BuiltinOnlyResolver)
+}
+
+/// The type check and canonical form of one value with a scoped dependency resolver.
+pub(crate) fn normalize_field_value_with_resolver(
+    field: &FormField,
+    raw: &Value,
+    existing: Option<&Value>,
+    resolver: &dyn FieldDependencyResolver,
+) -> Result<Value, TypeError> {
+    // Preserve frozen FX snapshot when an update echoes an identical stored multi_currency value
+    // or leaves it unchanged; client attempts to forge server fields are still refused inside normalize.
+    if field.field_type == "multi_currency"
+        && let Some(prior) = existing
+        && prior == raw
+    {
+        return Ok(prior.clone());
+    }
+    if super::types::is_v2_extended_type(&field.field_type) {
+        return normalize_with_resolver(field, raw, existing, resolver);
+    }
     field_type(&field.field_type)
         .ok_or(TypeError::Mismatch)?
         .normalize(field, raw, existing)

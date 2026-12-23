@@ -66,6 +66,20 @@
         "key": "body",
         "label": "Body",
         "type": "textarea"
+      },
+      {
+        "field_id": "fld_shipment_event_shipment_ref",
+        "key": "shipment_ref",
+        "label": "Carrier shipment reference",
+        "type": "external_reference",
+        "external_reference": {
+          "v": 1,
+          "connection": "carrier_gateway",
+          "kinds": [
+            "shipment"
+          ],
+          "resolution": "verified"
+        }
       }
     ]
   }

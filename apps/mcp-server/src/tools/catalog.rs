@@ -154,6 +154,11 @@ pub static CATEGORIES: &[Category] = &[
         summary: "Composable workspace spaces, module mounts, presets and cross-entity links",
     },
     Category {
+        name: "industry",
+        title: "Industry services & installations",
+        summary: "Closed-set industry actions (describe, preview, request) and package installation lifecycle",
+    },
+    Category {
         name: "tasks",
         title: "Agent tasks",
         summary: "The protocol of tasks assigned to a bot: get, acknowledge, report progress, complete, fail",
@@ -179,6 +184,26 @@ pub static POST_READ_ENDPOINTS: &[(&str, &str)] = &[
     (
         "forms.validate_rules",
         "POST /api/v1/forms/rules/validate (rules and samples in the body, answers a report, stores nothing)",
+    ),
+    (
+        "forms.field_options",
+        "POST /api/v1/forms/{form_id}/field-options (returns paginated tenant-scoped options, stores nothing)",
+    ),
+    (
+        "form_records.validate",
+        "POST /api/v1/forms/{form_id}/validate (dry-run validation of create/update payload, stores nothing)",
+    ),
+    (
+        "form_records.query",
+        "POST /api/v1/forms/{form_id}/records/query (typed filter, sort, group and exact metrics, stores nothing)",
+    ),
+    (
+        "industry.preview",
+        "POST /api/v1/projects/{project_id}/industry/preview (dry-run simulation returning preview_digest, stores nothing)",
+    ),
+    (
+        "installations.preview",
+        "POST /api/v1/workspaces/{workspace_id}/installations/preview (dry-run installation preview, stores nothing)",
     ),
     // POST /api/v1/layouts/validate: the validator of sv.layout.v1. The handler stores nothing; the POST
     // carries the spec.
@@ -496,6 +521,34 @@ pub static CATALOG: &[ToolMeta] = &[
         keywords: &["sum", "total", "average", "count", "statistics"],
     },
     ToolMeta {
+        name: "forms.field_types",
+        category: "forms",
+        access: Access::Read,
+        summary: "Read the global field type catalog for contract v1 or v2",
+        keywords: &["field types", "contract", "v2", "capabilities", "descriptors"],
+    },
+    ToolMeta {
+        name: "forms.field_options",
+        category: "forms",
+        access: Access::Read,
+        summary: "Fetch paginated selectable options for a form field",
+        keywords: &["options", "units", "codes", "tree", "resources", "quotes"],
+    },
+    ToolMeta {
+        name: "form_records.validate",
+        category: "forms",
+        access: Access::Read,
+        summary: "Dry-run validate a create or update record payload without writing",
+        keywords: &["validate record", "dry run", "field errors", "normalize"],
+    },
+    ToolMeta {
+        name: "form_records.query",
+        category: "forms",
+        access: Access::Read,
+        summary: "Query form records with contract v2 typed filters, sorts, groups, and exact metrics",
+        keywords: &["typed query", "filter", "metrics", "pivot", "aggregate"],
+    },
+    ToolMeta {
         name: "events.tail",
         category: "forms",
         access: Access::Read,
@@ -533,6 +586,48 @@ pub static CATALOG: &[ToolMeta] = &[
             "new form for review",
             "change fields for review",
         ],
+    },
+    ToolMeta {
+        name: "industry.describe",
+        category: "industry",
+        access: Access::Read,
+        summary: "Describe active industry profiles, actions, and dependencies for a project",
+        keywords: &["industry", "profiles", "actions", "services"],
+    },
+    ToolMeta {
+        name: "industry.preview",
+        category: "industry",
+        access: Access::Read,
+        summary: "Simulate a closed-set industry action and obtain preview_digest",
+        keywords: &["industry preview", "dry run", "conflicts", "digest"],
+    },
+    ToolMeta {
+        name: "industry.request",
+        category: "industry",
+        access: Access::Write,
+        summary: "Execute or queue a preview-bound industry action with idempotency_key",
+        keywords: &["industry request", "reserve", "post", "dispatch"],
+    },
+    ToolMeta {
+        name: "installations.preview",
+        category: "industry",
+        access: Access::Read,
+        summary: "Preview installing a signed .svpkg package and compute preview_digest",
+        keywords: &["install preview", "package", "bind_map", "digest"],
+    },
+    ToolMeta {
+        name: "installations.request",
+        category: "industry",
+        access: Access::Write,
+        summary: "Submit a signed package installation request for human approval",
+        keywords: &["install request", "package", "approval"],
+    },
+    ToolMeta {
+        name: "installations.upgrade",
+        category: "industry",
+        access: Access::Write,
+        summary: "Request a new generation upgrade for an existing package installation",
+        keywords: &["upgrade installation", "generation", "package"],
     },
     ToolMeta {
         name: "layouts.validate",
@@ -1587,7 +1682,7 @@ mod tests {
     use serde_json::json;
     use std::collections::BTreeSet;
 
-    const FROZEN_CATEGORIES: [&str; 21] = [
+    const FROZEN_CATEGORIES: [&str; 22] = [
         "projects",
         "project_types",
         "context",
@@ -1608,6 +1703,7 @@ mod tests {
         "workspace",
         "flow",
         "spaces",
+        "industry",
         "tasks",
     ];
 
@@ -2017,6 +2113,18 @@ mod tests {
         (
             "assembly.commit",
             "workspace admin atomic assembly commit; refused for runner bots",
+        ),
+        (
+            "installations.preview",
+            "workspace package installation preview requires workspace-level admin/bot scope; refused for runner bots",
+        ),
+        (
+            "installations.request",
+            "workspace package installation request requires workspace-level admin/bot scope; refused for runner bots",
+        ),
+        (
+            "installations.upgrade",
+            "workspace package generation upgrade requires workspace-level admin/bot scope; refused for runner bots",
         ),
     ];
 

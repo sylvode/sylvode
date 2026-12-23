@@ -1,0 +1,50 @@
+{
+  "schema": "sv.industry.v1",
+  "profile": "customer-delivery",
+  "profile_version": "2.0.0",
+  "fields": [
+    {
+      "bind": "delivery_milestone",
+      "key": "release_ref",
+      "type": "external_reference",
+      "requires": {
+        "connection": "release_registry",
+        "kinds": [
+          "release"
+        ]
+      }
+    },
+    {
+      "bind": "delivery_milestone",
+      "key": "acceptance_window",
+      "type": "date_range",
+      "requires": {
+        "bounds": "[)"
+      }
+    }
+  ],
+  "services": [
+    {
+      "id": "delivery_signoff",
+      "version": "1.0.0",
+      "action": "record_signoff"
+    }
+  ],
+  "dependencies": [
+    {
+      "kind": "connector",
+      "id": "release_registry",
+      "revision": "1"
+    }
+  ],
+  "public_fields": [],
+  "migrations": [
+    {
+      "bind": "delivery_milestone",
+      "target_field": "acceptance_window",
+      "source_field": "planned_date",
+      "mode": "incremental_only",
+      "note": "Legacy planned_date remains the planned date; acceptance_window tracks customer acceptance."
+    }
+  ]
+}

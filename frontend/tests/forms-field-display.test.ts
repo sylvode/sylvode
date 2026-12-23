@@ -255,6 +255,97 @@ const CASES: Record<FormFieldType, Case> = {
 		value: { set: true, updated_at: '2026-01-01T00:00:00Z', updated_by: null, unavailable: false },
 		kind: 'secret',
 		copy: null
+	},
+	quantity: {
+		field: field('mass', 'quantity'),
+		value: { decimal: '500', unit: 'g', base_decimal: '0.500000', base_unit: 'kg' },
+		kind: 'text',
+		copy: '500 g (0.500000 kg)',
+		text: '500 g'
+	},
+	date_range: {
+		field: field('stay', 'date_range'),
+		value: { start: '2026-12-20', end: '2026-12-22', bounds: '[)', days: 2 },
+		kind: 'text',
+		copy: '2026-12-20 → 2026-12-22 [) (2d)',
+		text: '2026-12-20'
+	},
+	datetime_range: {
+		field: field('slot', 'datetime_range'),
+		value: {
+			start: '2026-03-08T01:30:00-05:00',
+			end: '2026-03-08T03:30:00-04:00',
+			zone: 'America/New_York'
+		},
+		kind: 'text',
+		copy: '2026-03-08T01:30:00-05:00 → 2026-03-08T03:30:00-04:00 [America/New_York]',
+		text: 'America/New_York'
+	},
+	duration: {
+		field: field('downtime', 'duration'),
+		value: { ms: '5400000' },
+		kind: 'text',
+		copy: '1h 30m 0s',
+		text: '1h 30m'
+	},
+	coded_value: {
+		field: field('fault', 'coded_value'),
+		value: { system: 'urn:sv:fixture:fault', version: '2026.1', code: 'B01', display: 'Belt slip' },
+		kind: 'text',
+		copy: 'B01 — Belt slip',
+		text: 'B01'
+	},
+	numeric_range: {
+		field: field('limit_mass', 'numeric_range'),
+		value: { lower: null, upper: '5', lower_inc: false, upper_inc: false, unit: 'kg' },
+		kind: 'text',
+		copy: '< 5 kg',
+		text: '< 5 kg'
+	},
+	percentage: {
+		field: field('yield_ratio', 'percentage', { percentage: { display_decimals: 2 } }),
+		value: { ratio: '0.125' },
+		kind: 'number',
+		copy: '0.125',
+		text: '12.50%'
+	},
+	multi_currency: {
+		field: field('expense', 'multi_currency'),
+		value: { decimal: '10.01', currency: 'USD', base_decimal: '27.03', base_currency: 'GEL' },
+		kind: 'text',
+		copy: '10.01 USD (≈ 27.03 GEL)',
+		text: '27.03 GEL'
+	},
+	tree_select: {
+		field: field('dept', 'tree_select'),
+		value: { tree: 'org', version: 'r7', ids: ['d2'], paths: [['root', 'd2']] },
+		kind: 'text',
+		copy: 'root / d2',
+		text: 'root / d2'
+	},
+	resource: {
+		field: field('room', 'resource'),
+		value: { pool: 'rooms', resource_id: 'r101', label: 'Room 101' },
+		kind: 'text',
+		copy: 'Room 101 (rooms)',
+		text: 'Room 101'
+	},
+	geometry: {
+		field: field('zone_area', 'geometry'),
+		value: {
+			geojson: { type: 'Point', coordinates: [44.8, 41.7] },
+			bbox: [44.8, 41.7, 44.8, 41.7]
+		},
+		kind: 'text',
+		copy: 'Point bbox[44.8, 41.7, 44.8, 41.7]',
+		text: 'Point'
+	},
+	external_reference: {
+		field: field('ticket', 'external_reference'),
+		value: { connection: 'erp', kind: 'ticket', external_id: '00017', label: 'Ticket 17' },
+		kind: 'text',
+		copy: 'Ticket 17 (00017)',
+		text: '00017'
 	}
 };
 
@@ -268,7 +359,7 @@ suite.check('every field type the product defines has a presentation', () => {
 		[...FORM_FIELD_TYPES].sort(),
 		'renderer table matches FORM_FIELD_TYPES'
 	);
-	assertEqual(FORM_FIELD_TYPES.length, 32, 'the union has 32 members');
+	assertEqual(FORM_FIELD_TYPES.length, 44, 'the union has 44 members');
 });
 
 for (const type of FORM_FIELD_TYPES) {

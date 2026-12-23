@@ -92,6 +92,56 @@
           "approved",
           "signed"
         ]
+      },
+      {
+        "field_id": "fld_contract_term",
+        "key": "term",
+        "label": "Contract term",
+        "type": "date_range",
+        "date_range": {
+          "v": 1,
+          "bounds": "[)",
+          "max_days": 3660,
+          "zone": "UTC"
+        }
+      },
+      {
+        "field_id": "fld_contract_expense",
+        "key": "expense",
+        "label": "Multi-currency amount",
+        "type": "multi_currency",
+        "multi_currency": {
+          "v": 1,
+          "currencies": [
+            "GEL",
+            "USD",
+            "EUR",
+            "CNY"
+          ],
+          "base_currency": "GEL",
+          "rate_policy": "posted_at",
+          "allow_negative": false
+        }
+      },
+      {
+        "field_id": "fld_contract_document_ref",
+        "key": "document_ref",
+        "label": "Document reference",
+        "type": "external_reference",
+        "external_reference": {
+          "v": 1,
+          "connection": "dms",
+          "kinds": [
+            "contract_doc"
+          ],
+          "resolution": "verified"
+        }
+      },
+      {
+        "field_id": "fld_contract_signed_revision",
+        "key": "signed_revision",
+        "label": "Signed revision",
+        "type": "text"
       }
     ]
   },
@@ -108,7 +158,11 @@
           "signing_entity",
           "start_date",
           "end_date",
-          "attachment"
+          "attachment",
+          "term",
+          "expense",
+          "document_ref",
+          "signed_revision"
         ]
       }
     ]

@@ -58,6 +58,24 @@
         "default": {
           "value": 0
         }
+      },
+      {
+        "field_id": "fld_variant_measured_qty",
+        "key": "measured_qty",
+        "label": "Measured unit quantity",
+        "type": "quantity",
+        "quantity": {
+          "v": 1,
+          "dimension": "mass",
+          "units": [
+            "g",
+            "kg"
+          ],
+          "base_unit": "kg",
+          "unit_set": "mass@1",
+          "scale": 6,
+          "allow_negative": false
+        }
       }
     ]
   }

@@ -4,11 +4,18 @@ use serde::Deserialize;
 use serde_json::{Value, json};
 
 /// Shared contract note for every tool that writes form field values.
-const VALUES_CONTRACT: &str = "Field values keyed by field key. Read the target schema with forms.get first. \
+const VALUES_CONTRACT: &str = "Field values keyed by field key. Read the target schema with forms.get first (and call \
+forms.field_types with contract=2 plus forms.field_options for v2 extended fields). \
 amount and number fields must be decimal strings (\"125000.00\"), never JSON numbers; integer, rating and \
 progress fields take JSON numbers; multi_select takes a string array; signature takes a string; formula \
 fields are server-computed and ignored on write; secret fields are write-only here: send a non-empty string to \
-set or replace, null to clear, and read back only a `secrets` marker (set, updated_at), never the value.";
+set or replace, null to clear, and read back only a `secrets` marker (set, updated_at), never the value. \
+Contract v2 extended fields take typed objects: quantity ({decimal, unit}), date_range ({start, end}), \
+datetime_range ({start, end, zone}), duration ({ms}), coded_value ({system, version, code}), \
+numeric_range ({min_decimal, max_decimal, bounds, unit}), percentage ({ratio}), \
+multi_currency ({decimal, currency, posted_at, quote_id?}), tree_select ({tree, version, ids}), \
+resource ({pool, resource_id}), geometry ({geojson}), external_reference ({connection, kind, external_id, revision?}); \
+never submit server-derived keys (base_decimal, rate, elapsed_ms, paths, display, label, bbox).";
 
 fn pretty(value: &Value) -> String {
     serde_json::to_string_pretty(value).unwrap_or_default()
@@ -535,7 +542,7 @@ pub fn export_form_records_tool() -> ToolDefinition {
                 "form_id": { "type": "string" },
                 "view_id": { "type": "string", "description": "Optional saved view UUID for column selection" },
                 "columns": { "type": "string", "description": "Optional comma-separated field keys" },
-                "format": { "type": "string", "enum": ["csv", "json"], "description": "Export payload format" },
+                "format": { "type": "string", "enum": ["csv", "json", "typed_json"], "description": "Export payload format (typed_json includes contract v2 input/snapshot split and roundtrip flag)" },
                 "scope": { "type": "string", "enum": ["view", "all_accessible"], "description": "Use saved-view filters or all accessible records" },
                 "include_archived": { "type": "boolean", "description": "Include archived records; requires form admin scope" },
                 "limit": { "type": "integer", "minimum": 1, "maximum": 50000, "description": "Maximum rows to export. Defaults to 5000 when omitted, hard maximum 50000. Compare the row count against forms.schema_summary to detect truncation" }
@@ -658,6 +665,11 @@ and cannot be revealed through MCP."
                 "idempotency_key": {
                     "type": "string",
                     "description": "Optional write receipt key for retry-safe automation"
+                },
+                "expected_schema_version": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "description": "Optional schema version precondition; returns schema_conflict if the form schema changed"
                 }
             },
             "required": ["form_id", "values"]
@@ -691,6 +703,15 @@ must use decimal strings, not JSON numbers. Secret fields can only be set (non-e
                 "idempotency_key": {
                     "type": "string",
                     "description": "Optional write receipt key for retry-safe automation"
+                },
+                "expected_updated_at": {
+                    "type": "string",
+                    "description": "Optional optimistic concurrency timestamp from the prior read"
+                },
+                "expected_schema_version": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "description": "Optional schema version precondition; returns schema_conflict if stale"
                 }
             },
             "required": ["record_id"]
@@ -933,6 +954,7 @@ struct CreateRecordInput {
     title: Option<String>,
     source: Option<Value>,
     idempotency_key: Option<String>,
+    expected_schema_version: Option<i32>,
     #[serde(default)]
     deferred_secret_fields: Vec<String>,
 }
@@ -962,6 +984,8 @@ struct UpdateRecordInput {
     title: Option<String>,
     source: Option<Value>,
     idempotency_key: Option<String>,
+    expected_updated_at: Option<String>,
+    expected_schema_version: Option<i32>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -1436,7 +1460,8 @@ pub async fn create_form_record(client: &SylvodeClient, args: Value) -> CallTool
         "values": input.values,
         "title": input.title,
         "source": input.source,
-        "idempotency_key": input.idempotency_key
+        "idempotency_key": input.idempotency_key,
+        "expected_schema_version": input.expected_schema_version
     });
     if !input.deferred_secret_fields.is_empty()
         && let Some(object) = body.as_object_mut()
@@ -1454,12 +1479,14 @@ pub async fn update_form_record(client: &SylvodeClient, args: Value) -> CallTool
         Ok(value) => value,
         Err(err) => return err,
     };
-    let body = json!({
+    let body = drop_nulls(json!({
         "values": input.values,
         "title": input.title,
         "source": input.source,
-        "idempotency_key": input.idempotency_key
-    });
+        "idempotency_key": input.idempotency_key,
+        "expected_updated_at": input.expected_updated_at,
+        "expected_schema_version": input.expected_schema_version
+    }));
     match client.update_form_record(&input.record_id, body).await {
         Ok(value) => CallToolResult::success(pretty(&value)),
         Err(err) => CallToolResult::error(err),
@@ -1696,6 +1723,220 @@ pub(super) fn drop_nulls(value: Value) -> Value {
     match value {
         Value::Object(map) => Value::Object(map.into_iter().filter(|(_, v)| !v.is_null()).collect()),
         other => other,
+    }
+}
+
+pub fn field_types_tool() -> ToolDefinition {
+    ToolDefinition {
+        annotations: None,
+        name: "forms.field_types".to_string(),
+        description: "Read the global field type capability catalog (contract=1 for legacy 32 types, \
+contract=2 for all 44 types including 12 industry field types and JCS digest)."
+            .to_string(),
+        input_schema: json!({
+            "type": "object",
+            "properties": {
+                "contract": { "type": "integer", "enum": [1, 2], "description": "Field contract version (1 or 2, default 2)" }
+            },
+            "additionalProperties": false
+        }),
+    }
+}
+
+pub async fn get_field_types(client: &SylvodeClient, args: Value) -> CallToolResult {
+    #[derive(Deserialize)]
+    #[serde(deny_unknown_fields)]
+    struct Input {
+        contract: Option<u32>,
+    }
+    let input: Input = match parse_input(args) {
+        Ok(i) => i,
+        Err(e) => return e,
+    };
+    let contract = input.contract.unwrap_or(2);
+    match client.get_field_types(Some(contract)).await {
+        Ok(res) => CallToolResult::success(pretty(&res)),
+        Err(err) => CallToolResult::error(err),
+    }
+}
+
+pub fn field_options_tool() -> ToolDefinition {
+    ToolDefinition {
+        annotations: None,
+        name: "forms.field_options".to_string(),
+        description: "Fetch paginated tenant-scoped selectable options for a field (units, coded values, \
+tree children, resources, FX quotes, or verified external references)."
+            .to_string(),
+        input_schema: json!({
+            "type": "object",
+            "properties": {
+                "form_id": { "type": "string", "description": "Form UUID" },
+                "field_id": { "type": "string", "description": "Stable field_id from forms.get" },
+                "q": { "type": "string", "description": "Optional search substring" },
+                "parent_id": { "type": "string", "description": "Optional parent node ID for tree_select lazy loading" },
+                "cursor": { "type": "integer", "minimum": 0 },
+                "limit": { "type": "integer", "minimum": 1, "maximum": 100 },
+                "context": { "type": "object", "description": "Optional authorized dependency context (e.g. currency)" },
+                "contract": { "type": "integer", "enum": [1, 2] }
+            },
+            "required": ["form_id", "field_id"],
+            "additionalProperties": false
+        }),
+    }
+}
+
+pub async fn get_field_options(client: &SylvodeClient, args: Value) -> CallToolResult {
+    #[derive(Deserialize)]
+    #[serde(deny_unknown_fields)]
+    struct Input {
+        form_id: String,
+        field_id: String,
+        q: Option<String>,
+        parent_id: Option<String>,
+        cursor: Option<usize>,
+        limit: Option<usize>,
+        context: Option<Value>,
+        contract: Option<u32>,
+    }
+    let input: Input = match parse_input(args) {
+        Ok(i) => i,
+        Err(e) => return e,
+    };
+    let body = drop_nulls(json!({
+        "field_id": input.field_id,
+        "q": input.q,
+        "parent_id": input.parent_id,
+        "cursor": input.cursor,
+        "limit": input.limit,
+        "context": input.context,
+    }));
+    match client
+        .get_field_options(&input.form_id, body, Some(input.contract.unwrap_or(2)))
+        .await
+    {
+        Ok(res) => CallToolResult::success(pretty(&res)),
+        Err(err) => CallToolResult::error(err),
+    }
+}
+
+pub fn validate_form_record_tool() -> ToolDefinition {
+    ToolDefinition {
+        annotations: None,
+        name: "form_records.validate".to_string(),
+        description: format!(
+            "Dry-run validate a create or update record payload without writing to the database. \
+Returns canonical normalized values, unmet required fields, and structured field errors. {VALUES_CONTRACT}"
+        ),
+        input_schema: json!({
+            "type": "object",
+            "properties": {
+                "form_id": { "type": "string", "description": "Form UUID" },
+                "mode": { "type": "string", "enum": ["create", "update"] },
+                "record_id": { "type": "string", "description": "Target record UUID when mode=update" },
+                "values": { "type": "object", "description": "Field values map keyed by field key" },
+                "schema": { "type": "object", "description": "Optional draft schema override (requires form.design)" },
+                "contract": { "type": "integer", "enum": [1, 2] }
+            },
+            "required": ["form_id", "values"],
+            "additionalProperties": false
+        }),
+    }
+}
+
+pub async fn validate_form_record(client: &SylvodeClient, args: Value) -> CallToolResult {
+    #[derive(Deserialize)]
+    #[serde(deny_unknown_fields)]
+    struct Input {
+        form_id: String,
+        mode: Option<String>,
+        record_id: Option<String>,
+        values: Value,
+        schema: Option<Value>,
+        contract: Option<u32>,
+    }
+    let input: Input = match parse_input(args) {
+        Ok(i) => i,
+        Err(e) => return e,
+    };
+    let body = drop_nulls(json!({
+        "mode": input.mode,
+        "record_id": input.record_id,
+        "values": input.values,
+        "schema": input.schema,
+    }));
+    match client
+        .validate_form_record(&input.form_id, body, Some(input.contract.unwrap_or(2)))
+        .await
+    {
+        Ok(res) => CallToolResult::success(pretty(&res)),
+        Err(err) => CallToolResult::error(err),
+    }
+}
+
+pub fn query_form_records_tool() -> ToolDefinition {
+    ToolDefinition {
+        annotations: None,
+        name: "form_records.query".to_string(),
+        description: "Run a contract v2 typed filter, sort, group_by, and exact metric query over form records \
+using POST /api/v1/forms/{form_id}/records/query."
+            .to_string(),
+        input_schema: json!({
+            "type": "object",
+            "properties": {
+                "form_id": { "type": "string", "description": "Form UUID" },
+                "contract": { "type": "integer", "enum": [2] },
+                "view_id": { "type": "string" },
+                "filter": { "description": "Typed filter AST ({logic, children}) or null to clear view filter" },
+                "record_ids": { "type": "array", "items": { "type": "string" } },
+                "sort": { "type": "array", "items": { "type": "object" } },
+                "group_by": { "type": "array", "items": { "type": "object" } },
+                "metrics": { "type": "array", "items": { "type": "object" } },
+                "page": { "type": "integer", "minimum": 1 },
+                "per_page": { "type": "integer", "minimum": 1, "maximum": 200 },
+                "include_archived": { "type": "boolean" }
+            },
+            "required": ["form_id"],
+            "additionalProperties": false
+        }),
+    }
+}
+
+pub async fn query_form_records(client: &SylvodeClient, args: Value) -> CallToolResult {
+    #[derive(Deserialize)]
+    #[serde(deny_unknown_fields)]
+    struct Input {
+        form_id: String,
+        contract: Option<u32>,
+        view_id: Option<String>,
+        filter: Option<Value>,
+        record_ids: Option<Vec<String>>,
+        sort: Option<Vec<Value>>,
+        group_by: Option<Vec<Value>>,
+        metrics: Option<Vec<Value>>,
+        page: Option<u32>,
+        per_page: Option<u32>,
+        include_archived: Option<bool>,
+    }
+    let input: Input = match parse_input(args) {
+        Ok(i) => i,
+        Err(e) => return e,
+    };
+    let contract = input.contract.unwrap_or(2);
+    let body = drop_nulls(json!({
+        "contract": contract,
+        "view_id": input.view_id,
+        "filter": input.filter,
+        "record_ids": input.record_ids,
+        "sort": input.sort,
+        "group_by": input.group_by,
+        "metrics": input.metrics,
+        "page": input.page,
+        "per_page": input.per_page,
+        "include_archived": input.include_archived,
+    }));
+    match client.query_form_records(&input.form_id, body, Some(contract)).await {
+        Ok(res) => CallToolResult::success(pretty(&with_pagination_hint(res))),
+        Err(err) => CallToolResult::error(err),
     }
 }
 

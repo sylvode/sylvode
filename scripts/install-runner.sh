@@ -3,12 +3,12 @@
 # OS-native service registration (Linux systemd / macOS launchd).
 #
 # Usage:
-#   curl -fsSL https://raw.githubusercontent.com/openprx/sylvode/main/scripts/install-runner.sh | bash
-#   curl -fsSL https://raw.githubusercontent.com/openprx/sylvode/main/scripts/install-runner.sh | bash -s -- \
+#   curl -fsSL https://raw.githubusercontent.com/sylvode/sylvode/main/scripts/install-runner.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/sylvode/sylvode/main/scripts/install-runner.sh | bash -s -- \
 #     --with-mcp --config /srv/sylvode-runner/config.toml
 #
 # Environment variable equivalents:
-#   SYLVODE_REPO            GitHub repository (default: openprx/sylvode)
+#   SYLVODE_REPO            GitHub repository (default: sylvode/sylvode)
 #   SYLVODE_RUNNER_VERSION  Release tag or "latest" (default: latest)
 #   SYLVODE_BIN_DIR         Destination directory for binaries
 #   SYLVODE_BASE_URL        Override download base URL (for mirrors / offline bundles)
@@ -16,7 +16,7 @@
 set -euo pipefail
 umask 022
 
-REPO="${SYLVODE_REPO:-openprx/sylvode}"
+REPO="${SYLVODE_REPO:-sylvode/sylvode}"
 VERSION="${SYLVODE_RUNNER_VERSION:-latest}"
 BIN_DIR="${SYLVODE_BIN_DIR:-}"
 BASE_URL="${SYLVODE_BASE_URL:-}"
@@ -51,7 +51,7 @@ Usage:
 
 Options:
   --version TAG          Release tag (e.g. v0.6.0) or "latest" [default: latest]
-  --repo OWNER/REPO      GitHub repository [default: openprx/sylvode]
+  --repo OWNER/REPO      GitHub repository [default: sylvode/sylvode]
   --base-url URL         Download archives directly from URL instead of GitHub Releases
   --bin-dir DIR          Install directory [default: $HOME/.local/bin, or /usr/local/bin for system/root]
   --with-mcp             Also install mcp-server from the matching Sylvode server archive

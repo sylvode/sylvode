@@ -345,6 +345,50 @@ pub fn screens_equal(a: &str, b: &str) -> bool {
     norm(a) == norm(b)
 }
 
+/// The state of Antigravity CLI's interactive `/mcp` manager overlay at the bottom of the screen.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum AgyMcpPanel {
+    /// The `/mcp` overlay is not open at the bottom of the screen.
+    Closed,
+    /// The `/mcp` overlay is open and still connecting or awaiting server status.
+    Loading,
+    /// The `/mcp` overlay is open and reached a terminal status (`✓`, `✗`, auth needed, or none).
+    Ready,
+}
+
+/// Classifies whether Antigravity CLI's interactive `/mcp` overlay is visible at the bottom of
+/// `screen`, and whether MCP server discovery has settled. Only the bottom lines are inspected so
+/// earlier transcript mentions of "MCP Servers" cannot trigger a false match.
+#[must_use]
+pub fn classify_agy_mcp_panel(screen: &str) -> AgyMcpPanel {
+    let screen = &*plain(screen);
+    let lines = bottom_lines(screen, 15);
+    let block = lines.join("\n");
+    let has_header = lines.iter().any(|line| line.trim() == "MCP Servers");
+    let has_chrome = block.contains("esc Exit")
+        || block.contains("No MCP servers")
+        || block.contains("Plugins (")
+        || block.contains("Configured (")
+        || block.contains("initializing...");
+    if !(has_header && has_chrome) {
+        return AgyMcpPanel::Closed;
+    }
+    let lower = block.to_lowercase();
+    if lower.contains("initializing") {
+        return AgyMcpPanel::Loading;
+    }
+    if block.contains('\u{2713}')
+        || block.contains('\u{2717}')
+        || lower.contains("no mcp servers")
+        || block.contains("[Auth Needed]")
+        || lower.contains("disabled by admin")
+    {
+        AgyMcpPanel::Ready
+    } else {
+        AgyMcpPanel::Loading
+    }
+}
+
 /// The text cut for a `debug` log: at most 400 characters.
 pub fn cut_for_log(screen: &str) -> String {
     plain(screen).chars().take(400).collect()

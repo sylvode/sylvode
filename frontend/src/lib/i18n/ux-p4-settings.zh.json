@@ -203,7 +203,7 @@
 			"sampleFormHint": "表单内容会实时生成标准告警 JSON 信封，无需手写格式。",
 			"ruleNamePlaceholder": "例如：生产环境高危告警",
 			"instructionsPlaceholder": "描述机器人收到告警后应如何排查、响应和回复…",
-			"sourceNamePlaceholder": "例如：生产集群 PRX-WAF"
+			"sourceNamePlaceholder": "例如：生产集群 WAF"
 		},
 		"inbox": {
 			"filters": {

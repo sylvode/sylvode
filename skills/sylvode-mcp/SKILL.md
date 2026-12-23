@@ -2,7 +2,7 @@
 name: sylvode-mcp
 description: Work on Sylvode tasks and data through the Sylvode MCP server. Use when a message starts with "[Sylvode task]" or "[Sylvode reminder]", or when you need to read or change Sylvode projects, issues, comments, forms, proposals or Flow objects.
 ---
-<!-- sylvode-skill v=0.6.1 h=fe7c4c96ced0 -->
+<!-- sylvode-skill v=0.7.0 h=feafeee3d472 -->
 
 # Sylvode MCP
 
@@ -136,14 +136,14 @@ A plugin package (`sv.package.v1`) bundles a manifest, WASM components, layouts,
 ## Tools
 
 <!-- BEGIN GENERATED: tool-overview (sylvode-skillgen; do not edit) -->
-Sylvode has 179 tools in 21 categories. In search mode (the default) the tool list holds only `sylvode_overview`, `sylvode_search`, `sylvode_read`, `sylvode_write` and the task tools. Find a tool with `sylvode_search`, call a `read` tool with `sylvode_read` and a `write` tool with `sylvode_write`. The five task tools are called directly.
+Sylvode has 189 tools in 22 categories. In search mode (the default) the tool list holds only `sylvode_overview`, `sylvode_search`, `sylvode_read`, `sylvode_write` and the task tools. Find a tool with `sylvode_search`, call a `read` tool with `sylvode_read` and a `write` tool with `sylvode_write`. The five task tools are called directly.
 
 | Category | Tools | Read | Write | Covers |
 |---|---:|---:|---:|---|
 | `projects`: Projects | 5 | 2 | 3 | Create, read, update and delete projects |
 | `project_types`: Project types | 2 | 2 | 0 | Read the project scenario types and their capability schemas |
 | `context`: Context | 3 | 3 | 0 | Read project context, governance and the agent policy |
-| `forms`: Universal forms | 37 | 18 | 19 | Forms, records, attachments, permissions, imports and business events |
+| `forms`: Universal forms | 41 | 22 | 19 | Forms, records, attachments, permissions, imports and business events |
 | `layouts`: Layouts | 2 | 1 | 1 | Check layouts and propose them as drafts for a person to approve |
 | `plugins`: Plugins | 6 | 3 | 3 | Install, inspect and invoke WASM plugins; submit signed packages |
 | `work_items`: Work items | 16 | 6 | 10 | Issues of a project: list, read, create, update, label |
@@ -160,6 +160,7 @@ Sylvode has 179 tools in 21 categories. In search mode (the default) the tool li
 | `workspace`: Workspace | 3 | 3 | 0 | Members, global search and bot operation records |
 | `flow`: Flow | 53 | 20 | 33 | Pages, collections, shares, comments, imports, exports and maintenance of Flow |
 | `spaces`: Spaces | 14 | 3 | 11 | Composable workspace spaces, module mounts, presets and cross-entity links |
+| `industry`: Industry services & installations | 6 | 3 | 3 | Closed-set industry actions (describe, preview, request) and package installation lifecycle |
 | `tasks`: Agent tasks | 5 | 1 | 4 | The protocol of tasks assigned to a bot: get, acknowledge, report progress, complete, fail |
 <!-- END GENERATED: tool-overview -->
 

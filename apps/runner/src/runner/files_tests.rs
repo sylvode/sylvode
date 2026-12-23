@@ -454,3 +454,60 @@ fn a_bot_slot_has_its_own_record_directory_and_follows_the_task_it_serves() {
     };
     assert!(state.write_session_record(&bad).is_err());
 }
+
+#[test]
+fn agy_json_marks_sylvode_tools_eager_while_claude_json_stays_plain() {
+    let base = Dir::new();
+    let state = StateDir::open(&base.state()).expect("open");
+    let t = sv_credential::BotToken::parse(RAW_TOKEN).expect("fixture bot token");
+    state
+        .write_bot_files(&bot(&t), Path::new("/opt/x/mcp-server"))
+        .expect("write search mode");
+
+    let agy_text = fs::read_to_string(state.agy_settings_json(BOT)).expect("agy json");
+    assert!(
+        !agy_text.contains(sv_credential::BOT_TOKEN_PREFIX) && !agy_text.contains(RAW_TOKEN),
+        "agy json must not leak bot token"
+    );
+    let agy: serde_json::Value = serde_json::from_str(&agy_text).expect("parse agy json");
+    let tools = agy["mcpServers"]["sylvode"]["tools"].as_object().expect("tools map");
+    assert_eq!(tools.len(), 9, "all 9 search-mode tools must be marked eager");
+    for tool in [
+        "sylvode_overview",
+        "sylvode_search",
+        "sylvode_read",
+        "sylvode_write",
+        "sylvode_task_get",
+        "sylvode_task_ack",
+        "sylvode_task_progress",
+        "sylvode_task_complete",
+        "sylvode_task_fail",
+    ] {
+        assert_eq!(tools[tool]["eager"], serde_json::json!(true), "{tool} must be eager");
+    }
+
+    // Negative control: claude MCP config must NOT contain the agy-specific `tools` map.
+    let claude: serde_json::Value =
+        serde_json::from_str(&fs::read_to_string(state.claude_mcp_json(BOT)).expect("claude json"))
+            .expect("parse claude json");
+    assert!(
+        claude["mcpServers"]["sylvode"].get("tools").is_none(),
+        "claude config must remain plain stdio entry"
+    );
+
+    // Full mode: only the 5 task tools are marked eager (not search-mode entry tools).
+    let mut full_bot = bot(&t);
+    full_bot.tool_mode = "full";
+    state
+        .write_bot_files(&full_bot, Path::new("/opt/x/mcp-server"))
+        .expect("write full mode");
+    let full_agy: serde_json::Value =
+        serde_json::from_str(&fs::read_to_string(state.agy_settings_json(BOT)).expect("full agy json"))
+            .expect("parse full agy json");
+    let full_tools = full_agy["mcpServers"]["sylvode"]["tools"]
+        .as_object()
+        .expect("full tools map");
+    assert_eq!(full_tools.len(), 5, "full mode marks only the 5 task tools eager");
+    assert!(full_tools.get("sylvode_search").is_none());
+    assert_eq!(full_tools["sylvode_task_get"]["eager"], serde_json::json!(true));
+}

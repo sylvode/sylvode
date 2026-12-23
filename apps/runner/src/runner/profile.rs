@@ -127,7 +127,7 @@ pub static AGY: CliProfile = CliProfile {
     dialogs: agy_dialogs,
 };
 
-/// prx (OpenPRX CLI, `prx chat`, verified against live captures of prx 0.9.0).
+/// prx (PRX CLI, `prx chat`, verified against live captures of prx 0.9.0).
 pub static PRX: CliProfile = CliProfile {
     name: "prx",
     tmux: true,

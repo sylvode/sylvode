@@ -57,6 +57,34 @@
         "label": "Verification",
         "type": "textarea",
         "required": false
+      },
+      {
+        "field_id": "fld_code_task_repo_ref",
+        "key": "repo_ref",
+        "label": "Repository reference",
+        "type": "external_reference",
+        "external_reference": {
+          "v": 1,
+          "connection": "git_ci",
+          "kinds": [
+            "repository"
+          ],
+          "resolution": "verified"
+        }
+      },
+      {
+        "field_id": "fld_code_task_release_ref",
+        "key": "release_ref",
+        "label": "Release reference",
+        "type": "external_reference",
+        "external_reference": {
+          "v": 1,
+          "connection": "git_ci",
+          "kinds": [
+            "release"
+          ],
+          "resolution": "verified"
+        }
       }
     ]
   },
@@ -71,7 +99,9 @@
           "branch",
           "ci_status",
           "risk",
-          "verification"
+          "verification",
+          "repo_ref",
+          "release_ref"
         ]
       }
     ]

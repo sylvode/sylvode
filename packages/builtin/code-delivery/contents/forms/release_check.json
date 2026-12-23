@@ -38,6 +38,34 @@
         "label": "Owner",
         "type": "member",
         "required": false
+      },
+      {
+        "field_id": "fld_release_check_release_ref",
+        "key": "release_ref",
+        "label": "Release revision",
+        "type": "external_reference",
+        "external_reference": {
+          "v": 1,
+          "connection": "git_ci",
+          "kinds": [
+            "release"
+          ],
+          "resolution": "verified"
+        }
+      },
+      {
+        "field_id": "fld_release_check_verify_window",
+        "key": "verify_window",
+        "label": "Verification window",
+        "type": "datetime_range",
+        "datetime_range": {
+          "v": 1,
+          "bounds": "[)",
+          "zones": [
+            "UTC"
+          ],
+          "precision": "ms"
+        }
       }
     ]
   },
@@ -50,7 +78,9 @@
           "check_item",
           "result",
           "evidence",
-          "owner"
+          "owner",
+          "release_ref",
+          "verify_window"
         ]
       }
     ]

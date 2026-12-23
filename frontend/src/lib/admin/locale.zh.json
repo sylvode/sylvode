@@ -2,7 +2,7 @@
 	"agentTypes": {
 		"runner": "运行器",
 		"openclaw": "OpenClaw",
-		"openprx": "OpenPRX",
+		"openprx": "PRX",
 		"webhook": "Webhook",
 		"custom": "自定义"
 	},

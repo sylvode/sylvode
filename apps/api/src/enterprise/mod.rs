@@ -9,3 +9,4 @@ pub mod currency;
 pub mod gdpr;
 pub mod sso;
 pub mod timezone;
+pub mod tzif;

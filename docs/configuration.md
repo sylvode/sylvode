@@ -240,7 +240,7 @@ The package store and the public plugin index. Every key is optional.
 |---|---|---|---|
 | `builtin_public_key` | string | none | Ed25519 public key (32 bytes, base64url without padding) of the built-in publisher `sv`. At start the active `sv` keys are made equal to it and every other `sv` key is revoked. A build that pins a release key at compile time ignores it. |
 | `builtin_dir` | string | none | Directory of `*.svpkg` built-in packages, verified and stored at start. A package that does not verify stops the start. |
-| `index_sources` | array of tables | the official source (`id = "official"`, the raw `index.json` of the `openprx/sylvode-plugins` repository) | Public plugin index sources, each `{ id, url }`: `id` matches `^[a-z][a-z0-9-]{0,31}$` and is unique, `url` is an `https` URL of at most 512 characters without credentials or fragment. At most 8 entries. `[]` turns the public index off. Only the operator sets sources: a workspace owner can hide one for the workspace and cannot add one. |
+| `index_sources` | array of tables | the official source (`id = "official"`, the raw `index.json` of the `sylvode/plugins` repository) | Public plugin index sources, each `{ id, url }`: `id` matches `^[a-z][a-z0-9-]{0,31}$` and is unique, `url` is an `https` URL of at most 512 characters without credentials or fragment. At most 8 entries. `[]` turns the public index off. Only the operator sets sources: a workspace owner can hide one for the workspace and cannot add one. |
 | `index_refresh_secs` | integer | `3600` | Seconds between two refreshes of a source, 300 to 86400. A source whose last refresh failed is retried after at most 600 s. |
 | `index_download_hosts` | array of strings | `[]` | Exact DNS host names a package file may be downloaded from; every redirect hop is checked against the list too (a release host that redirects to a CDN needs the CDN's host listed). Empty allows any public `https` host. At most 32 entries. |
 
@@ -305,7 +305,7 @@ root. `scripts/start.sh` creates `.env` from `.env.example` when it is missing.
 | `SYLVODE_FRONTEND_PORT` | `3000` | Host port of the web UI (container port 80). |
 | `SYLVODE_MCP_PORT` | `8090` | Host port of the MCP server. |
 | `SYLVODE_RUNNER_PORT` | `9090` | Host port of the optional runner. |
-| `SYLVODE_RUNNER_IMAGE` | `ghcr.io/openprx/sylvode-runner:latest` | Runner image. Pin a release version in production. |
+| `SYLVODE_RUNNER_IMAGE` | `ghcr.io/sylvode/sylvode-runner:latest` | Runner image. Pin a release version in production. |
 | `SYLVODE_RUNNER_CONFIG` | `./config/sylvode-runner.example.toml` | Runner configuration file, mounted at `/etc/sylvode-runner/config.toml`. |
 | `SYLVODE_RUNTIME_BASE` | `debian:bookworm-slim` | Base image of the `api`, `worker` and `mcp-server` images, which copy binaries built on the host; it must ship a glibc at least as new as the host's. `scripts/start.sh` sets it to the host release on Debian hosts. |
 | `SYLVODE_FRONTEND_DOCKERFILE` | `Dockerfile` | `Dockerfile` builds the web UI inside the image; `Dockerfile.prebuilt` serves an existing `frontend/build`. |

@@ -1357,3 +1357,144 @@ fn a_pool_member_slot_formats_and_parses() {
         "claude"
     ));
 }
+
+#[test]
+fn send_command_line_and_escape_pass_gate_and_reject_bad_input() {
+    let dir = Dir::new();
+    let (program, log) = fake_tmux(&dir, &healthy_answers("0 0 1 1 SVWL-claude", "agy"));
+    let tmux = Tmux::new(SocketName::new("").expect("socket")).with_program(&program);
+    let p = pane("SVWL", "%1");
+    let guard = PasteGuard {
+        allowed_commands: &["agy"],
+        bracketed_confirmed: Some(BracketedPasteConfirmed::from_readiness_check()),
+    };
+
+    // Negative controls: empty, newline, or control char are rejected before touching tmux.
+    for bad in ["", "/mcp\n", "/mcp\x1b", "\t"] {
+        assert!(matches!(
+            tmux.send_command_line(&p, bad, &guard, Duration::from_millis(1)),
+            Err(TmuxError::Invalid(_))
+        ));
+    }
+    assert!(!log.exists(), "invalid command lines must not invoke tmux");
+
+    // Valid command line sends `-l -t %1 -- /mcp` then `Enter`, and `send_escape` sends `Escape`.
+    tmux.send_command_line(&p, "/mcp", &guard, Duration::from_millis(1))
+        .expect("send /mcp");
+    tmux.send_escape(&p).expect("send Escape");
+    let recorded = calls(&log);
+    assert!(
+        recorded
+            .iter()
+            .any(|c| c == &["send-keys", "-l", "-t", "%1", "--", "/mcp"]),
+        "expected literal /mcp send-keys, got: {recorded:?}"
+    );
+    assert!(
+        recorded.iter().any(|c| c == &["send-keys", "-t", "%1", "Enter"]),
+        "expected Enter send-keys, got: {recorded:?}"
+    );
+    assert!(
+        recorded.iter().any(|c| c == &["send-keys", "-t", "%1", "Escape"]),
+        "expected Escape send-keys, got: {recorded:?}"
+    );
+}
+
+#[test]
+fn warm_agy_mcp_blocking_opens_waits_closes_and_refuses_stuck_overlay() {
+    use crate::runner::session::{PushTry, warm_agy_mcp_blocking};
+
+    let dir = Dir::new();
+    let counter = dir.0.join("capture_count");
+    let script = format!(
+        r#"
+case "$1" in
+  display-message)
+    case "$*" in
+      *pane_current_command*) echo "agy"; exit 0 ;;
+      *) echo "0 0 1 1 SVWL-claude"; exit 0 ;;
+    esac
+    ;;
+  send-keys)
+    exit 0
+    ;;
+  capture-pane)
+    n=0
+    [ -f "{c}" ] && n=$(cat "{c}")
+    n=$((n + 1))
+    echo "$n" > "{c}"
+    if [ "$n" -eq 1 ]; then
+      printf ">\nMCP Servers\nPlugins (~/.gemini/config/plugins)\n> sylvode-sv_sylvode initializing...\nKeyboard: esc Exit\n"
+    elif [ "$n" -eq 2 ]; then
+      printf ">\nMCP Servers\nPlugins (~/.gemini/config/plugins)\n> ✓ sylvode-sv_sylvode Tools: sylvode_overview\nKeyboard: esc Exit\n"
+    else
+      printf "> Ask anything\n"
+    fi
+    exit 0
+    ;;
+esac
+exit 0
+"#,
+        c = counter.display()
+    );
+    let (program, log) = fake_tmux(&dir, &script);
+    let tmux = Tmux::new(SocketName::new("").expect("socket")).with_program(&program);
+    let p = pane("SVWL", "%1");
+    let guard = PasteGuard {
+        allowed_commands: &["agy"],
+        bracketed_confirmed: Some(BracketedPasteConfirmed::from_readiness_check()),
+    };
+
+    warm_agy_mcp_blocking(
+        &tmux,
+        &p,
+        &guard,
+        Duration::from_millis(1),
+        Duration::from_secs(2),
+        Duration::from_secs(2),
+        Duration::from_millis(10),
+    )
+    .expect("warmup should succeed once overlay shows checkmark and closes");
+
+    let recorded = calls(&log);
+    assert!(
+        recorded
+            .iter()
+            .any(|c| c == &["send-keys", "-l", "-t", "%1", "--", "/mcp"])
+    );
+    assert!(recorded.iter().any(|c| c == &["send-keys", "-t", "%1", "Escape"]));
+
+    // Negative control: if the /mcp overlay never closes after Escape, warmup must return NotReady
+    // so the runner never pastes a task into an open /mcp overlay.
+    let stuck_dir = Dir::new();
+    let stuck_script = r#"
+case "$1" in
+  display-message)
+    case "$*" in
+      *pane_current_command*) echo "agy"; exit 0 ;;
+      *) echo "0 0 1 1 SVWL-claude"; exit 0 ;;
+    esac
+    ;;
+  send-keys)
+    exit 0
+    ;;
+  capture-pane)
+    printf ">\nMCP Servers\nPlugins (~/.gemini/config/plugins)\n> ✓ sylvode-sv_sylvode Tools: sylvode_overview\nKeyboard: esc Exit\n"
+    exit 0
+    ;;
+esac
+exit 0
+"#;
+    let (stuck_prog, _) = fake_tmux(&stuck_dir, stuck_script);
+    let stuck_tmux = Tmux::new(SocketName::new("").expect("socket")).with_program(&stuck_prog);
+    let err = warm_agy_mcp_blocking(
+        &stuck_tmux,
+        &p,
+        &guard,
+        Duration::from_millis(1),
+        Duration::from_millis(50),
+        Duration::from_millis(60),
+        Duration::from_millis(10),
+    )
+    .expect_err("stuck /mcp overlay must refuse push");
+    assert!(matches!(err, PushTry::NotReady));
+}

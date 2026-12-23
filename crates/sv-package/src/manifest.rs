@@ -567,6 +567,9 @@ pub struct Manifest {
     /// Standardized payment gateway descriptor (world `payment-gateway`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub payment_provider: Option<PaymentProviderSpec>,
+    /// Optional strict industry contract declaration (`sv.industry.v1`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub industry_contract: Option<crate::industry::IndustryContract>,
     /// Content path to `sha256:<64 hex>`.
     pub files: BTreeMap<String, String>,
 }
@@ -1031,6 +1034,14 @@ impl Manifest {
         self.check_egress()?;
         self.check_config_schema()?;
         self.check_secrets()?;
+        if let Some(contract) = &self.industry_contract {
+            crate::industry::validate_contract_decl(contract, &self.files)?;
+        } else if self.files.contains_key(crate::industry::INDUSTRY_CONTRACT_PATH) {
+            return Err(bad(format!(
+                "`{}` requires an `industry_contract` declaration in sv-package.json",
+                crate::industry::INDUSTRY_CONTRACT_PATH
+            )));
+        }
         for r in &self.requests {
             check_request(r, &self.binds)?;
         }

@@ -425,6 +425,11 @@ pub async fn preview_create(
             .is_some();
         labels.push(json!({ "name": name, "color": label.color, "exists": exists }));
     }
+    let industry_doc = prepared.opened.package.industry_contract_doc().ok().flatten();
+    let effective_auto_approve = auto_approve
+        && industry_doc
+            .as_ref()
+            .is_none_or(|doc| doc.services.is_empty() && doc.public_fields.is_empty());
     Ok(json!({
         "package": {
             "package_key": manifest.id,
@@ -432,7 +437,14 @@ pub async fn preview_create(
             "kind": serde_json::to_value(manifest.kind).unwrap_or(Value::Null),
         },
         "project_settings": "applied",
-        "auto_approve": auto_approve,
+        "auto_approve": effective_auto_approve,
+        "industry_contract": industry_doc.map(|doc| json!({
+            "profile": doc.profile,
+            "profile_version": doc.profile_version,
+            "services": doc.services.len(),
+            "dependencies": doc.dependencies.len(),
+            "migrations": doc.migrations,
+        })),
         "type_key": {"value": type_key, "source": source},
         "workflow": {
             "source": if states.is_empty() { "workspace_default" } else { "template" },
@@ -474,7 +486,8 @@ mod tests {
     use uuid::Uuid;
 
     use super::super::validate::{
-        Check, check_components, check_layout_slots, check_requests, check_site_bindings, parse_template,
+        Check, check_components, check_industry_bind_requirements, check_layout_slots, check_requests,
+        check_site_bindings, parse_template,
     };
     use crate::packages::open::Opened;
 
@@ -590,12 +603,21 @@ mod tests {
                     continue;
                 };
                 let template = parse_template(opened, bind, from, Uuid::new_v4(), Uuid::new_v4(), &mut check);
-                let template = template.expect("the template parses");
+                let template =
+                    template.unwrap_or_else(|| panic!("{name}/{bind} template failed: {:?}", check.problems));
+                check_industry_bind_requirements(opened, bind, &template.schema, &mut check);
                 let fields = template.schema["fields"].as_array().expect("fields");
                 for required in spec.requires_fields.keys() {
                     assert!(fields.iter().any(|f| f["key"] == *required), "{name}: {required}");
                 }
             }
+            let industry_doc = opened
+                .package
+                .industry_contract_doc()
+                .expect("industry contract parses")
+                .expect("every upgraded built-in package declares industry_contract");
+            assert_eq!(industry_doc.schema, sv_package::INDUSTRY_CONTRACT_SCHEMA);
+            assert!(!industry_doc.fields.is_empty(), "{name}: industry fields");
             let mut bindings: BTreeSet<String> = manifest.binds.keys().cloned().collect();
             bindings.extend(manifest.site_bindings.iter().map(|b| b.binding_key.clone()));
             for page in &manifest.pages {

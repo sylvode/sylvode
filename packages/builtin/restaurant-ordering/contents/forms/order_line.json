@@ -94,6 +94,37 @@
           "served",
           "cancelled"
         ]
+      },
+      {
+        "field_id": "fld_order_line_weighed_qty",
+        "key": "weighed_qty",
+        "label": "Weighed quantity",
+        "type": "quantity",
+        "quantity": {
+          "v": 1,
+          "dimension": "mass",
+          "units": [
+            "g",
+            "kg"
+          ],
+          "base_unit": "kg",
+          "unit_set": "mass@1",
+          "scale": 6,
+          "allow_negative": false
+        }
+      },
+      {
+        "field_id": "fld_order_line_discount_rate",
+        "key": "discount_rate",
+        "label": "Discount rate",
+        "type": "percentage",
+        "percentage": {
+          "v": 1,
+          "min_ratio": "0",
+          "max_ratio": "1",
+          "scale": 4,
+          "display_decimals": 2
+        }
       }
     ]
   },
@@ -110,7 +141,9 @@
           "unit_price",
           "line_total",
           "seat_no",
-          "status"
+          "status",
+          "weighed_qty",
+          "discount_rate"
         ]
       }
     ]

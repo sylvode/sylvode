@@ -8,7 +8,7 @@ version; see the repository's [security policy](../../SECURITY.md).
 ## Reporting a vulnerability
 
 Please do not open a public issue for a vulnerability. Report it privately through
-[GitHub security advisories](https://github.com/openprx/sylvode/security/advisories/new), as the
+[GitHub security advisories](https://github.com/sylvode/sylvode/security/advisories/new), as the
 repository's [security policy](../../SECURITY.md) describes.
 
 Include the affected version, a description of the problem, steps to reproduce and the impact you

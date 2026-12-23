@@ -294,6 +294,7 @@ pub fn import_template(input_json: &[u8], options: &ImportOptions) -> Result<Imp
         jobs: Vec::new(),
         providers: Vec::new(),
         payment_provider: None,
+        industry_contract: None,
         files: file_digests,
     };
 

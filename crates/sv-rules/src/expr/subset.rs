@@ -45,6 +45,18 @@ pub const GLOBAL_FUNCTIONS: &[(&str, usize)] = &[
     ("decimal_round", 2),
     ("date", 1),
     ("days_between", 2),
+    ("qty", 2),
+    ("elapsed_ms", 1),
+    ("ratio", 1),
+    ("code_of", 1),
+    ("code_system", 1),
+    ("code_version", 1),
+    ("base_amount", 2),
+    ("range_min", 1),
+    ("range_max", 1),
+    ("tree_has", 2),
+    ("resource_id", 1),
+    ("external_id", 1),
 ];
 
 /// Receiver-style functions of the subset and their arity (without the receiver).

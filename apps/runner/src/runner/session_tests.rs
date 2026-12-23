@@ -1,9 +1,9 @@
 use super::files::{CreatedBy, SessionRecord};
 use super::machine::State;
 use super::session::{
-    AFFINITY_CAP, AffinityStore, EnsureDecision, EnsureFacts, MemberStatus, SelectInput, SelectReason,
-    TASK_AFFINITY_KEEP_SECS, admit_hook, decide_ensure, decline_for, dir_unchanged, recovered_blocked, report_needed,
-    select_member, stable_exe, view_facts,
+    AFFINITY_CAP, AffinityStore, AgyMcpProcessState, EnsureDecision, EnsureFacts, MemberStatus, SelectInput,
+    SelectReason, TASK_AFFINITY_KEEP_SECS, admit_hook, agy_mcp_state_from_table, decide_ensure, decline_for,
+    dir_unchanged, parse_ps_table, recovered_blocked, report_needed, select_member, stable_exe, view_facts,
 };
 use super::tmux::{ListedPane, NameSource, PaneId};
 use std::time::Instant;
@@ -588,4 +588,54 @@ fn the_status_keeps_its_unhealthy_time_until_the_member_recovers() {
     assert!(up.healthy);
     assert_eq!(up.unhealthy_since, None);
     assert!(MemberStatus::fresh().healthy);
+}
+
+#[test]
+fn agy_mcp_process_tree_detection_handles_shell_direct_warm_cold_and_restart() {
+    let agy_names = ["agy", "antigravity"];
+
+    // Topology 1: shell (4697) -> agy (71213), no mcp-server yet => Cold { agy_pid: 71213 }.
+    let cold_shell = parse_ps_table(
+        "\
+  4697     1 -zsh
+ 71213  4697 agy --dangerously-skip-permissions --sandbox=false
+  9999     1 /opt/other/bin/mcp-server serve --transport stdio
+",
+    );
+    assert_eq!(
+        agy_mcp_state_from_table(4697, &agy_names, &cold_shell),
+        AgyMcpProcessState::Cold { agy_pid: 71213 },
+        "unrelated mcp-server under another parent must not mark this agy pane warm"
+    );
+
+    // Topology 2: shell (4697) -> agy (71213) -> mcp-server (71241) => Warm.
+    let warm_shell = parse_ps_table(
+        "\
+  4697     1 -zsh
+ 71213  4697 agy --dangerously-skip-permissions --sandbox=false
+ 71241 71213 /opt/runner/bin/mcp-server serve --transport stdio --config /opt/runner/state/mcp/a.toml
+",
+    );
+    assert_eq!(
+        agy_mcp_state_from_table(4697, &agy_names, &warm_shell),
+        AgyMcpProcessState::Warm
+    );
+
+    // Topology 3: direct pane command agy (82621) without shell wrapper => Cold { agy_pid: 82621 }.
+    let cold_direct = parse_ps_table("82621 1467 /usr/local/bin/agy --dangerously-skip-permissions\n");
+    assert_eq!(
+        agy_mcp_state_from_table(82621, &agy_names, &cold_direct),
+        AgyMcpProcessState::Cold { agy_pid: 82621 }
+    );
+
+    // Negative controls: unknown pane PID or non-agy process => Unknown (fail-safe skip warmup).
+    assert_eq!(
+        agy_mcp_state_from_table(55555, &agy_names, &cold_shell),
+        AgyMcpProcessState::Unknown
+    );
+    let claude_only = parse_ps_table("1000 1 claude --dangerously-skip-permissions\n");
+    assert_eq!(
+        agy_mcp_state_from_table(1000, &agy_names, &claude_only),
+        AgyMcpProcessState::Unknown
+    );
 }

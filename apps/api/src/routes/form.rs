@@ -53,9 +53,9 @@ use crate::{
         },
         record_export::{
             CreateExportJobRequest, ExportColumnResponse, ExportRecordRowResponse, ExportRecordsPolicyResponse,
-            ExportRecordsQuery, ExportRecordsResponse, build_records_csv_localized, create_export_job_input,
-            export_columns_for_reader, export_columns_from_config, export_field_text, export_id_sql,
-            export_ids_in_scope, export_locale, export_record_ids, export_records_format,
+            ExportRecordsQuery, ExportRecordsResponse, build_records_csv_localized, build_typed_json_export,
+            create_export_job_input, export_columns_for_reader, export_columns_from_config, export_field_text,
+            export_id_sql, export_ids_in_scope, export_locale, export_record_ids, export_records_format,
             export_records_include_archived, export_records_limit, export_records_query_from_job, export_records_scope,
             export_rows_for_reader, export_title_header, intersect_export_keys,
         },
@@ -108,6 +108,11 @@ pub use crate::forms::payments::{settle as settle_mock_payment, start as start_f
 
 mod relations;
 pub use relations::{create_record_link, list_record_links, list_relation_targets};
+mod typed_ops;
+pub use typed_ops::{
+    approve_form_business_migration, field_options_form, preview_form_business_migration, query_form_records,
+    start_form_projection_backfill,
+};
 mod records;
 use records::create_record_for_form;
 pub use records::{
@@ -259,6 +264,8 @@ pub struct CreateRecordRequest {
     pub idempotency_key: Option<String>,
     #[serde(default)]
     pub deferred_secret_fields: Vec<String>,
+    #[serde(default)]
+    pub expected_schema_version: Option<i32>,
 }
 
 #[derive(Debug, Deserialize)]

@@ -35,6 +35,7 @@ fn ctx() -> WriteContext {
         },
         now: 1_767_225_600,
         denied_read_fields: BTreeSet::new(),
+        catalog: None,
     }
 }
 
@@ -344,10 +345,96 @@ fn every_field_type_parses_through_the_registry() {
     let fields = names
         .iter()
         .enumerate()
-        .map(|(index, name)| json!({"field_id": format!("fld_type_{index:04}"), "key": format!("f{index}"), "type": name}))
+        .map(|(index, name)| {
+            let mut obj = json!({"field_id": format!("fld_type_{index:04}"), "key": format!("f{index}"), "type": name});
+            let map = obj.as_object_mut().expect("field object");
+            match *name {
+                "quantity" => {
+                    map.insert(
+                        "quantity".to_string(),
+                        json!({"v": 1, "dimension": "mass", "units": ["g", "kg"], "base_unit": "kg", "unit_set": "mass@1", "scale": 6, "allow_negative": false}),
+                    );
+                }
+                "date_range" => {
+                    map.insert(
+                        "date_range".to_string(),
+                        json!({"v": 1, "bounds": "[)", "max_days": 366, "zone": "UTC"}),
+                    );
+                }
+                "datetime_range" => {
+                    map.insert(
+                        "datetime_range".to_string(),
+                        json!({"v": 1, "bounds": "[)", "zones": ["UTC"], "precision": "ms"}),
+                    );
+                }
+                "duration" => {
+                    map.insert(
+                        "duration".to_string(),
+                        json!({"v": 1, "allow_negative": false, "max_ms": "31536000000", "display_unit": "min"}),
+                    );
+                }
+                "coded_value" => {
+                    map.insert(
+                        "coded_value".to_string(),
+                        json!({"v": 1, "systems": ["demo"], "versions": ["1"], "binding": "required"}),
+                    );
+                }
+                "numeric_range" => {
+                    map.insert(
+                        "numeric_range".to_string(),
+                        json!({"v": 1, "dimension": "temperature", "base_unit": "C", "unit_set": "temp@1", "units": ["C"], "scale": 4, "allow_unbounded": false}),
+                    );
+                }
+                "percentage" => {
+                    map.insert(
+                        "percentage".to_string(),
+                        json!({"v": 1, "min_ratio": "0", "max_ratio": "1", "scale": 6, "display_decimals": 2}),
+                    );
+                }
+                "multi_currency" => {
+                    map.insert(
+                        "multi_currency".to_string(),
+                        json!({"v": 1, "currencies": ["USD", "GEL"], "base_currency": "GEL", "rate_policy": "posted_at", "allow_negative": false}),
+                    );
+                }
+                "tree_select" => {
+                    map.insert(
+                        "tree_select".to_string(),
+                        json!({"v": 1, "tree": "cat", "version": "1", "multiple": false, "leaf_only": false, "max_items": 1}),
+                    );
+                }
+                "resource" => {
+                    map.insert(
+                        "resource".to_string(),
+                        json!({"v": 1, "pool": "rooms", "kinds": ["room"], "booking": "required"}),
+                    );
+                }
+                "geometry" => {
+                    map.insert(
+                        "geometry".to_string(),
+                        json!({"v": 1, "srid": 4326, "shapes": ["Point"], "max_vertices": 64}),
+                    );
+                }
+                "external_reference" => {
+                    map.insert(
+                        "external_reference".to_string(),
+                        json!({"v": 1, "connection": "erp", "kinds": ["order"], "resolution": "verified"}),
+                    );
+                }
+                _ => {}
+            }
+            obj
+        })
         .collect::<Vec<_>>();
-    let parsed = parse_fields(&schema(Value::Array(fields))).unwrap_or_default();
+    let parsed = parse_fields(&schema(Value::Array(fields))).expect("every registered field type must parse");
     assert_eq!(parsed.len(), names.len());
+    assert!(
+        parse_fields(&schema(
+            json!([{"field_id": "fld_bare_qty1", "key": "q", "type": "quantity"}])
+        ))
+        .is_err(),
+        "bare v2 extended field without config block must be rejected"
+    );
     assert!(
         parse_fields(&schema(
             json!([{"field_id": "fld_bad_00001", "key": "x", "type": "nope"}])

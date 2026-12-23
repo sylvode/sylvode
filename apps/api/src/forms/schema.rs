@@ -13,7 +13,7 @@ use super::{
 };
 use crate::error::ApiError;
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct FormField {
     pub field_id: String,
     pub key: String,
@@ -28,6 +28,132 @@ pub struct FormField {
     pub signature: Option<SignatureFieldConfig>,
     pub address_required: Vec<String>,
     pub multiple_images: bool,
+    pub quantity: Option<Box<QuantityFieldConfig>>,
+    pub date_range: Option<Box<DateRangeFieldConfig>>,
+    pub datetime_range: Option<Box<DateTimeRangeFieldConfig>>,
+    pub duration: Option<Box<DurationFieldConfig>>,
+    pub coded_value: Option<Box<CodedValueFieldConfig>>,
+    pub numeric_range: Option<Box<NumericRangeFieldConfig>>,
+    pub percentage: Option<Box<PercentageFieldConfig>>,
+    pub multi_currency: Option<Box<MultiCurrencyFieldConfig>>,
+    pub tree_select: Option<Box<TreeSelectFieldConfig>>,
+    pub resource: Option<Box<ResourceFieldConfig>>,
+    pub geometry: Option<Box<GeometryFieldConfig>>,
+    pub external_reference: Option<Box<ExternalReferenceFieldConfig>>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct QuantityFieldConfig {
+    pub dimension: String,
+    pub units: Vec<String>,
+    pub base_unit: String,
+    pub unit_set: String,
+    pub scale: u32,
+    pub allow_negative: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct DateRangeFieldConfig {
+    pub bounds: String,
+    pub max_days: Option<i64>,
+    pub zone: Option<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct DateTimeRangeFieldConfig {
+    pub bounds: String,
+    pub zones: Vec<String>,
+    pub precision: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct DurationFieldConfig {
+    pub allow_negative: bool,
+    pub max_ms: Option<i64>,
+    pub display_unit: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CodedValueFieldConfig {
+    pub systems: Vec<String>,
+    pub versions: Vec<String>,
+    pub binding: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct NumericRangeFieldConfig {
+    pub dimension: String,
+    pub base_unit: String,
+    pub unit_set: String,
+    pub units: Vec<String>,
+    pub scale: u32,
+    pub allow_unbounded: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PercentageFieldConfig {
+    pub min_ratio: String,
+    pub max_ratio: String,
+    pub scale: u32,
+    pub display_decimals: u32,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct MultiCurrencyFieldConfig {
+    pub currencies: Vec<String>,
+    pub base_currency: String,
+    pub rate_policy: String,
+    pub allow_negative: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TreeSelectFieldConfig {
+    pub tree: String,
+    pub version: String,
+    pub multiple: bool,
+    pub leaf_only: bool,
+    pub max_items: usize,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ResourceFieldConfig {
+    pub pool: String,
+    pub kinds: Vec<String>,
+    pub booking: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct GeometryFieldConfig {
+    pub srid: i32,
+    pub shapes: Vec<String>,
+    pub max_vertices: usize,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ExternalReferenceFieldConfig {
+    pub connection: String,
+    pub kinds: Vec<String>,
+    pub resolution: String,
+}
+
+/// Returns the minimum field contract version required to safely read/write `schema` (`1` for
+/// legacy 32-type schemas, `2` if any field uses one of the 12 extended types or v2 constraints).
+#[must_use]
+pub fn schema_min_contract(schema: &Value) -> u32 {
+    if schema.get("industry_contract").is_some() {
+        return 2;
+    }
+    let Some(fields) = schema.get("fields").and_then(Value::as_array) else {
+        return 1;
+    };
+    for field in fields {
+        if let Some(ty) = field.get("type").and_then(Value::as_str)
+            && super::types::is_v2_extended_type(ty.trim())
+        {
+            return 2;
+        }
+    }
+    1
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -150,13 +276,25 @@ pub fn parse_field_at(value: &Value) -> Result<FormField, DefError> {
         .filter(|value| !value.is_empty())
         .unwrap_or(&key)
         .to_string();
-    let field_type_name = object
+    let has_v2_config_key = super::types::V2_EXTENDED_TYPE_NAMES
+        .iter()
+        .any(|name| object.contains_key(*name));
+    let raw_type = object
         .get("type")
         .and_then(Value::as_str)
         .map(str::trim)
-        .filter(|value| !value.is_empty())
-        .unwrap_or("text")
-        .to_string();
+        .filter(|value| !value.is_empty());
+    let field_type_name = match raw_type {
+        Some(name) => name.to_string(),
+        None if has_v2_config_key => {
+            return Err(DefError::new(
+                "/type",
+                "field_config_invalid",
+                "type must not be omitted for v2 extended fields",
+            ));
+        }
+        None => "text".to_string(),
+    };
     let descriptor = field_type(&field_type_name).ok_or_else(|| {
         DefError::new(
             "/type",
@@ -170,14 +308,8 @@ pub fn parse_field_at(value: &Value) -> Result<FormField, DefError> {
         label,
         field_type: field_type_name,
         required: object.get("required").and_then(Value::as_bool).unwrap_or(false),
-        options: Vec::new(),
-        option_disabled: Vec::new(),
-        option_archived: Vec::new(),
         conditional: object.get("conditional").cloned(),
-        amount: None,
-        signature: None,
-        address_required: Vec::new(),
-        multiple_images: false,
+        ..FormField::default()
     };
     if field.field_type == "address" {
         field.address_required = super::types::commerce::required_parts(value)?;
@@ -202,6 +334,18 @@ pub fn parse_field_at(value: &Value) -> Result<FormField, DefError> {
         }
         TypeSettings::Amount(amount) => field.amount = Some(amount),
         TypeSettings::Signature(signature) => field.signature = Some(signature),
+        TypeSettings::Quantity(cfg) => field.quantity = Some(Box::new(cfg)),
+        TypeSettings::DateRange(cfg) => field.date_range = Some(Box::new(cfg)),
+        TypeSettings::DateTimeRange(cfg) => field.datetime_range = Some(Box::new(cfg)),
+        TypeSettings::Duration(cfg) => field.duration = Some(Box::new(cfg)),
+        TypeSettings::CodedValue(cfg) => field.coded_value = Some(Box::new(cfg)),
+        TypeSettings::NumericRange(cfg) => field.numeric_range = Some(Box::new(cfg)),
+        TypeSettings::Percentage(cfg) => field.percentage = Some(Box::new(cfg)),
+        TypeSettings::MultiCurrency(cfg) => field.multi_currency = Some(Box::new(cfg)),
+        TypeSettings::TreeSelect(cfg) => field.tree_select = Some(Box::new(cfg)),
+        TypeSettings::Resource(cfg) => field.resource = Some(Box::new(cfg)),
+        TypeSettings::Geometry(cfg) => field.geometry = Some(Box::new(cfg)),
+        TypeSettings::ExternalReference(cfg) => field.external_reference = Some(Box::new(cfg)),
     }
     Ok(field)
 }

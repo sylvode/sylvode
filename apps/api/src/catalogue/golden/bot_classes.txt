@@ -154,6 +154,8 @@ GET /api/v1/projects/{project_id}/export Project Project("project_id") false
 GET /api/v1/projects/{project_id}/forms Project Project("project_id") false
 GET /api/v1/projects/{project_id}/governance-context Project Project("project_id") false
 GET /api/v1/projects/{project_id}/inbound-sources Admin - false
+GET /api/v1/projects/{project_id}/industry Project Project("project_id") false
+GET /api/v1/projects/{project_id}/industry/commands/{idempotency_key} Project Project("project_id") false
 GET /api/v1/projects/{project_id}/issues Project Project("project_id") false
 GET /api/v1/projects/{project_id}/labels Project Project("project_id") false
 GET /api/v1/projects/{project_id}/nav Project Project("project_id") false
@@ -347,7 +349,10 @@ POST /api/v1/forms/schema/validate Project Body false
 POST /api/v1/forms/{form_id}/attachments Project Table("project_forms","form_id") false
 POST /api/v1/forms/{form_id}/attachments/package-jobs Project Table("project_forms","form_id") false
 POST /api/v1/forms/{form_id}/duplicate Project Table("project_forms","form_id") false
+POST /api/v1/forms/{form_id}/field-options Project Table("project_forms","form_id") false
 POST /api/v1/forms/{form_id}/import-mapping-templates Project Table("project_forms","form_id") false
+POST /api/v1/forms/{form_id}/migrations/preview Project Table("project_forms","form_id") false
+POST /api/v1/forms/{form_id}/projections/backfill Project Table("project_forms","form_id") false
 POST /api/v1/forms/{form_id}/records Project Table("project_forms","form_id") false
 POST /api/v1/forms/{form_id}/records/export-jobs Project Table("project_forms","form_id") false
 POST /api/v1/forms/{form_id}/records/import Project Table("project_forms","form_id") false
@@ -355,6 +360,7 @@ POST /api/v1/forms/{form_id}/records/import-file Project Table("project_forms","
 POST /api/v1/forms/{form_id}/records/import-file-preview Project Table("project_forms","form_id") false
 POST /api/v1/forms/{form_id}/records/import-jobs Project Table("project_forms","form_id") false
 POST /api/v1/forms/{form_id}/records/import-preview Project Table("project_forms","form_id") false
+POST /api/v1/forms/{form_id}/records/query Project Table("project_forms","form_id") false
 POST /api/v1/forms/{form_id}/records/recalculate-preview Project Table("project_forms","form_id") false
 POST /api/v1/forms/{form_id}/restore Project Table("project_forms","form_id") false
 POST /api/v1/forms/{form_id}/validate Project Table("project_forms","form_id") false
@@ -383,6 +389,8 @@ POST /api/v1/projects/{project_id}/check-results Project Project("project_id") f
 POST /api/v1/projects/{project_id}/domains Project Project("project_id") false
 POST /api/v1/projects/{project_id}/forms Project Project("project_id") false
 POST /api/v1/projects/{project_id}/inbound-sources Admin - false
+POST /api/v1/projects/{project_id}/industry/preview Project Project("project_id") false
+POST /api/v1/projects/{project_id}/industry/requests Project Project("project_id") false
 POST /api/v1/projects/{project_id}/issues Project Project("project_id") false
 POST /api/v1/projects/{project_id}/plugins Project Project("project_id") false
 POST /api/v1/projects/{project_id}/resources Project Project("project_id") false

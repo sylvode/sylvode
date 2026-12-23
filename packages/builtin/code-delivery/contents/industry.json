@@ -1,0 +1,66 @@
+{
+  "schema": "sv.industry.v1",
+  "profile": "code-delivery",
+  "profile_version": "2.0.0",
+  "fields": [
+    {
+      "bind": "code_task",
+      "key": "repo_ref",
+      "type": "external_reference",
+      "requires": {
+        "connection": "git_ci",
+        "kinds": [
+          "repository"
+        ]
+      }
+    },
+    {
+      "bind": "code_task",
+      "key": "release_ref",
+      "type": "external_reference",
+      "requires": {
+        "connection": "git_ci",
+        "kinds": [
+          "release"
+        ]
+      }
+    },
+    {
+      "bind": "release_check",
+      "key": "verify_window",
+      "type": "datetime_range",
+      "requires": {
+        "bounds": "[)"
+      }
+    }
+  ],
+  "services": [
+    {
+      "id": "external_master",
+      "version": "1.0.0",
+      "action": "resolve_reference"
+    },
+    {
+      "id": "delivery_signoff",
+      "version": "1.0.0",
+      "action": "record_signoff"
+    }
+  ],
+  "dependencies": [
+    {
+      "kind": "connector",
+      "id": "git_ci",
+      "revision": "1"
+    }
+  ],
+  "public_fields": [],
+  "migrations": [
+    {
+      "bind": "code_task",
+      "target_field": "repo_ref",
+      "source_field": "repo",
+      "mode": "explicit_mapping",
+      "note": "Keep legacy repo text until mapped to git_ci external_reference."
+    }
+  ]
+}

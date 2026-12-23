@@ -123,6 +123,18 @@ pub async fn create_form_record(
     let form = find_form(&state, form_id).await?;
     let (actor_id, role, is_bot) =
         require_form_action(&state, &claims, bot.as_ref().map(|b| &b.0), &form, "record.create").await?;
+    if let Some(expected) = req.expected_schema_version
+        && expected != form.schema_version
+    {
+        return Err(ApiError::conflict_coded(
+            "schema_conflict",
+            "form schema version has changed; refetch schema before creating record",
+            Some(json!({
+                "expected_schema_version": expected,
+                "current_schema_version": form.schema_version,
+            })),
+        ));
+    }
     let record = Box::pin(create_record_for_form(&state, &form, actor_id, &role, is_bot, req)).await?;
     let read_policy = ReaderContext::new(&role).policy(&state.db, (&form).into()).await?;
     Ok(ApiResponse::success(
@@ -1256,7 +1268,7 @@ async fn write_record_update(
                 .ok_or(ApiError::VersionConflict("record_version_conflict"))?;
             formula.recheck(tx, form, role).await?;
             let values_with_formula = formula.values.clone();
-            let ctx = write_context(
+            let mut ctx = write_context(
                 form,
                 Some(record_id),
                 if input.binding.visitor().is_some() {
@@ -1271,6 +1283,16 @@ async fn write_record_update(
                 crate::forms::validation::writer_for_source(source, Writer::Update),
                 denied_read_fields,
             );
+            if crate::forms::schema::schema_min_contract(&form.schema) >= 2 {
+                ctx.catalog = Some(std::sync::Arc::new(
+                    crate::forms::typed_projections::load_scoped_catalog_resolver(
+                        tx,
+                        form.workspace_id,
+                        form.project_id,
+                    )
+                    .await?,
+                ));
+            }
             let reader = input.binding.reader(role, actor_id, is_bot)?;
             let (normalized, changes) = crate::forms::relation_v2::write(
                 tx,
@@ -1869,6 +1891,7 @@ pub async fn create_child_record(
             title: req.title,
             source: req.source,
             idempotency_key: None,
+            expected_schema_version: None,
             deferred_secret_fields: Vec::new(),
         },
         Some(parent),
@@ -2912,13 +2935,19 @@ pub(super) async fn recalculate_parent(
         let calculated =
             calculate_values_with_existing(tx, &form, Some(record_id), None, record.values.clone()).await?;
         let with_autonumber = apply_autonumber_values(tx, &form, Some(&record.values), calculated).await?;
-        let ctx = write_context(
+        let mut ctx = write_context(
             &form,
             Some(record_id),
             RuleCaller::system(),
             Writer::Recalculate,
             BTreeSet::new(),
         );
+        if crate::forms::schema::schema_min_contract(&form.schema) >= 2 {
+            ctx.catalog = Some(std::sync::Arc::new(
+                crate::forms::typed_projections::load_scoped_catalog_resolver(tx, form.workspace_id, form.project_id)
+                    .await?,
+            ));
+        }
         let recalculated = rules
             .scope(validate_recalculated(tx, &form, &ctx, with_autonumber, &record.values))
             .await?;

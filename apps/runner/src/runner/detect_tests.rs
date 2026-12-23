@@ -1,6 +1,6 @@
 use super::detect::{
-    Dialog, awaits_choice, bottom, classify_bottom, classify_dialog, cut_for_log, input_is_empty, input_text,
-    looks_busy, screens_equal,
+    AgyMcpPanel, Dialog, awaits_choice, bottom, classify_agy_mcp_panel, classify_bottom, classify_dialog, cut_for_log,
+    input_is_empty, input_text, looks_busy, screens_equal,
 };
 use super::profile::profile;
 
@@ -468,4 +468,45 @@ fn prx_live_captured_idle_paste_and_dialogs() {
         assert_eq!(classify_dialog("prx", screen), want, "{screen:?}");
         assert_eq!(classify_bottom("prx", screen), want, "bottom: {screen:?}");
     }
+}
+
+#[test]
+fn agy_mcp_panel_classification_matches_live_1_6_1_captures() {
+    let idle = ">\n? for shortcuts   auto · Gemini Neon · xhigh\n";
+    assert_eq!(classify_agy_mcp_panel(idle), AgyMcpPanel::Closed);
+
+    let loading = "\
+>\n\
+MCP Servers\n\
+Plugins (~/.gemini/config/plugins)\n\
+>  sylvode-sv_sylvode  initializing...\n\
+Keyboard: ↑/↓ Navigate  enter Actions  esc Exit\n";
+    assert_eq!(classify_agy_mcp_panel(loading), AgyMcpPanel::Loading);
+
+    let ready = "\
+>\n\
+MCP Servers\n\
+Plugins (~/.gemini/config/plugins)\n\
+>  \u{2713} sylvode-sv_sylvode  Tools: sylvode_overview, sylvode_read, +7 more\n\
+Keyboard: ↑/↓ Navigate  enter Actions  esc Exit\n";
+    assert_eq!(classify_agy_mcp_panel(ready), AgyMcpPanel::Ready);
+
+    let none_configured = "\
+MCP Servers\n\
+No MCP servers configured.\n\
+Keyboard: esc Exit\n";
+    assert_eq!(classify_agy_mcp_panel(none_configured), AgyMcpPanel::Ready);
+
+    let errored = "\
+MCP Servers\n\
+Plugins (~/.gemini/config/plugins)\n\
+>  \u{2717} sylvode-sv_sylvode  error\n\
+Keyboard: ↑/↓ Navigate  enter Actions  esc Exit\n";
+    assert_eq!(classify_agy_mcp_panel(errored), AgyMcpPanel::Ready);
+
+    // Negative control: transcript mentioning "MCP Servers" above an idle prompt is Closed.
+    let transcript = "The user asked about MCP Servers.\nChecked status: ok\n".to_string()
+        + &"line\n".repeat(20)
+        + "> Ask anything\n";
+    assert_eq!(classify_agy_mcp_panel(&transcript), AgyMcpPanel::Closed);
 }

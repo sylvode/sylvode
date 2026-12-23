@@ -203,7 +203,7 @@
 			"sampleFormHint": "Fields below build a valid inbound event JSON envelope live.",
 			"ruleNamePlaceholder": "e.g. Production high-severity alerts",
 			"instructionsPlaceholder": "Describe how the bot should triage, investigate, and respond…",
-			"sourceNamePlaceholder": "e.g. Production PRX-WAF"
+			"sourceNamePlaceholder": "e.g. Production WAF"
 		},
 		"inbox": {
 			"filters": {

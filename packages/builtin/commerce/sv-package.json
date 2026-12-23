@@ -4,7 +4,7 @@
     "id": "sv",
     "key_id": "ed25519:00000000000000000000000000000000"
   },
-  "version": "1.0.0",
+  "version": "2.0.0",
   "license": "Apache-2.0",
   "files": {},
   "kind": "app",
@@ -125,7 +125,12 @@
         "visitor": {
           "read": {
             "scope": "public",
-            "fields": ["title", "parent", "children", "products"],
+            "fields": [
+              "title",
+              "parent",
+              "children",
+              "products"
+            ],
             "filter": [],
             "sort": []
           }
@@ -133,7 +138,12 @@
         "operator": {
           "read": {
             "scope": "all",
-            "fields": ["title", "parent", "children", "products"],
+            "fields": [
+              "title",
+              "parent",
+              "children",
+              "products"
+            ],
             "filter": [],
             "sort": []
           }
@@ -147,16 +157,35 @@
         "visitor": {
           "read": {
             "scope": "public",
-            "fields": ["title", "category", "price", "active", "images", "variants"],
+            "fields": [
+              "title",
+              "category",
+              "price",
+              "active",
+              "images",
+              "variants"
+            ],
             "where": "record.active == true",
-            "filter": ["category", "price", "active", "title"],
+            "filter": [
+              "category",
+              "price",
+              "active",
+              "title"
+            ],
             "sort": []
           }
         },
         "operator": {
           "read": {
             "scope": "all",
-            "fields": ["title", "category", "price", "active", "images", "variants"],
+            "fields": [
+              "title",
+              "category",
+              "price",
+              "active",
+              "images",
+              "variants"
+            ],
             "filter": [],
             "sort": []
           }
@@ -170,7 +199,12 @@
         "visitor": {
           "read": {
             "scope": "public",
-            "fields": ["title", "product", "price", "stock"],
+            "fields": [
+              "title",
+              "product",
+              "price",
+              "stock"
+            ],
             "filter": [],
             "sort": []
           }
@@ -178,7 +212,12 @@
         "operator": {
           "read": {
             "scope": "all",
-            "fields": ["title", "product", "price", "stock"],
+            "fields": [
+              "title",
+              "product",
+              "price",
+              "stock"
+            ],
             "filter": [],
             "sort": []
           }
@@ -192,12 +231,22 @@
         "visitor": {
           "read": {
             "scope": "own",
-            "fields": ["order", "variant", "quantity", "unit_price", "line_total"],
+            "fields": [
+              "order",
+              "variant",
+              "quantity",
+              "unit_price",
+              "line_total"
+            ],
             "filter": [],
             "sort": []
           },
           "submit": {
-            "fields": ["variant", "quantity", "order"],
+            "fields": [
+              "variant",
+              "quantity",
+              "order"
+            ],
             "max_per_hour": 60,
             "captcha": false
           }
@@ -205,7 +254,13 @@
         "operator": {
           "read": {
             "scope": "all",
-            "fields": ["order", "variant", "quantity", "unit_price", "line_total"],
+            "fields": [
+              "order",
+              "variant",
+              "quantity",
+              "unit_price",
+              "line_total"
+            ],
             "filter": [],
             "sort": []
           }
@@ -219,12 +274,24 @@
         "visitor": {
           "read": {
             "scope": "own",
-            "fields": ["address", "total", "shipping_fee", "tracking_no", "status", "payment", "lines", "events"],
+            "fields": [
+              "address",
+              "total",
+              "shipping_fee",
+              "tracking_no",
+              "status",
+              "payment",
+              "lines",
+              "events"
+            ],
             "filter": [],
             "sort": []
           },
           "submit": {
-            "fields": ["address", "status"],
+            "fields": [
+              "address",
+              "status"
+            ],
             "max_per_hour": 60,
             "captcha": false
           }
@@ -232,12 +299,24 @@
         "operator": {
           "read": {
             "scope": "all",
-            "fields": ["address", "total", "shipping_fee", "tracking_no", "status", "payment", "lines", "events"],
+            "fields": [
+              "address",
+              "total",
+              "shipping_fee",
+              "tracking_no",
+              "status",
+              "payment",
+              "lines",
+              "events"
+            ],
             "filter": [],
             "sort": []
           },
           "update": {
-            "fields": ["status", "tracking_no"]
+            "fields": [
+              "status",
+              "tracking_no"
+            ]
           }
         }
       }
@@ -249,12 +328,24 @@
         "visitor": {
           "read": {
             "scope": "own",
-            "fields": ["order", "occurred_at", "title", "body"],
+            "fields": [
+              "order",
+              "occurred_at",
+              "title",
+              "body"
+            ],
             "filter": [],
-            "sort": ["occurred_at"]
+            "sort": [
+              "occurred_at"
+            ]
           },
           "submit": {
-            "fields": ["order", "occurred_at", "title", "body"],
+            "fields": [
+              "order",
+              "occurred_at",
+              "title",
+              "body"
+            ],
             "max_per_hour": 60,
             "captcha": false
           }
@@ -262,12 +353,23 @@
         "operator": {
           "read": {
             "scope": "all",
-            "fields": ["order", "occurred_at", "title", "body"],
+            "fields": [
+              "order",
+              "occurred_at",
+              "title",
+              "body"
+            ],
             "filter": [],
             "sort": []
           }
         }
       }
     }
-  ]
+  ],
+  "industry_contract": {
+    "version": 1,
+    "path": "contents/industry.json",
+    "field_contract": 2,
+    "required": true
+  }
 }

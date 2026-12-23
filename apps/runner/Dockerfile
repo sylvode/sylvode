@@ -1,6 +1,6 @@
 # Sylvode runner container image.
 #
-# Published as ghcr.io/openprx/sylvode-runner. The executable is /app/sylvode-runner. There is no
+# Published as ghcr.io/sylvode/sylvode-runner. The executable is /app/sylvode-runner. There is no
 # ENTRYPOINT, so a compose `command` that names the executable replaces CMD as a whole.
 #
 # Build it from the root of the Sylvode repository, which is the build context: the runner is a
@@ -37,7 +37,7 @@ RUN apt-get update \
 COPY --from=builder /src/target/release/sylvode-runner /app/
 LABEL org.opencontainers.image.title="Sylvode Runner" \
       org.opencontainers.image.description="Sylvode runner: receives Sylvode task deliveries and runs agents" \
-      org.opencontainers.image.source="https://github.com/openprx/sylvode" \
+      org.opencontainers.image.source="https://github.com/sylvode/sylvode" \
       org.opencontainers.image.licenses="MIT OR Apache-2.0"
 WORKDIR /app
 USER sylvode

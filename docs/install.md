@@ -46,7 +46,7 @@ configuration key in [configuration.md](configuration.md).
 ### Start the stack
 
 ```bash
-git clone https://github.com/openprx/sylvode.git
+git clone https://github.com/sylvode/sylvode.git
 cd sylvode
 bash scripts/start.sh
 ```
@@ -188,7 +188,7 @@ Each release publishes these archives, each with a `.sha256` file:
 | `sylvode-frontend.tar.gz` | `build/` (the web UI) and `nginx.conf` |
 | `sylvode-runner-<platform>.tar.gz` | `sylvode-runner`, for Linux and macOS on amd64 and arm64 |
 
-The runner is also published as the container image `ghcr.io/openprx/sylvode-runner:<version>`
+The runner is also published as the container image `ghcr.io/sylvode/sylvode-runner:<version>`
 (the release version without the `v`, and `latest`) for linux/amd64 and linux/arm64.
 
 ### Install the server binaries
@@ -282,7 +282,7 @@ Run the one-click installer on Linux or macOS (verifies the release SHA-256 chec
 `launchd` service when `--config` is passed):
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/openprx/sylvode/main/scripts/install-runner.sh | \
+curl -fsSL https://raw.githubusercontent.com/sylvode/sylvode/main/scripts/install-runner.sh | \
   bash -s -- --with-mcp --config /srv/sylvode-runner/config.toml
 ```
 

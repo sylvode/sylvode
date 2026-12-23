@@ -225,11 +225,11 @@ not_contains "env example does not enable default database URL password" "$ROOT_
 
 printf '\nOptional connector receiver coverage:\n'
 contains "webhook receiver uses connectors profile" "$COMPOSE_FILE" "profiles:"
-contains "webhook receiver image is configurable" "$COMPOSE_FILE" 'image: ${SYLVODE_RUNNER_IMAGE:-ghcr.io/openprx/sylvode-runner:latest}'
+contains "webhook receiver image is configurable" "$COMPOSE_FILE" 'image: ${SYLVODE_RUNNER_IMAGE:-ghcr.io/sylvode/sylvode-runner:latest}'
 contains "runner config path is configurable" "$COMPOSE_FILE" '${SYLVODE_RUNNER_CONFIG:-./config/sylvode-runner.example.toml}:/etc/sylvode-runner/config.toml:ro'
 contains "webhook receiver runs the canonical executable on the mounted config" "$COMPOSE_FILE" 'command: ["/app/sylvode-runner", "/etc/sylvode-runner/config.toml"]'
 contains "webhook receiver binds localhost by default" "$COMPOSE_FILE" '"${SYLVODE_BIND_HOST:-127.0.0.1}:${SYLVODE_RUNNER_PORT:-9090}:9090"'
-contains "env example documents webhook receiver image" "$ROOT_DIR/.env.example" "SYLVODE_RUNNER_IMAGE=ghcr.io/openprx/sylvode-runner:latest"
+contains "env example documents webhook receiver image" "$ROOT_DIR/.env.example" "SYLVODE_RUNNER_IMAGE=ghcr.io/sylvode/sylvode-runner:latest"
 contains "env example documents webhook receiver config" "$ROOT_DIR/.env.example" "SYLVODE_RUNNER_CONFIG=./config/sylvode-runner.example.toml"
 contains "webhook example listens on compose service port" "$WEBHOOK_EXAMPLE_CONFIG" 'listen = "0.0.0.0:9090"'
 contains "webhook example keeps unsigned webhooks disabled" "$WEBHOOK_EXAMPLE_CONFIG" "allow_unsigned = false"

@@ -536,6 +536,10 @@ fn build_mcp_tool_registry(capabilities: &Value) -> Value {
                 "form_records.child_update",
                 "form_records.child_archive",
                 "form_records.child_restore",
+                "forms.field_types",
+                "forms.field_options",
+                "form_records.validate",
+                "form_records.query",
                 "form_records.aggregate",
                 "events.tail",
                 "forms.validate_schema",
@@ -543,6 +547,9 @@ fn build_mcp_tool_registry(capabilities: &Value) -> Value {
                 "forms.create_schema_draft",
                 "layouts.validate",
                 "layouts.create_draft",
+                "industry.describe",
+                "industry.preview",
+                "industry.request",
             ]),
         );
     }
@@ -557,6 +564,9 @@ fn build_mcp_tool_registry(capabilities: &Value) -> Value {
                 "plugins.invoke",
                 "plugin_invocations.list",
                 "packages.upload",
+                "installations.preview",
+                "installations.request",
+                "installations.upgrade",
             ]),
         );
     }

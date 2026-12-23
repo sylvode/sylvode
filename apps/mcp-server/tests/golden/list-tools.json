@@ -202,6 +202,26 @@
   {
     "access": "read",
     "category": "forms",
+    "name": "forms.field_types"
+  },
+  {
+    "access": "read",
+    "category": "forms",
+    "name": "forms.field_options"
+  },
+  {
+    "access": "read",
+    "category": "forms",
+    "name": "form_records.validate"
+  },
+  {
+    "access": "read",
+    "category": "forms",
+    "name": "form_records.query"
+  },
+  {
+    "access": "read",
+    "category": "forms",
     "name": "events.tail"
   },
   {
@@ -218,6 +238,36 @@
     "access": "write",
     "category": "forms",
     "name": "forms.create_schema_draft"
+  },
+  {
+    "access": "read",
+    "category": "industry",
+    "name": "industry.describe"
+  },
+  {
+    "access": "read",
+    "category": "industry",
+    "name": "industry.preview"
+  },
+  {
+    "access": "write",
+    "category": "industry",
+    "name": "industry.request"
+  },
+  {
+    "access": "read",
+    "category": "industry",
+    "name": "installations.preview"
+  },
+  {
+    "access": "write",
+    "category": "industry",
+    "name": "installations.request"
+  },
+  {
+    "access": "write",
+    "category": "industry",
+    "name": "installations.upgrade"
   },
   {
     "access": "read",

@@ -32,8 +32,8 @@ use uuid::Uuid;
 
 use super::checks::{Accepted, BotCreds};
 use super::detect::{
-    Dialog, awaits_choice, classify_bottom, classify_dialog, cut_for_log, input_is_empty, input_text, looks_busy,
-    screens_equal,
+    AgyMcpPanel, Dialog, awaits_choice, classify_agy_mcp_panel, classify_bottom, classify_dialog, cut_for_log,
+    input_is_empty, input_text, looks_busy, screens_equal,
 };
 use super::files::{CreatedBy, PushedTask, SessionRecord, StateDir};
 use super::hooks::{HookEvent, HookMessage};
@@ -1360,6 +1360,10 @@ struct Worker {
     held_ids: std::collections::HashSet<String>,
     /// When queued tasks last moved off this member.
     last_rebalance: Instant,
+    /// The PID of the `agy` process in this pane that has already been pre-warmed via `/mcp`,
+    /// avoiding repeated `/mcp` opens if no MCP server is configured while still re-warming when
+    /// the operator restarts `agy` inside the same shell pane.
+    warmed_agy_pid: Option<u32>,
 }
 
 /// Whether a session's record is worth an out-of-cycle report: there was no record before, its pane
@@ -1480,6 +1484,7 @@ impl Worker {
             health_cause: None,
             held_ids: std::collections::HashSet::new(),
             last_rebalance: Instant::now(),
+            warmed_agy_pid: None,
             status_tx,
         }
     }
@@ -2407,11 +2412,25 @@ impl Worker {
             );
             return PushTry::Failed;
         }
-        let result = tokio::task::spawn_blocking(move || {
-            push_blocking(&tmux, &pane, &cli, &names, user_idle, settle, &task_id, &message)
+        let warmed_agy_pid = self.warmed_agy_pid;
+        let (result, new_warmed) = tokio::task::spawn_blocking(move || {
+            push_blocking(
+                &tmux,
+                &pane,
+                &cli,
+                &names,
+                user_idle,
+                settle,
+                &task_id,
+                &message,
+                warmed_agy_pid,
+            )
         })
         .await
-        .unwrap_or(PushTry::Failed);
+        .unwrap_or((PushTry::Failed, warmed_agy_pid));
+        if new_warmed.is_some() {
+            self.warmed_agy_pid = new_warmed;
+        }
         if matches!(
             result,
             PushTry::NotReady | PushTry::Dialog(_) | PushTry::SessionGone | PushTry::Failed
@@ -2437,9 +2456,21 @@ impl Worker {
         let cli = task.cli.clone();
         let user_idle = self.shared.config.runner.tmux.user_idle_secs;
         let settle = Duration::from_millis(self.shared.config.runner.push_settle_ms(&task.cli));
+        let warmed_agy_pid = self.warmed_agy_pid;
         // A reminder is a push of its own: the same preconditions, a buffer of its own.
         let result = tokio::task::spawn_blocking(move || {
-            push_blocking(&tmux, &pane, &cli, &names, user_idle, settle, &Uuid::new_v4(), &text)
+            push_blocking(
+                &tmux,
+                &pane,
+                &cli,
+                &names,
+                user_idle,
+                settle,
+                &Uuid::new_v4(),
+                &text,
+                warmed_agy_pid,
+            )
+            .0
         })
         .await;
         tracing::debug!(session = self.name.as_str(), ?result, "reminder push");
@@ -2747,6 +2778,216 @@ impl PushTry {
     }
 }
 
+/// How long the runner waits for `agy`'s `/mcp` overlay to finish connecting before closing it.
+const AGY_MCP_WARMUP_TIMEOUT: Duration = Duration::from_secs(6);
+/// How long the runner waits for `agy`'s `/mcp` overlay to close after pressing Escape.
+const AGY_MCP_CLOSE_TIMEOUT: Duration = Duration::from_secs(2);
+/// Poll interval while waiting for `agy`'s `/mcp` overlay to settle or close.
+const AGY_MCP_POLL_INTERVAL: Duration = Duration::from_millis(200);
+
+/// One parsed row from `ps -eo pid=,ppid=,args=`.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ProcEntry {
+    pub pid: u32,
+    pub ppid: u32,
+    pub args: String,
+}
+
+/// Whether an `agy` pane has already spawned a Sylvode `mcp-server` descendant.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum AgyMcpProcessState {
+    /// An `mcp-server` descendant is already running under the pane's `agy` process.
+    Warm,
+    /// The pane's `agy` process is running with no `mcp-server` descendant yet.
+    Cold { agy_pid: u32 },
+    /// Process inspection was inconclusive (e.g., `ps` unavailable or no `agy` PID found).
+    Unknown,
+}
+
+/// Parses `ps -eo pid=,ppid=,args=` output into [`ProcEntry`] rows, skipping malformed lines.
+#[must_use]
+pub fn parse_ps_table(stdout: &str) -> Vec<ProcEntry> {
+    stdout
+        .lines()
+        .filter_map(|line| {
+            let trimmed = line.trim();
+            if trimmed.is_empty() {
+                return None;
+            }
+            let mut parts = trimmed.split_whitespace();
+            let pid = parts.next()?.parse().ok()?;
+            let parent_pid = parts.next()?.parse().ok()?;
+            let rest_start = trimmed
+                .find(|c: char| !c.is_whitespace())
+                .and_then(|_| {
+                    let after_pid = trimmed.split_once(char::is_whitespace)?.1.trim_start();
+                    let args_part = after_pid.split_once(char::is_whitespace)?.1.trim_start();
+                    Some(args_part)
+                })
+                .unwrap_or_default();
+            if rest_start.is_empty() {
+                return None;
+            }
+            Some(ProcEntry {
+                pid,
+                ppid: parent_pid,
+                args: rest_start.to_string(),
+            })
+        })
+        .collect()
+}
+
+fn command_basename(args: &str) -> Option<&str> {
+    let first = args.split_whitespace().next()?;
+    Path::new(first).file_name().and_then(|n| n.to_str())
+}
+
+/// Walks the process tree rooted at `pane_pid` (handling both direct `agy` panes and
+/// `shell -> agy -> mcp-server` hierarchies) to determine whether `agy` still needs `/mcp`
+/// pre-warming before Turn 1.
+#[must_use]
+pub fn agy_mcp_state_from_table(pane_pid: u32, agy_names: &[&str], table: &[ProcEntry]) -> AgyMcpProcessState {
+    let mut by_pid: HashMap<u32, &ProcEntry> = HashMap::with_capacity(table.len());
+    let mut children: HashMap<u32, Vec<u32>> = HashMap::new();
+    for entry in table {
+        by_pid.insert(entry.pid, entry);
+        children.entry(entry.ppid).or_default().push(entry.pid);
+    }
+    if !by_pid.contains_key(&pane_pid) {
+        return AgyMcpProcessState::Unknown;
+    }
+
+    // BFS from pane_pid to find the agy process (may be pane_pid itself or a child of a shell).
+    let mut visited = std::collections::HashSet::new();
+    let mut queue = std::collections::VecDeque::new();
+    visited.insert(pane_pid);
+    queue.push_back(pane_pid);
+    let mut agy_pid = None;
+    let mut has_mcp_server = false;
+
+    while let Some(pid) = queue.pop_front() {
+        if let Some(entry) = by_pid.get(&pid)
+            && let Some(base) = command_basename(&entry.args)
+        {
+            if agy_pid.is_none() && agy_names.contains(&base) {
+                agy_pid = Some(pid);
+            }
+            if base == "mcp-server" {
+                has_mcp_server = true;
+            }
+        }
+        if let Some(kids) = children.get(&pid) {
+            for &kid in kids {
+                if visited.insert(kid) {
+                    queue.push_back(kid);
+                }
+            }
+        }
+    }
+
+    if has_mcp_server {
+        AgyMcpProcessState::Warm
+    } else if let Some(pid) = agy_pid {
+        AgyMcpProcessState::Cold { agy_pid: pid }
+    } else {
+        AgyMcpProcessState::Unknown
+    }
+}
+
+fn agy_mcp_process_state(pane_pid: u32, agy_names: &[&str]) -> AgyMcpProcessState {
+    let Ok(output) = std::process::Command::new("ps")
+        .args(["-eo", "pid=,ppid=,args="])
+        .stdin(std::process::Stdio::null())
+        .output()
+    else {
+        return AgyMcpProcessState::Unknown;
+    };
+    if !output.status.success() {
+        return AgyMcpProcessState::Unknown;
+    }
+    let table = parse_ps_table(&String::from_utf8_lossy(&output.stdout));
+    agy_mcp_state_from_table(pane_pid, agy_names, &table)
+}
+
+/// Pre-warms a cold interactive `agy` pane by opening `/mcp`, waiting for plugin MCP servers to
+/// settle, and dismissing the overlay with `Escape` before returning to an empty idle prompt.
+///
+/// Returns `Ok(())` when the pane is cleanly back on an empty idle prompt ready for
+/// [`Tmux::push_message`], or `Err(push_try)` if the warmup aborted or left the pane unready.
+pub fn warm_agy_mcp_blocking(
+    tmux: &Tmux,
+    pane: &Pane,
+    guard: &PasteGuard<'_>,
+    settle: Duration,
+    warmup_timeout: Duration,
+    close_timeout: Duration,
+    poll_interval: Duration,
+) -> Result<(), PushTry> {
+    match tmux.send_command_line(pane, "/mcp", guard, settle) {
+        Ok(()) => {}
+        Err(TmuxError::Refused(Refusal::PaneDead | Refusal::NotOwned)) => return Err(PushTry::SessionGone),
+        Err(e) => {
+            tracing::debug!(session = pane.name.as_str(), "agy /mcp warmup skipped: {e}");
+            return Err(PushTry::NotReady);
+        }
+    }
+
+    let deadline = Instant::now() + warmup_timeout;
+    loop {
+        let Ok(screen) = tmux.capture_pane_styled(pane, None) else {
+            return Err(PushTry::SessionGone);
+        };
+        if let Some(dialog) = classify_bottom("agy", &screen) {
+            let _ = tmux.send_escape(pane);
+            return Err(PushTry::Dialog(dialog));
+        }
+        if classify_agy_mcp_panel(&screen) == AgyMcpPanel::Ready {
+            break;
+        }
+        if Instant::now() >= deadline {
+            break;
+        }
+        std::thread::sleep(poll_interval);
+    }
+
+    if let Err(TmuxError::Refused(Refusal::PaneDead | Refusal::NotOwned)) = tmux.send_escape(pane) {
+        return Err(PushTry::SessionGone);
+    }
+
+    let close_deadline = Instant::now() + close_timeout;
+    let retry_escape_at = Instant::now() + close_timeout / 2;
+    let mut retried_escape = false;
+    loop {
+        let Ok(screen) = tmux.capture_pane_styled(pane, None) else {
+            return Err(PushTry::SessionGone);
+        };
+        if let Some(dialog) = classify_bottom("agy", &screen) {
+            return Err(PushTry::Dialog(dialog));
+        }
+        let panel = classify_agy_mcp_panel(&screen);
+        if panel == AgyMcpPanel::Closed && input_is_empty("agy", &screen) == Some(true) {
+            if looks_busy("agy", &screen) || awaits_choice("agy", &screen) {
+                return Err(PushTry::Held);
+            }
+            return Ok(());
+        }
+        let now = Instant::now();
+        if now >= close_deadline {
+            tracing::debug!(
+                session = pane.name.as_str(),
+                ?panel,
+                "agy /mcp overlay did not close cleanly before push"
+            );
+            return Err(PushTry::NotReady);
+        }
+        if !retried_escape && now >= retry_escape_at && panel != AgyMcpPanel::Closed {
+            retried_escape = true;
+            let _ = tmux.send_escape(pane);
+        }
+        std::thread::sleep(poll_interval);
+    }
+}
+
 /// The preconditions of a push (design 6.5 step 5 and 7.6), then the push itself.
 #[allow(clippy::too_many_arguments, reason = "one call gathers the facts of one push")]
 fn push_blocking(
@@ -2758,21 +2999,23 @@ fn push_blocking(
     settle: Duration,
     task_id: &Uuid,
     text: &str,
-) -> PushTry {
+    warmed_agy_pid: Option<u32>,
+) -> (PushTry, Option<u32>) {
+    let mut updated_warmed = warmed_agy_pid;
     let Ok(screen) = tmux.capture_pane_styled(pane, None) else {
-        return PushTry::SessionGone;
+        return (PushTry::SessionGone, updated_warmed);
     };
     if let Some(dialog) = classify_bottom(cli, &screen) {
-        return PushTry::Dialog(dialog);
+        return (PushTry::Dialog(dialog), updated_warmed);
     }
     // An empty input line says nothing about a CLI that works: it is empty while it does. The
     // screen must not show the CLI at work, nor a choice it waits for.
     if looks_busy(cli, &screen) || awaits_choice(cli, &screen) {
-        return PushTry::Held;
+        return (PushTry::Held, updated_warmed);
     }
     // The prompt must be on the screen and empty: nothing is pushed over a person's draft.
     if input_is_empty(cli, &screen) != Some(true) {
-        return PushTry::NotReady;
+        return (PushTry::NotReady, updated_warmed);
     }
     let now = unix_now();
     let typing = tmux
@@ -2781,7 +3024,7 @@ fn push_blocking(
         .iter()
         .any(|activity| now.saturating_sub(*activity) < user_idle_secs);
     if typing {
-        return PushTry::NotReady;
+        return (PushTry::NotReady, updated_warmed);
     }
     let names: Vec<&str> = process_names.iter().map(String::as_str).collect();
     // The confirmation that bracketed paste is on (needed on tmux before 3.7) is made here, for
@@ -2791,7 +3034,33 @@ fn push_blocking(
         allowed_commands: &names,
         bracketed_confirmed: Some(BracketedPasteConfirmed::from_readiness_check()),
     };
-    match tmux.push_message(pane, task_id, text, &guard, settle) {
+    // Interactive `agy` spawns workspace plugin MCP servers lazily on the first prompt or `/mcp`,
+    // causing Turn 1 to race ahead of MCP tool registration. Pre-warm cold `agy` panes once via
+    // `/mcp` -> Escape before pasting the task so Turn 1 receives the Sylvode MCP tools directly.
+    if cli == "agy"
+        && let AgyMcpProcessState::Cold { agy_pid } = agy_mcp_process_state(pane.pid, &names)
+        && warmed_agy_pid != Some(agy_pid)
+    {
+        tracing::info!(
+            session = pane.name.as_str(),
+            agy_pid,
+            "pre-warming cold agy pane MCP servers via /mcp before first push"
+        );
+        let warm_result = warm_agy_mcp_blocking(
+            tmux,
+            pane,
+            &guard,
+            settle,
+            AGY_MCP_WARMUP_TIMEOUT,
+            AGY_MCP_CLOSE_TIMEOUT,
+            AGY_MCP_POLL_INTERVAL,
+        );
+        updated_warmed = Some(agy_pid);
+        if let Err(push_try) = warm_result {
+            return (push_try, updated_warmed);
+        }
+    }
+    let result = match tmux.push_message(pane, task_id, text, &guard, settle) {
         Ok(()) => PushTry::Pushed,
         Err(TmuxError::DeliveryUnknown) => PushTry::Unknown,
         Err(TmuxError::PastedNotSubmitted) => PushTry::PastedNotSubmitted,
@@ -2804,5 +3073,6 @@ fn push_blocking(
                 _ => PushTry::Failed,
             }
         }
-    }
+    };
+    (result, updated_warmed)
 }

@@ -11,6 +11,7 @@ pub mod native_create;
 pub mod native_update;
 pub mod payments;
 pub mod permissions;
+pub mod projection_backfill;
 pub mod projections;
 pub mod read_policy;
 pub mod reader_context;
@@ -27,6 +28,10 @@ pub mod schema_insights;
 pub mod secrets;
 pub mod signature_media;
 pub(crate) mod signature_objects;
+#[cfg(test)]
+mod typed_engine_tests;
+pub mod typed_projections;
+pub mod typed_query;
 pub mod types;
 pub mod validation;
 pub mod values;

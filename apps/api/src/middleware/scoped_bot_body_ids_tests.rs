@@ -615,6 +615,95 @@ const ACCOUNTED: &[(&str, &str, Account)] = &[
         Exempt("find_readable_view refuses a view of another form"),
     ),
     (
+        "TypedQueryRequest",
+        "view_id",
+        Exempt("query_form_records scopes every predicate to the route's form_id and project_id"),
+    ),
+    (
+        "TypedQueryRequest",
+        "record_ids",
+        Exempt(
+            "a filter ANDed with form_id = the route's form and the reader's scope: an id of another form matches nothing",
+        ),
+    ),
+    (
+        "TypedQueryRequest",
+        "filter",
+        Exempt("typed query filter AST references only fields declared on the route's own form_id and project_id"),
+    ),
+    (
+        "TypedQueryRequest",
+        "sort",
+        Exempt("typed query sort specs reference only fields declared on the route's own form_id"),
+    ),
+    (
+        "TypedQueryRequest",
+        "group_by",
+        Exempt("typed query group_by specs reference only fields declared on the route's own form_id"),
+    ),
+    (
+        "TypedQueryRequest",
+        "metrics",
+        Exempt("typed query metric specs reference only fields declared on the route's own form_id"),
+    ),
+    (
+        "PreviewBusinessMigrationRequest",
+        "mapping",
+        Exempt("migration field mapping operates strictly on the route's own form_id and samples only its rows"),
+    ),
+    (
+        "StartBackfillRequest",
+        "field_id",
+        Exempt("field_id is scoped to the route's own form_id"),
+    ),
+    (
+        "FieldOptionsRequest",
+        "field_id",
+        Exempt("field_id is looked up strictly on the route's own form_id"),
+    ),
+    (
+        "FieldOptionsRequest",
+        "parent_id",
+        Exempt("tree node identifier scoped to the field's declared tree version inside workspace_id + project_id"),
+    ),
+    (
+        "FieldOptionsRequest",
+        "context",
+        Exempt(
+            "optional option filter context scoped strictly to the field's declared catalog inside workspace_id + project_id",
+        ),
+    ),
+    (
+        "IndustryDescribeQuery",
+        "form_id",
+        Exempt("optional filter scoped to the route's own project_id"),
+    ),
+    (
+        "IndustryPreviewRequest",
+        "record_id",
+        Exempt("preview_industry_action checks form_records.project_id = the route's project_id"),
+    ),
+    (
+        "IndustryPreviewRequest",
+        "inputs",
+        Exempt("closed-set industry preview validates all referenced resources strictly within the route's project_id"),
+    ),
+    (
+        "IndustryActionRequest",
+        "record_id",
+        Exempt("request_industry_action binds preview_digest and writes strictly within the route's project_id"),
+    ),
+    (
+        "IndustryActionRequest",
+        "inputs",
+        Exempt("closed-set industry command dispatcher scopes every DB query and lock to workspace_id + project_id"),
+    ),
+    (
+        "IndustryActionRequest",
+        "idempotency_key",
+        Exempt("client-chosen idempotency token scoped uniquely by (workspace_id, project_id, idempotency_key)"),
+    ),
+    (
         "ImportRecordsFileRequest",
         "mapping_template_id",
         Exempt("refused unless the template belongs to the route's form (routes/form.rs)"),
