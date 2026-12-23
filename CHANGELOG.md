@@ -10,6 +10,30 @@ name.
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-23
+
+### Added
+
+- **Universal Forms v2 (`sv.field_contract.v2`) and 12 industry field types (`migrations 0191–0192`).**
+  - Added 12 new field types (`quantity`, `date_range`, `datetime_range`, `duration`, `coded_value`, `numeric_range`, `percentage`, `multi_currency`, `tree_select`, `resource`, `geometry`, `external_reference`) alongside full legacy compatibility (`contract=1` 32 legacy types / `contract=2` 44×18 outlet matrix via `GET /api/v1/field-types?contract=1|2`), RFC 8536 TZIF timezone handling, and `GEL` currency support.
+  - Added typed database projections (`form_typed_values`, `form_typed_members`, `form_typed_geometry_bbox`, conditional PostGIS `form_typed_geometry`, `form_field_epochs`, `form_projection_jobs`, `form_business_migrations`), `sv-rules` CEL v2 accessors and `CelType::Object`, DAG cycle detection, dimension- and currency-isolated formulas, frozen FX quote snapshot immutability, canonical v2 unique keys (`sv_form_unique_key`), and `format=typed_json` export.
+- **Industry domain services, packages (`sv.industry.v1`), MCP tools, and CLI.**
+  - Added 12 domain services, command dispatcher, transactional outbox worker, reference connector binary (`industry_ref_connector`), `/api/v1/industry/*` routes, `/forms/{id}/field-options` (with `.no_plugin()` boundary enforcement), and `expected_schema_version` optimistic locking.
+  - Expanded the MCP catalog by 10 form/industry tools (189 tools total) with runner-bot and withheld-tool policy gates, and added `sylvode forms` / `sylvode industry` CLI command groups.
+  - Upgraded all 9 built-in packages to `v2.0.0` with `sv.industry.v1` contracts, added 18 runnable industry scenarios, `sv.assembly.v1` `industry_bindings`, and protocol-3 safe v2 plugin whitelisting.
+- **Console, SolidJS storefront, and Flow v2 UI.**
+  - Added Svelte 5 `IndustryFieldEditor` and `IndustryWorkbenchPanel`, 7 designer field groups, 17 sortable field types, Flow `ConvertWizard` `structured_v2` conversion, full EN/ZH i18n parity, and SolidJS storefront editing/display for the 10 approved safe v2 types while keeping `geometry`, `external_reference`, and `secret` strictly blocked.
+
+### Changed
+
+- **Sylvode brand and repository migration.** Updated repository URLs, official plugin index (`sylvode/plugins`), container image (`ghcr.io/sylvode/sylvode-runner`), one-click runner installer, and console/inbound labels to align with the unified `sylvode` organization and de-prefixed product names (`PRX`, `WAF`).
+- **Security dependencies.** Upgraded `wasmtime` to `50.0.5`.
+
+### Fixed
+
+- **Runner (`agy` CLI).** Marked `agy` MCP tools eager and pre-warmed cold `agy` panes via `/mcp`.
+- **Forms and API.** Aligned `plugin_provider_cache` queries, wired `typed_json` export, and routed industry handlers through `routes::industry`.
+
 ## [0.6.1] - 2026-12-15
 
 ### Changed
@@ -2845,7 +2869,10 @@ First public release of the MCP server binaries.
   HTTP, stdio (including Content-Length framing) and SSE.
 - Workspace bot tokens (`opr_` prefix) and their management endpoints.
 
-[Unreleased]: https://github.com/sylvode/sylvode/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/sylvode/sylvode/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/sylvode/sylvode/compare/v0.6.1...v0.7.0
+[0.6.1]: https://github.com/sylvode/sylvode/compare/v0.6.0...v0.6.1
+[0.6.0]: https://github.com/sylvode/sylvode/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/openprx/sylvode/compare/v0.2.539...v0.5.0
 [0.2.539]: https://github.com/openprx/sylvode/compare/v0.2.21...v0.2.539
 [0.2.21]: https://github.com/openprx/sylvode/compare/v0.2.8...v0.2.21
