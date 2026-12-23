@@ -2,7 +2,7 @@
 name: sylvode-mcp
 description: Work on Sylvode tasks and data through the Sylvode MCP server. Use when a message starts with "[Sylvode task]" or "[Sylvode reminder]", or when you need to read or change Sylvode projects, issues, comments, forms, proposals or Flow objects.
 ---
-<!-- sylvode-skill v=0.6.1 h=cfef54610439 -->
+<!-- sylvode-skill v=0.7.0 h=feafeee3d472 -->
 
 # Sylvode MCP
 
