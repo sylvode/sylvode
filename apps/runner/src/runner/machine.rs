@@ -102,10 +102,12 @@ pub enum Reminder {
 }
 
 /// What Sylvode says about the current task.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct ViewFacts {
     pub active: bool,
     pub acknowledged: bool,
+    pub last_progress_at: Option<String>,
+    pub lease_expires_at: Option<String>,
 }
 
 /// What the worker must do.
@@ -187,6 +189,9 @@ pub struct Current<T> {
     last_poll: Instant,
     last_alive: Instant,
     last_view: Instant,
+    last_progress_at: Option<String>,
+    known_runner_lease: Option<String>,
+    progress_hold_until: Option<Instant>,
     blocked_reported: bool,
     failed_blocked: bool,
 }
@@ -276,6 +281,9 @@ impl<T: Task> Machine<T> {
             last_poll: now,
             last_alive: now,
             last_view: now,
+            last_progress_at: None,
+            known_runner_lease: None,
+            progress_hold_until: None,
             blocked_reported: blocked,
             failed_blocked: false,
         });
@@ -578,6 +586,9 @@ impl<T: Task> Machine<T> {
                         last_poll: now,
                         last_alive: now,
                         last_view: now,
+                        last_progress_at: None,
+                        known_runner_lease: None,
+                        progress_hold_until: None,
                         blocked_reported: false,
                         failed_blocked: false,
                     });
@@ -658,6 +669,14 @@ impl<T: Task> Machine<T> {
         actions
     }
 
+    /// Records the `lease_expires_at` returned by a `runner.*` progress call so polling does not
+    /// mistake the runner's own heartbeat/reminder for an agent `sylvode_task_progress` call.
+    pub fn on_runner_progress(&mut self, lease_expires_at: Option<String>) {
+        if let (Some(current), Some(lease)) = (self.current.as_mut(), lease_expires_at) {
+            current.known_runner_lease = Some(lease);
+        }
+    }
+
     /// What Sylvode says about the current task.
     pub fn on_view(&mut self, facts: ViewFacts, now: Instant) -> Vec<Action<T>> {
         let Some(current) = self.current.as_mut() else {
@@ -677,6 +696,23 @@ impl<T: Task> Machine<T> {
             return self.drive(now);
         }
         current.acked |= facts.acknowledged;
+        // Detect an agent-initiated `sylvode_task_progress` call: `last_progress_at` advanced and
+        // the lease does not match the runner's own latest `runner.*` progress call. An agent
+        // running background builds or subagents often ends its turn after reporting progress to
+        // wait reactively, so defer the "still open" reminder/failure for one heartbeat window.
+        if current.acked
+            && let Some(progress_at) = facts.last_progress_at
+        {
+            let progress_changed = current.last_progress_at.as_ref() != Some(&progress_at);
+            let had_baseline = current.last_progress_at.is_some() || current.reminded_open_at_turn.is_some();
+            let is_own_runner_progress =
+                facts.lease_expires_at.is_some() && facts.lease_expires_at == current.known_runner_lease;
+            if progress_changed && had_baseline && !is_own_runner_progress {
+                current.reminded_open_at_turn = None;
+                current.progress_hold_until = Some(now + self.timers.heartbeat);
+            }
+            current.last_progress_at = Some(progress_at);
+        }
         // The agent acknowledged the task, so the turn has started, whatever the hooks said (a lost
         // `UserPromptSubmit` must not leave a working task `Pushing` or `Blocked`).
         if current.acked && matches!(self.state, State::Pushing { .. } | State::Blocked { .. }) {
@@ -734,8 +770,12 @@ impl<T: Task> Machine<T> {
         let mut finished = false;
         if current.acked {
             // Acknowledged, a turn ended, the task is still open.
+            let hold_elapsed = current
+                .progress_hold_until
+                .is_none_or(|until| now >= until && current.last_view >= until);
             if current.cli_idle
                 && current.turn_ends > 0
+                && hold_elapsed
                 && let Some(idle_since) = current.idle_since
                 && now.duration_since(idle_since) >= grace
                 // The view must be newer than the grace period: the model may be calling

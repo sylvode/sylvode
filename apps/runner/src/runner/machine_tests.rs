@@ -46,14 +46,20 @@ struct H {
 const ACTIVE: ViewFacts = ViewFacts {
     active: true,
     acknowledged: false,
+    last_progress_at: None,
+    lease_expires_at: None,
 };
 const ACKED: ViewFacts = ViewFacts {
     active: true,
     acknowledged: true,
+    last_progress_at: None,
+    lease_expires_at: None,
 };
 const DONE: ViewFacts = ViewFacts {
     active: false,
     acknowledged: true,
+    last_progress_at: None,
+    lease_expires_at: None,
 };
 
 impl H {
@@ -385,6 +391,72 @@ fn a_task_left_open_after_an_acknowledged_turn_gets_the_grace_one_reminder_and_t
 }
 
 #[test]
+fn progress_after_still_open_reminder_defers_failure_for_heartbeat_window() {
+    let mut h = H::busy(T("a", 1));
+    h.view(ViewFacts {
+        active: true,
+        acknowledged: true,
+        last_progress_at: Some("2026-12-24T03:18:02Z".to_string()),
+        lease_expires_at: Some("2026-12-24T03:48:02Z".to_string()),
+    });
+    // Turn 1 ends (e.g. agent launched background builds and ended turn to wait reactively).
+    h.hook(HookEvent::Stop);
+    h.advance(60);
+    assert!(kinds(&h.view(ACKED)).contains(&"remind_open"));
+    let _ = h.m.on_reminder(Reminder::StillOpen, true, h.now);
+    h.m.on_runner_progress(Some("2026-12-24T03:53:04Z".to_string()));
+
+    // Agent wakes on the reminder, calls sylvode_task_progress (extending lease), and ends turn 2.
+    h.hook(HookEvent::UserPromptSubmit);
+    h.hook(HookEvent::Stop);
+    h.advance(10);
+    let after_progress = ViewFacts {
+        active: true,
+        acknowledged: true,
+        last_progress_at: Some("2026-12-24T03:23:14Z".to_string()),
+        lease_expires_at: Some("2026-12-24T03:53:14Z".to_string()),
+    };
+    assert!(fails(&h.view(after_progress.clone())).is_empty());
+
+    // 60 seconds later (past completion_grace, well inside the 5-minute heartbeat window):
+    // must NOT fail or remind again while the progress hold is active.
+    h.advance(60);
+    let actions = h.view(after_progress.clone());
+    assert!(
+        fails(&actions).is_empty(),
+        "must not fail after fresh agent progress: {actions:?}"
+    );
+    assert!(!kinds(&actions).contains(&"remind_open"));
+    assert_eq!(h.m.state, State::Busy);
+
+    // Once the full heartbeat window (600s) elapses with no further progress, a fresh reminder fires.
+    h.advance(539);
+    assert!(!kinds(&h.view(after_progress.clone())).contains(&"remind_open"));
+    h.advance(1);
+    assert!(kinds(&h.view(after_progress)).contains(&"remind_open"));
+    let _ = h.m.on_reminder(Reminder::StillOpen, true, h.now);
+    h.m.on_runner_progress(Some("2026-12-24T03:58:14Z".to_string()));
+
+    // Negative control: if the agent then ends another turn without reporting new progress, fail.
+    h.hook(HookEvent::UserPromptSubmit);
+    h.hook(HookEvent::Stop);
+    h.advance(60);
+    let stale_after_reminder = ViewFacts {
+        active: true,
+        acknowledged: true,
+        last_progress_at: Some("2026-12-24T03:28:14Z".to_string()),
+        lease_expires_at: Some("2026-12-24T03:58:14Z".to_string()),
+    };
+    let failed = fails(&h.view(stale_after_reminder));
+    assert_eq!(
+        failed.len(),
+        1,
+        "abandoned turn with only runner.reminded lease must still fail"
+    );
+    assert!(!failed[0].2);
+}
+
+#[test]
 fn completing_inside_the_grace_time_is_not_forgetting() {
     let mut h = H::busy(T("a", 1));
     h.view(ACKED);
@@ -549,6 +621,8 @@ fn a_notification_with_nothing_running_does_not_block_and_a_blocked_task_that_en
     let actions = h.view(ViewFacts {
         active: false,
         acknowledged: true,
+        last_progress_at: None,
+        lease_expires_at: None,
     });
     assert!(
         !kinds(&actions).contains(&"try_push"),
