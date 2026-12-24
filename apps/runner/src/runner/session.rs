@@ -749,6 +749,11 @@ pub(super) enum Cmd {
         attempt: i64,
         facts: Option<ViewFacts>,
     },
+    RunnerProgress {
+        task_id: String,
+        attempt: i64,
+        lease_expires_at: Option<String>,
+    },
 }
 
 struct Shared {
@@ -1445,10 +1450,12 @@ impl Worker {
     ) -> Self {
         let pooled = shared.member_count(&name) > 1;
         let socket = shared.socket.as_str();
+        let attach_name = super::naming::tmux_of_slot(&shared.config.runner, &name)
+            .map_or_else(|| name.as_str().to_string(), |(tmux, _)| tmux.as_str().to_string());
         let attach = if socket.is_empty() {
-            format!("tmux attach -t {}", name.as_str())
+            format!("tmux attach -t {attach_name}")
         } else {
-            format!("tmux -L {socket} attach -t {}", name.as_str())
+            format!("tmux -L {socket} attach -t {attach_name}")
         };
         let machine = Machine::new(
             Timers::from_config(&shared.config.runner),
@@ -1866,6 +1873,20 @@ impl Worker {
                     Vec::new()
                 }
             }
+            Cmd::RunnerProgress {
+                task_id,
+                attempt,
+                lease_expires_at,
+            } => {
+                if self
+                    .machine
+                    .current_task()
+                    .is_some_and(|t| t.task_id == task_id && t.attempt == attempt)
+                {
+                    self.machine.on_runner_progress(lease_expires_at);
+                }
+                Vec::new()
+            }
         }
     }
 
@@ -1959,12 +1980,34 @@ impl Worker {
                 queue_position,
             } => {
                 let timeout = self.request_timeout();
-                tokio::spawn(async move {
-                    let _ = task
+                if kind == "runner.reminded" {
+                    // Await the reminder progress synchronously so `known_runner_lease` is
+                    // recorded before any subsequent poll can compare `lease_expires_at`.
+                    if let Ok(lease) = task
                         .client
                         .progress(&task.task_id, task.attempt, kind, note, queue_position, timeout)
-                        .await;
-                });
+                        .await
+                    {
+                        self.machine.on_runner_progress(lease);
+                    }
+                } else {
+                    let tx = self.tx.clone();
+                    tokio::spawn(async move {
+                        if let Ok(lease) = task
+                            .client
+                            .progress(&task.task_id, task.attempt, kind, note, queue_position, timeout)
+                            .await
+                        {
+                            let _ = tx
+                                .send(Cmd::RunnerProgress {
+                                    task_id: task.task_id.clone(),
+                                    attempt: task.attempt,
+                                    lease_expires_at: lease,
+                                })
+                                .await;
+                        }
+                    });
+                }
                 Vec::new()
             }
             Action::Fail {
@@ -2546,6 +2589,14 @@ pub fn view_facts(view: &serde_json::Value) -> ViewFacts {
         active: view.get("active").and_then(serde_json::Value::as_bool) != Some(false),
         acknowledged: view.get("acknowledged_at").is_some_and(|v| !v.is_null())
             || view.get("status").and_then(serde_json::Value::as_str) == Some("acknowledged"),
+        last_progress_at: view
+            .get("last_progress_at")
+            .and_then(serde_json::Value::as_str)
+            .map(str::to_string),
+        lease_expires_at: view
+            .get("lease_expires_at")
+            .and_then(serde_json::Value::as_str)
+            .map(str::to_string),
     }
 }
 

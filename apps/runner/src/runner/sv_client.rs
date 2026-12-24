@@ -173,12 +173,14 @@ impl SvClient {
         note: &str,
         queue_position: Option<i32>,
         timeout: Duration,
-    ) -> Result<(), SvError> {
+    ) -> Result<Option<String>, SvError> {
         let path = format!("/api/v1/ai/tasks/{}/progress?attempt={attempt}", encode(task_id));
         let body = json!({"kind": kind, "note": note, "queue_position": queue_position});
-        Self::send(self.request(reqwest::Method::POST, &path, timeout).json(&body))
-            .await
-            .map(|_| ())
+        let resp = Self::send(self.request(reqwest::Method::POST, &path, timeout).json(&body)).await?;
+        Ok(resp
+            .get("lease_expires_at")
+            .and_then(serde_json::Value::as_str)
+            .map(str::to_string))
     }
 
     /// `POST .../complete` with outcome `done`: the runner ends a task whose hand-over to a
